@@ -30,7 +30,35 @@
   </div>
 </section>
 
-{# 03 Competitors and why they were chosen #}
+{# 03 Decisions #}
+<section class="rk-section" id="{{ S.decisions.id }}">
+  {{ section_head(S.decisions) }}
+  <div class="rk-body">
+    <div class="rk-cards">
+      {% for key, label in [("double_down", "Double down"), ("fix", "Fix"), ("test", "Test"), ("stop", "Stop")] %}
+      {% if decisions[key] %}
+      <article class="rk-card">
+        <h3>{{ label }}</h3>
+        <ul class="rk-list">{% for x in decisions[key] %}<li>{{ x }}</li>{% endfor %}</ul>
+      </article>
+      {% endif %}
+      {% endfor %}
+    </div>
+    <h3 class="rk-sub">Tests to run</h3>
+    <div class="rk-cards">
+      {% for t in decisions.tests %}
+      <article class="rk-card">
+        <h4><span class="rk-tag rk-tag-{{ 'lead' if t.priority == 'high' else 'option' }}">{{ t.priority }}</span></h4>
+        <h3>{{ t.hypothesis }}</h3>
+        <p><b>Control:</b> {{ t.control }}<br><b>Variant:</b> {{ t.variant }}<br>
+        <b>Metric:</b> {{ t.metric }}<br><b>Guardrail:</b> {{ t.guardrail }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# 04 Competitors and why they were chosen #}
 <section class="rk-section" id="{{ S.competitors.id }}">
   {{ section_head(S.competitors, competitors.lede) }}
   <div class="rk-body">

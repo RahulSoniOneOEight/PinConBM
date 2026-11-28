@@ -50,6 +50,19 @@ def render(run):
            f"no reach, spend or sales data. Sources skipped: {'; '.join(skipped) or 'none'}. Gaps: {'; '.join(gaps) or 'none'}.", "",
            "## Headline findings", ""] + [f"{i}. {f}" for i, f in enumerate(syn["headline_findings"], 1)]
 
+    ds = syn.get("decision_summary", {})
+    out += ["", "## Decisions", ""]
+    for key, label in (("double_down", "Double down"), ("fix", "Fix"), ("test", "Test"), ("stop", "Stop")):
+        values = ds.get(key, [])
+        if values:
+            out += [f"**{label}**"] + [f"- {v}" for v in values] + [""]
+    tests = syn.get("test_candidates", [])
+    if tests:
+        out += ["### Tests to run", ""] + table(
+            ["Priority", "Hypothesis", "Control", "Variant", "Metric", "Guardrail", "Evidence"],
+            [[t["priority"], t["hypothesis"], t["control"], t["variant"], t["metric"], t["guardrail"],
+              ", ".join(t["evidence"])] for t in tests])
+
     out += ["", "## Competitors", ""] + table(
         ["Competitor", "Why", "Matching product", "Website", "Instagram", "YouTube", "Ad Library", "Creatives"],
         [[c["name"], c["why"], link(c.get("product_name") or "page", c.get("product_page")), link("site", c.get("website")), link("Instagram", c.get("instagram")),

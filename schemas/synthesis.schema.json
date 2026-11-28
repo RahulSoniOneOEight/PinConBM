@@ -187,13 +187,101 @@
     "vs_market"
    ],
    "additionalProperties": false
+  },
+  "decision_summary": {
+   "type": "object",
+   "properties": {
+    "double_down": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "fix": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "test": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "stop": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "double_down",
+    "fix",
+    "test",
+    "stop"
+   ],
+   "additionalProperties": false
+  },
+  "test_candidates": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 3,
+   "items": {
+    "type": "object",
+    "properties": {
+     "hypothesis": {
+      "type": "string"
+     },
+     "control": {
+      "type": "string"
+     },
+     "variant": {
+      "type": "string"
+     },
+     "metric": {
+      "type": "string"
+     },
+     "guardrail": {
+      "type": "string"
+     },
+     "priority": {
+      "enum": [
+       "high",
+       "medium",
+       "low"
+      ]
+     },
+     "evidence": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^C[0-9]+-[0-9]+$"
+      },
+      "minItems": 1
+     }
+    },
+    "required": [
+     "hypothesis",
+     "control",
+     "variant",
+     "metric",
+     "guardrail",
+     "priority",
+     "evidence"
+    ],
+    "additionalProperties": false
+   }
   }
  },
  "required": [
   "competitor_notes",
   "market_patterns",
   "headline_findings",
-  "brand_baseline"
+  "brand_baseline",
+  "decision_summary",
+  "test_candidates"
  ],
  "additionalProperties": false
 }

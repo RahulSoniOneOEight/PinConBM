@@ -1,0 +1,150 @@
+"""Turn stats.json into decision candidates (step 5).
+
+  python tools/decide.py runs/<brand>-<date>
+
+Writes decisions.json:
+- cohort: product-match, paid/organic and competitor composition
+- parameter_decisions: every option with market/brand counts, competitor coverage,
+  confidence and a rule-based evidence class
+- claim_proof_pairs: each creative's value proposition and the visible proof it carries
+- brand_cues: brand presence cues and their frequency in the brand's own creatives
+- video_sequences: hook, brand/product timing and CTA timing per video
+
+The evidence class is deterministic: table_stakes (>=60% of the comparable market),
+differentiator (20-59%), white_space (<20%), insufficient (<5 creatives or <2 competitors).
+The synthesis skill turns these candidates into decisions and test cards; the class is not
+a strategic recommendation by itself.
+"""
+import json
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from options import split_options
+
+ROOT = Path(__file__).resolve().parent.parent
+PARAMS = {p["id"]: p for p in json.loads((ROOT / "knowledge/parameters.json").read_text(encoding="utf-8"))}
+
+
+def load(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def classify(n, of, coverage):
+    if of < 5 or coverage < 2:
+        return "insufficient"
+    share = n / of
+    if share >= 0.6:
+        return "table_stakes"
+    if share >= 0.2:
+        return "differentiator"
+    return "white_space"
+
+
+def decide(run):
+    stats = load(run / "stats.json")
+    creatives = {c["id"]: c for c in load(run / "creatives.json")["creatives"]}
+    cohort = stats.get("cohort", {})
+    id_to_comp = {cid: c["competitor"] for cid, c in creatives.items()}
+
+    decisions = []
+    for pid in sorted(stats.get("parameters", {})):
+        p = stats["parameters"][pid]
+        market, brand = p["market"], p["brand"]
+        options = sorted(set(market.get("options", {})) | set(brand.get("options", {})))
+        for option in options:
+            m_ids = market.get("options", {}).get(option, [])
+            b_ids = brand.get("options", {}).get(option, [])
+            n_m, of_m = len(m_ids), market.get("of", 0)
+            n_b, of_b = len(b_ids), brand.get("of", 0)
+            coverage = len({id_to_comp.get(i) for i in m_ids if i in id_to_comp})
+            decisions.append({
+                "parameter": pid,
+                "option": option,
+                "market": {
+                    "n": n_m, "of": of_m,
+                    "share": round(n_m / of_m, 2) if of_m else 0,
+                    "coverage": coverage,
+                },
+                "brand": {
+                    "n": n_b, "of": of_b,
+                    "share": round(n_b / of_b, 2) if of_b else 0,
+                },
+                "brand_gap": round((n_m / of_m if of_m else 0) - (n_b / of_b if of_b else 0), 2),
+                "evidence_class": classify(n_m, of_m, coverage),
+                "confidence": market.get("confidence", "low"),
+                "evidence": sorted(m_ids),
+            })
+
+    claims = []
+    for cid, creative in sorted(creatives.items()):
+        path = run / "analysis" / f"{cid}.json"
+        if not path.exists():
+            continue
+        findings = load(path).get("findings", {})
+        claim = findings.get("B03", {})
+        if not claim.get("visible") or not claim.get("option"):
+            continue
+        b05 = split_options(findings.get("B05", {}).get("option") or "", PARAMS["B05"]["options"])
+        b16 = split_options(findings.get("B16", {}).get("option") or "", PARAMS["B16"]["options"])
+        proof = [o for o in b05 if o in {"Proof point", "Comparison", "Spec / ingredient"}]
+        proof += [o for o in b16 if o != "None"]
+        proof = list(dict.fromkeys(proof))
+        claims.append({
+            "creative": cid,
+            "claim": claim["option"],
+            "proof": proof,
+            "status": "supported" if proof else "unsupported",
+        })
+
+    brand_cues = defaultdict(lambda: defaultdict(list))
+    for cid, creative in sorted(creatives.items()):
+        if not cid.startswith("C0-"):
+            continue
+        path = run / "analysis" / f"{cid}.json"
+        if not path.exists():
+            continue
+        findings = load(path).get("findings", {})
+        for pid, key in (("B21", "B21"), ("B26", "B26")):
+            for option in split_options(findings.get(pid, {}).get("option") or "", PARAMS[pid]["options"]):
+                brand_cues[key][option].append(cid)
+
+    video_sequences = []
+    for cid, creative in sorted(creatives.items()):
+        if creative.get("format") != "Video":
+            continue
+        path = run / "analysis" / f"{cid}.json"
+        if not path.exists():
+            continue
+        findings = load(path).get("findings", {})
+        video_sequences.append({
+            "creative": cid,
+            "hook_type": findings.get("B02", {}).get("option"),
+            "brand_first": findings.get("B26", {}).get("option"),
+            "product_first": findings.get("B27", {}).get("option"),
+            "cta_timing": findings.get("B29", {}).get("option"),
+        })
+
+    out = {
+        "version": 1,
+        "cohort": cohort,
+        "parameter_decisions": decisions,
+        "claim_proof_pairs": claims,
+        "brand_cues": {k: dict(v) for k, v in brand_cues.items()},
+        "video_sequences": video_sequences,
+        "note": "Evidence classes are rule-based candidates; the synthesis skill makes the decisions.",
+    }
+    (run / "decisions.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    counts = defaultdict(int)
+    for d in decisions:
+        counts[d["evidence_class"]] += 1
+    print(f"decisions.json: {len(decisions)} option decisions ({dict(counts)}), "
+          f"{len(claims)} claim-proof pairs, {len(video_sequences)} video sequences")
+    return out
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        print(__doc__); sys.exit(1)
+    decide(Path(sys.argv[1]))

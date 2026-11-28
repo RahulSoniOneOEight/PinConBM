@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "decisions",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "cohort": {
+      "type": "object"
+    },
+    "parameter_decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "parameter": {
+            "type": "string",
+            "pattern": "^[BS][0-9]{2}$"
+          },
+          "option": {
+            "type": "string"
+          },
+          "market": {
+            "type": "object",
+            "properties": {
+              "n": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "of": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "share": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "coverage": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "n",
+              "of",
+              "share",
+              "coverage"
+            ],
+            "additionalProperties": false
+          },
+          "brand": {
+            "type": "object",
+            "properties": {
+              "n": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "of": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "share": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "n",
+              "of",
+              "share"
+            ],
+            "additionalProperties": false
+          },
+          "brand_gap": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          },
+          "evidence_class": {
+            "enum": [
+              "table_stakes",
+              "differentiator",
+              "white_space",
+              "insufficient"
+            ]
+          },
+          "confidence": {
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^C[0-9]+-[0-9]+$"
+            }
+          }
+        },
+        "required": [
+          "parameter",
+          "option",
+          "market",
+          "brand",
+          "brand_gap",
+          "evidence_class",
+          "confidence",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "claim_proof_pairs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "creative": {
+            "type": "string",
+            "pattern": "^C[0-9]+-[0-9]+$"
+          },
+          "claim": {
+            "type": "string"
+          },
+          "proof": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "enum": [
+              "supported",
+              "unsupported"
+            ]
+          }
+        },
+        "required": [
+          "creative",
+          "claim",
+          "proof",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "brand_cues": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^C0-[0-9]+$"
+          }
+        }
+      }
+    },
+    "video_sequences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "creative": {
+            "type": "string",
+            "pattern": "^C[0-9]+-[0-9]+$"
+          },
+          "hook_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "brand_first": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "product_first": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cta_timing": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "creative",
+          "hook_type",
+          "brand_first",
+          "product_first",
+          "cta_timing"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "version",
+    "cohort",
+    "parameter_decisions",
+    "claim_proof_pairs",
+    "brand_cues",
+    "video_sequences"
+  ],
+  "additionalProperties": false
+}

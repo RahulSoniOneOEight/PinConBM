@@ -153,6 +153,9 @@ class Report:
             items.append({**it, "chips": self.chips(it["creatives"], detailed)})
         return {"lede": f["lede"], "items": items}
 
+    def decisions(self):
+        return self.content["decisions"]
+
     def competitors(self):
         c = self.content["competitors"]
         rows = []
@@ -372,10 +375,10 @@ class Report:
     # ---------- assembly ----------
     def context(self, detailed):
         sections = [("brief", "Product brief"), ("findings", "Headline findings"),
-                    ("competitors", "Competitors and why"), ("notes", "Competitor notes"),
-                    ("vs", f"{self.brand_name} vs the market"), ("business", "Business view"),
-                    ("style", "Creative and style view"), ("ideas", "Recommended content"),
-                    ("gallery", "Sample creatives")]
+                    ("decisions", "Decisions"), ("competitors", "Competitors and why"),
+                    ("notes", "Competitor notes"), ("vs", f"{self.brand_name} vs the market"),
+                    ("business", "Business view"), ("style", "Creative and style view"),
+                    ("ideas", "Recommended content"), ("gallery", "Sample creatives")]
         if detailed:
             sections.append(("creatives", "Creative notes"))
         S = {k: {"id": k, "num": f"{i:02d}", "title": t} for i, (k, t) in enumerate(sections, 1)}
@@ -385,7 +388,8 @@ class Report:
         ctx = {"page_title": f'{self.brand_name} {self.brief["product"]}: content benchmark ({kind.lower()})',
                "side_title": f'{self.brand_name} · {self.brief["product"]}', "side_sub": f"{kind} · {self.date_text}",
                "toc": list(S.values()), "S": S, "cover": cover, "brief": self.brief_section(),
-               "findings": self.findings(detailed), "competitors": self.competitors(), "notes": self.notes(detailed),
+               "findings": self.findings(detailed), "decisions": self.decisions(),
+               "competitors": self.competitors(), "notes": self.notes(detailed),
                "vs": self.brand_vs_market(detailed), "funnel": self.funnel(detailed),
                "business": self.table("business_table", "B", detailed), "style": self.table("style_table", "S", detailed),
                "ideas": self.ideas(detailed), "gallery": self.gallery()}

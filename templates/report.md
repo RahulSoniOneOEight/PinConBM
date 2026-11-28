@@ -7,6 +7,24 @@ Coverage: {competitor count} competitors, {creative count} creatives ({paid} pai
 1. {finding}
 2. …
 
+## Decisions
+**Double down**
+- {decision}
+
+**Fix**
+- {decision}
+
+**Test**
+- {decision}
+
+**Stop**
+- {decision}
+
+### Tests to run
+| Priority | Hypothesis | Control | Variant | Metric | Guardrail | Evidence |
+|---|---|---|---|---|---|---|
+| {high} | {hypothesis} | {control} | {variant} | {first-party metric} | {guardrail} | {C1-2, C0-1} |
+
 ## Competitors
 | Competitor | Why | Matching product | Website | Instagram | YouTube | Ad Library | Creatives |
 |---|---|---|---|---|---|---|---|

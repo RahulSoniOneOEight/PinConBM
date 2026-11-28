@@ -343,6 +343,89 @@
    ],
    "additionalProperties": false
   },
+  "decisions": {
+   "type": "object",
+   "properties": {
+    "double_down": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "fix": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "test": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "stop": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "tests": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 3,
+     "items": {
+      "type": "object",
+      "properties": {
+       "priority": {
+        "enum": [
+         "high",
+         "medium",
+         "low"
+        ]
+       },
+       "hypothesis": {
+        "type": "string"
+       },
+       "control": {
+        "type": "string"
+       },
+       "variant": {
+        "type": "string"
+       },
+       "metric": {
+        "type": "string"
+       },
+       "guardrail": {
+        "type": "string"
+       },
+       "evidence": {
+        "$ref": "#/$defs/ids",
+        "minItems": 1
+       }
+      },
+      "required": [
+       "priority",
+       "hypothesis",
+       "control",
+       "variant",
+       "metric",
+       "guardrail",
+       "evidence"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "double_down",
+    "fix",
+    "test",
+    "stop",
+    "tests"
+   ],
+   "additionalProperties": false
+  },
   "competitors": {
    "type": "object",
    "properties": {
@@ -667,6 +750,7 @@
   "why_selected",
   "brief",
   "findings",
+  "decisions",
   "competitors",
   "competitor_notes",
   "brand_vs_market",

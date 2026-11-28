@@ -81,6 +81,45 @@ def analysis_errors(a, part=None):
     return errs
 
 
+def decisions_errors(data, run):
+    """decisions.json must agree with stats.json and the collected creatives."""
+    errs = []
+    stats_path = Path(run) / "stats.json"
+    if not stats_path.exists():
+        return ["decisions.json needs stats.json - run tools/stats.py again"]
+    st = json.loads(stats_path.read_text(encoding="utf-8")).get("parameters", {})
+    creatives_path = Path(run) / "creatives.json"
+    ids = set()
+    if creatives_path.exists():
+        ids = {c["id"] for c in json.loads(creatives_path.read_text(encoding="utf-8"))["creatives"]}
+    for d in data.get("parameter_decisions", []):
+        pid = d.get("parameter")
+        p = PARAMS.get(pid)
+        if not p:
+            errs.append(f"{pid}: unknown parameter")
+            continue
+        if d.get("option") not in p["options"]:
+            errs.append(f"{pid}: option not in list: {d.get('option')!r}")
+        for group in ("market", "brand"):
+            x = d.get(group, {})
+            if x.get("n", 0) > x.get("of", 0):
+                errs.append(f"{pid} {group}: n={x.get('n')} exceeds of={x.get('of')}")
+            actual = st.get(pid, {}).get(group, {})
+            if actual:
+                expected_n = len(actual.get("options", {}).get(d.get("option"), []))
+                if x.get("of") != actual.get("of"):
+                    errs.append(f"{pid} {group}: of={x.get('of')}, stats.json says {actual.get('of')}")
+                if x.get("n") != expected_n:
+                    errs.append(f"{pid} {group}: n={x.get('n')}, stats.json says {expected_n}")
+    for c in data.get("claim_proof_pairs", []):
+        if ids and c.get("creative") not in ids:
+            errs.append(f"claim_proof_pairs: unknown creative {c.get('creative')}")
+    for v in data.get("video_sequences", []):
+        if ids and v.get("creative") not in ids:
+            errs.append(f"video_sequences: unknown creative {v.get('creative')}")
+    return errs
+
+
 def checks_errors(run, cid, fmt, analysis=None):
     """checks/<id>.json: the checker answered every judged parameter; with the analysis, every
     disagreement found by tools/check_compare.py has a resolution."""
@@ -141,6 +180,8 @@ def check_file(run, rel):
             errs += checks_errors(run, data["creative_id"], data["format"], data)
     elif rel in ("report_content.json", "review.json"):
         errs = schema_errors(data, rel.removesuffix(".json"))
+    elif rel == "decisions.json":
+        errs = schema_errors(data, "decisions") + decisions_errors(data, run)
     elif rel.startswith("checks/"):
         errs = checks_errors(run, data.get("creative_id", path.stem), fmt_of(run, path.stem))
     else:
@@ -162,7 +203,7 @@ def main(run):
     run = Path(run)
     steps = [("brief-intake", ["brief.json"]), ("competitor-discovery", ["competitors.json"]),
              ("creative-collection", ["creatives.json"]), ("creative-analysis", ["analysis/"]),
-             ("benchmark-synthesis", ["synthesis.json"]), ("content-recommendation", ["recommendations.json", "report.md"]),
+             ("benchmark-synthesis", ["synthesis.json", "decisions.json"]), ("content-recommendation", ["recommendations.json", "report.md"]),
              ("report-document", ["report_content.json", "report.html", "report_detailed.html"]),
              ("report-review", ["review.json"])]
     resume, failed = None, False
@@ -188,6 +229,8 @@ def main(run):
             elif f.endswith(".json"):
                 data = json.loads(path.read_text(encoding="utf-8"))
                 errs += [f"{f} {e}" for e in schema_errors(data, f.removesuffix(".json"))]
+                if f == "decisions.json":
+                    errs += [f"{f} {e}" for e in decisions_errors(data, run)]
                 if f == "creatives.json":
                     creative_ids = [c["id"] for c in data.get("creatives", [])]
                 if f == "competitors.json" and not data.get("approved_by_user"):

@@ -14,7 +14,7 @@ An overview of the design for readers is in [`docs/PinCon_Benchmark_Agent1.html`
 | 2 | competitor-discovery | `competitors.json` (you approve the list) | main agent |
 | 3 | creative-collection | `creatives.json`, `media/` with frames, transcripts and measures | collectors, one per brand, in parallel |
 | 4 | creative-analysis | `analysis/<id>.json`, `checks/<id>.json` | 2 analysts (Business, Style) + 1 independent checker per creative |
-| 5 | benchmark-synthesis | `stats.json`, `synthesis.json` | main agent |
+| 5 | benchmark-synthesis | `stats.json`, `decisions.json`, `synthesis.json` | main agent |
 | 6 | content-recommendation | `recommendations.json`, `report.md`, `creative_notes.md` | main agent |
 | 7 | report-document | `report_content.json`, `report.html`, `report_detailed.html` | main agent |
 | 8 | report-review | `review.json` | main agent |
@@ -109,6 +109,8 @@ Ask: **"Run the content benchmark for <brand>, <product>."** Optional: competito
 | Gemini CLI (optional) | Run `gemini` in this folder. |
 | ChatGPT / Gemini app | Upload `AGENTS.md`, `agents/`, `skills/` and `knowledge/` to a Project, Custom GPT or Gem with the instruction "Follow AGENTS.md". Without Python the agent does the tools' work by hand and says what it could not measure. |
 
+Step 5 also writes `decisions.json`: cohort-aware classifications (table stakes, differentiator, white space, insufficient), claim–proof pairs, brand cues and video sequences. `synthesis.json` turns those into a short double-down/fix/test/stop summary and 2–3 test cards; the markdown and HTML reports lead with those decisions.
+
 The agent first runs the setup check, then checks what the AI can do (web, images, files, Python, sub-agents, browsers) and adapts. It stops once for your approval of the competitor list and finishes only after review has passed.
 
 ## Models (OpenCode)
@@ -175,7 +177,8 @@ python tools/measure.py runs/<run>/media/<id> --pack <pack photo> --hindi   text
 python tools/youtube.py videos --channel <channel> --days 90       recent videos and Shorts with views
 python tools/merge_parts.py runs/<run> [--analysis <id>]           join workers' parts
 python tools/check_compare.py runs/<run> <id>      analysis vs checker
-python tools/stats.py runs/<run>                   option counts for the synthesis
+python tools/stats.py runs/<run>                   option counts, cohort and coverage for the synthesis
+python tools/decide.py runs/<run>                  table stakes / differentiator / white-space candidates and claim-proof pairs
 python tools/render_report.py runs/<run>           rebuild report.md and creative_notes.md
 python tools/fetch_logo.py runs/<run> C<n> <website or image URL>   save a brand logo for the HTML reports
 python tools/render_html.py runs/<run>             build report.html and report_detailed.html from report_content.json

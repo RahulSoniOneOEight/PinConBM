@@ -32,6 +32,13 @@ def check(run, links):
     market_ids = {i for i in ids if not i.startswith("C0-")}
     names = {c["name"] for c in comp["competitors"]}
 
+    if (run / "decisions.json").exists():
+        sys.path.insert(0, str(ROOT / "tools"))
+        from validate import decisions_errors
+        issues += [f"decisions.json: {e}" for e in decisions_errors(load(run, "decisions.json"), run)]
+    else:
+        issues.append("decisions.json missing - run tools/decide.py")
+
     analysed = {p.stem for p in (run / "analysis").glob("*.json")}
     issues += [f"creative {i} has no analysis" for i in sorted(ids - analysed)]
     issues += [f"analysis {i} has no creative in creatives.json" for i in sorted(analysed - ids)]

@@ -81,6 +81,36 @@
   },
   "notes": {
    "type": "string"
+  },
+  "brand_positioning": {
+   "type": "string",
+   "description": "How the brand wants to be positioned; empty when the user did not say"
+  },
+  "campaign_goal": {
+   "type": "string",
+   "description": "What the content should achieve (awareness, launch, sales, retention, etc.)"
+  },
+  "target_audience": {
+   "type": "string",
+   "description": "The audience the brand is trying to reach, in the user's words"
+  },
+  "must_keep_assets": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "Brand assets or claims that must stay in recommendations"
+  },
+  "success_metric": {
+   "type": "string",
+   "description": "The first-party metric the brand would use to judge the content"
+  },
+  "constraints": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "Budget, legal, category or production constraints"
   }
  },
  "required": [

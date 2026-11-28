@@ -20,7 +20,7 @@ A complete `brief.json` in the run folder, so later steps never have to ask the 
    - `brand_links`: [] (step 2 will find them)
 3. Set `product_type` to the generic type of the product, without brand, ingredient or variant (e.g. "Vitamin C face wash" → "face wash", "Onion hair oil" → "hair oil"). Step 3 uses it to keep creatives on the product.
 4. Set `product_scope`: `"model"` when the product is one item (one SKU or one model, e.g. "Vitamin C face wash", "Airdopes 141"), `"range"` when it names a line with several models (e.g. "Airdopes", "Rockerz headphones"). If the product names a line and the user did not say which model, **ask one short question and wait**: "<product> has several models. Benchmark one model (which one?) or the whole range?" Never pick a model yourself. Use the user's answer: a model → put it in `product`, scope `"model"`; the whole range → keep the range name, scope `"range"`.
-5. Put anything else the user said (audience, price band, campaign goal) in `notes`, in their words.
+5. Put anything else the user said in `notes`, in their words. When the user gives them, also fill `brand_positioning`, `campaign_goal`, `target_audience`, `must_keep_assets`, `success_metric` and `constraints`; otherwise leave them empty (`""` or `[]`). These make the recommendations brand-specific rather than generic.
 6. Write `brief.json` and validate it against `schemas/brief.schema.json`.
 7. Show the user the brief in 3–4 lines (brand, product and scope, competitors given or "to be found", platforms, window). Do not wait for approval; continue to step 2.
 
@@ -29,5 +29,7 @@ A complete `brief.json` in the run folder, so later steps never have to ask the 
 ```json
 {"brand": "Mamaearth", "product": "Vitamin C face wash", "product_type": "face wash", "product_scope": "model", "brand_links": [],
  "competitors_given": [], "market": "India", "platforms": ["Instagram", "Facebook", "YouTube"],
- "time_window_days": 90, "creatives_per_competitor": 5, "brand_creatives": 5, "notes": ""}
+ "time_window_days": 90, "creatives_per_competitor": 5, "brand_creatives": 5, "notes": "",
+ "brand_positioning": "", "campaign_goal": "", "target_audience": "", "must_keep_assets": [],
+ "success_metric": "", "constraints": []}
 ```
