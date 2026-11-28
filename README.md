@@ -4,7 +4,7 @@ Give it a brand and a product. It finds the competitors, collects their stronges
 
 The agent is a folder, not an app: Markdown instructions, a skill registry, knowledge files and small read-only Python tools. **OpenCode is the supported host**; Claude Code, Gemini CLI and the ChatGPT / Gemini apps remain optional. The AI you run it in does the thinking; no separate model key is needed in the project, though OpenCode/provider usage may be billed.
 
-An overview of the design for readers is in [`docs/PinCon_Benchmark_Agent1.html`](docs/PinCon_Benchmark_Agent1.html) (open in a browser), with the run flow in [`docs/PinCon_Benchmark_Run_Flow.html`](docs/PinCon_Benchmark_Run_Flow.html). What it does not do yet is listed in [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).
+An overview of the design for readers is in [`docs/PinCon_Benchmark_Agent1.html`](docs/PinCon_Benchmark_Agent1.html) (open in a browser), with the run flow in [`docs/PinCon_Benchmark_Run_Flow.html`](docs/PinCon_Benchmark_Run_Flow.html). The frameworks the agent uses, and the ones it refuses, are in [`docs/FRAMEWORKS.md`](docs/FRAMEWORKS.md). What it does not do yet is listed in [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).
 
 ## How a run works
 
