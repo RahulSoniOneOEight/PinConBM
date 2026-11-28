@@ -2,7 +2,7 @@
 
 Give it a brand and a product. It finds the competitors, collects their strongest recent ads and organic posts (plus the brand's own as a baseline), analyses every creative on 54 creative benchmark parameters (story beat × layer × assets), compares the brand with the market, and writes two HTML reports for the brand's marketing team (a summary and a detailed report with every creative's notes) with content recommendations, which it reviews before calling the run done.
 
-The agent is a folder, not an app: Markdown instructions, a skill registry, knowledge files and small read-only Python tools. Any AI that can read files and browse the web can run it (OpenCode, Claude Code, Gemini CLI, ChatGPT / Gemini apps). The AI you run it in does the thinking, so no model API key is needed.
+The agent is a folder, not an app: Markdown instructions, a skill registry, knowledge files and small read-only Python tools. **OpenCode is the supported host**; Claude Code, Gemini CLI and the ChatGPT / Gemini apps remain optional. The AI you run it in does the thinking, so no separate model API key is needed.
 
 An overview of the design for readers is in [`docs/Content_Radar_Agent1.html`](docs/Content_Radar_Agent1.html) (open in a browser), with the run flow in [`docs/Content_Radar_Run_Flow.html`](docs/Content_Radar_Run_Flow.html). What it does not do yet is listed in [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).
 
@@ -69,7 +69,7 @@ The agent runs the same check at the start of every run and does not start colle
 | Node.js 18+ and Google Chrome | Required | Browsers cannot start | nodejs.org, google.com/chrome |
 | Instagram login | Required | Instagram posts and Reels are lost | See "Saved logins" below |
 | Facebook login | Strongly recommended | Meta Ad Library when it asks for a login (organic Facebook pages are not collected in this version) | See "Saved logins" below |
-| Claude Code team, browsers and permissions | Required in Claude Code | No workers or browsers, or the run stops at every tool to ask for approval | Fixed by `--fix` (copies `setup/claude-code` to `.claude/agents`, `.claude/settings.json` and `.mcp.json`; the permissions allow only the agent's tools, browsers, web reading and writing inside `runs/`) |
+| Claude Code files (optional) | Only if you use Claude Code | Claude Code gets no workers or browsers, or stops at every tool for approval; OpenCode does not need these | Fixed by `--fix` (copies `setup/claude-code` to `.claude/agents`, `.claude/settings.json` and `.mcp.json`) |
 | faster-whisper | Recommended | Spoken words of Instagram, Facebook and ad videos are not transcribed | Fixed by `--fix` (large download) |
 | Speech model (Whisper small, about 0.5 GB) | Recommended | Downloaded in the middle of the run instead | Fixed by `--fix` |
 | yt-dlp up to date | Recommended | Video downloads fail when sites change | Fixed by `--fix` (updates a yt-dlp older than 45 days) |
@@ -103,12 +103,25 @@ Ask: **"Run the content benchmark for <brand>, <product>."** Optional: competito
 
 | AI | How |
 |---|---|
-| OpenCode | Run `opencode` in this folder. It reads `AGENTS.md`, the skills, the sub-agents in `.opencode/agents/` and the browsers in `opencode.jsonc`. |
-| Claude Code / Claude desktop | Open this folder (the setup check copies the team and browser files once). |
-| Gemini CLI | Run `gemini` in this folder. |
+| **OpenCode (supported host)** | Run `opencode` in this folder. It reads `AGENTS.md`, the skills, the sub-agents in `.opencode/agents/` and the browsers in `opencode.jsonc`. |
+| Claude Code / Claude desktop (optional, legacy) | Open this folder (the setup check copies the team and browser files once). |
+| Gemini CLI (optional) | Run `gemini` in this folder. |
 | ChatGPT / Gemini app | Upload `AGENTS.md`, `agents/`, `skills/` and `knowledge/` to a Project, Custom GPT or Gem with the instruction "Follow AGENTS.md". Without Python the agent does the tools' work by hand and says what it could not measure. |
 
 The agent first runs the setup check, then checks what the AI can do (web, images, files, Python, sub-agents, browsers) and adapts. It stops once for your approval of the competitor list and finishes only after review has passed.
+
+## Models (OpenCode)
+
+OpenCode is the supported host. The default set is:
+
+| Role | Model | Why |
+|---|---|---|
+| Main agent | `google/gemini-3.8-flash` | vision, tools, report writing |
+| Collector | `google/gemini-3.8-flash#medium` | reads pages and frames |
+| Analyst | `google/gemini-3.8-flash#high` | reads frames and measures |
+| Checker | `openai/gpt-6.1-terra#high` | independent second reading from another model family |
+
+Change the main model in `opencode.jsonc` and the worker models in `.opencode/agents/*.md`, or pick one for a session with `/models`. The analyst and checker must accept images. If you want free models, `opencode/nemotron-3.5-super-vl-free` is vision-capable and `opencode/deepseek-v4.1-flash-free` is text-only; free models vary in quality and rate limits.
 
 ## Team: main agent and workers
 
@@ -118,7 +131,7 @@ The main agent runs steps 1, 2 and 5–8 and hands the slow steps to workers, up
 - **Analysts** (step 4): one for the 29 Business and one for the 25 Style parameters per creative, evidence first, measured facts first.
 - **Checker** (step 4): an independent second reading per creative; `tools/check_compare.py` lists disagreements and an analyst resolves each one.
 
-Each worker writes only its own files and checks them with `tools/validate.py`. Without sub-agents (ChatGPT, Gemini apps) the main agent does the same jobs one after another; with a single browser, collectors take turns.
+Each worker writes only its own files and checks them with `tools/validate.py`. Without sub-agents (for example in a plain chat app) the main agent does the same jobs one after another; with a single browser, collectors take turns.
 
 ## Tools
 

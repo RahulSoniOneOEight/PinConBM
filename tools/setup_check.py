@@ -7,8 +7,8 @@ Each line is OK, MISSING or WARN with what a gap costs the run and how to fix it
 Exit code 0 = ready (no required item missing), 1 = not ready.
 
 Fixed by --fix: Python packages (requirements.txt + faster-whisper, an old yt-dlp updated), .env from
-.env.example, Claude Code files (.claude/agents, .claude/settings.json, .mcp.json), browsers pointed at
-auth.json, measuring and speech models.
+.env.example, optional Claude Code files (.claude/agents, .claude/settings.json, .mcp.json), browsers
+pointed at auth.json, measuring and speech models.
 Only a person can fix: ffmpeg, Node.js, Chrome, internet access, disk space and the logins in auth.json.
 The live checks (browsers start, logins still work) are done by the agent at the start of the run.
 """
@@ -106,13 +106,21 @@ def browser_configs():
     return out
 
 
+def servers_of(data, key):
+    """OpenCode V2 keeps servers under mcp.servers; V1 and Claude keep them directly."""
+    section = data.get(key, {})
+    if key == "mcp" and isinstance(section, dict) and isinstance(section.get("servers"), dict):
+        return section["servers"]
+    return section
+
+
 def point_browsers(fix):
     """Browsers must load auth.json when it exists, and must not ask for it when it does not
     (a missing --storage-state file stops the browser from starting)."""
     for path, key, field, value in browser_configs():
         data = read_json(path)
         changed = False
-        for name, server in data.get(key, {}).items():
+        for name, server in servers_of(data, key).items():
             args = server.get(field, [])
             if not name.startswith("browser"):
                 continue
@@ -182,9 +190,9 @@ def main(fix):
         settings.parent.mkdir(exist_ok=True)
         shutil.copy(ROOT / "setup/claude-code/settings.json", settings)
     add(have and (ROOT / ".mcp.json").exists() and settings.exists(),
-        "Claude Code team, browsers and permissions (.claude/, .mcp.json)",
-        "in Claude Code: no workers or browsers, or the run stops at every tool for your approval "
-        "(OpenCode does not need these)", "python tools/setup_check.py --fix", required=False)
+        "Claude Code team and permissions (optional; OpenCode does not need them)",
+        "only affects Claude Code: no workers or browsers, or the run stops at every tool for your approval",
+        "python tools/setup_check.py --fix", required=False)
     if fix and not (ROOT / ".env").exists() and (ROOT / ".env.example").exists():
         shutil.copy(ROOT / ".env.example", ROOT / ".env")
 

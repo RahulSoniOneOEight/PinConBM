@@ -25,8 +25,8 @@ Do this first, every run, before step 1, so no source is lost because a setup st
 1. If you can run Python, run `python tools/setup_check.py`. It prints one line per item (OK, MISSING or WARN) with what a gap costs and how to fix it. Without Python, go through the README checklist with the user instead.
 2. If any line says `Fix: python tools/setup_check.py --fix`, tell the user in one line what it will do (install or update Python packages, copy the Claude Code team, browser and permission files, point the browsers at `auth.json`, download the measuring and speech models), then run it and run the check again.
 3. Items only a person can do (install ffmpeg, Node.js or Chrome; internet access; disk space; save the Instagram and Facebook logins into `auth.json` — see "Logins and credentials" below): give the user the exact fix lines from the check and stop until they say it is done, then check again.
-4. If the fix changed the browser setup (`.mcp.json`, `opencode.jsonc`) or copied the team files, tell the user to restart this AI tool in the folder and start the run again: browsers and workers are loaded only at start.
-5. In Claude Code the "Claude Code team, browsers and permissions" line is required, not a warning.
+4. If the fix changed the browser setup (`opencode.jsonc` or `.mcp.json`) or copied the team files, tell the user to reload the session (`/reload`) or restart this AI tool in the folder and start the run again: browsers and workers are loaded when the session starts.
+5. OpenCode does not need the "Claude Code team and permissions" line. If the user runs Claude Code, treat that line as required, not a warning.
 6. Start step 1 only when the check prints `READY`. For every remaining WARN line, tell the user what will be lost (for example "no Facebook login: Meta Ad Library may be lost; Facebook pages are not collected in this version") and continue only after they say so. Write the check result and their answer in `log.md`. Also tell the user once: keep the computer awake and plugged in until the run ends; if the run stops (sleep, usage limit, network), say "Resume runs/<run folder>" and it continues from the last finished step.
 
 ## Before the run: capability check
@@ -40,7 +40,7 @@ Check what this environment lets you do, write it as the first lines of `log.md`
 | Read and write files | All steps | Keep going, but give each step's JSON in the chat as a code block titled with its file name, and ask the user to save them in the run folder. |
 | Run Python (+ ffmpeg) | Tools | Do the tool's job by hand as each skill describes (fewer frames, no transcript, no cut times, no measures: judge text, sizes and positions by eye and say so); mark what you could not judge as not visible. |
 | Watch video / hear audio | Steps 3, 4 | Rely on frames and transcripts from the tools; without them, audio parameters are not visible. |
-| Sub-agents (a tool that starts a worker in its own session: OpenCode `subagent` or `task`, Claude Code `Agent` / `Task`) | Steps 3, 4 in parallel | Do the workers' jobs yourself, one after another, following the same worker briefs and writing the same files (see "Team"); in step 4 do the checker's reading before you look at the merged analysis. |
+| Sub-agents (OpenCode `subagent`; Claude Code `Agent` / `Task` only if you use Claude Code) | Steps 3, 4 in parallel | Do the workers' jobs yourself, one after another, following the same worker briefs and writing the same files (see "Team"); in step 4 do the checker's reading before you look at the merged analysis. |
 | One browser per worker (browser tools named `browser1` … `browser4`, each its own isolated browser) | Step 3 in parallel | Run collectors one at a time on the one browser; analysts still run in parallel (they do not browse). |
 | Logged-in browsers (open instagram.com/<brand handle> and facebook.com/ads/library in `browser1`) | Step 3 | A login wall means the saved login is missing or expired: stop and ask the user to save it again (see "Logins and credentials"), or to accept the loss in writing; never type a password yourself. |
 
@@ -75,6 +75,18 @@ In the window: log in to Instagram, open facebook.com in the same window and log
 - `tools/setup_check.py` checks the Instagram `sessionid` and Facebook `c_user` + `xs` cookies; it never prints cookie values.
 - Four parallel browsers share one `auth.json`. Do not run them on a personal account. Save the logins again when the check says they expired.
 - No paid API is required. The optional keys only improve coverage or speed; a run without them is valid if the losses are logged.
+
+## Host and models
+
+The project runs on **OpenCode**. The default model is `google/gemini-3.8-flash`; workers use the model in their `.opencode/agents/<name>.md`:
+
+| Worker | Model | Why |
+|---|---|---|
+| collector | `google/gemini-3.8-flash#medium` | reads pages and frames |
+| analyst | `google/gemini-3.8-flash#high` | reads frames and measures |
+| checker | `openai/gpt-6.1-terra#high` | independent second reading from another model family |
+
+The analyst and checker must accept images. If a model cannot see images, stop before step 4 and switch to a vision model with `/models` or the `model` line in the agent file. Claude Code is optional; OpenCode is the supported host. Do not change a worker's model mid-run without telling the user.
 
 ## The run
 

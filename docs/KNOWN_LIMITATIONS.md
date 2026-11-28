@@ -36,5 +36,5 @@ What Content Radar does not do yet, or does only partly. Each item is a known de
 
 ## Engineering
 - **No automated test suite.** The tools were tested by hand on copies of real runs and on generated cases (planted faults, pasted packs, synthetic clips). There is no `tests/` folder.
-- **Cost.** A full run (about 20–25 creatives, with 2 analysts, 1 checker and a resolver per creative) uses a large share of a Claude Pro 5-hour limit. Expect one or more resumes. Progress is saved in the run folder, so a stopped run continues where it left off.
+- **Cost.** A full run (about 20–25 creatives, with 2 analysts, 1 checker and a resolver per creative) makes many model calls. Cost depends on the models set in `opencode.jsonc` and `.opencode/agents/*.md`; the default uses Gemini 3.8 Flash with an OpenAI checker. Check current prices in OpenCode's `/models`. Progress is saved in the run folder, so a stopped run continues where it left off.
 - **Run outputs are not in the repository.** `runs/` holds other brands' ads and is git-ignored. Reports are for internal use.
