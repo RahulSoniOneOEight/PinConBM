@@ -48,7 +48,7 @@ report_kit/            HTML report kit: styles, scripts, fonts, icons and page l
 tools/                 Python tools (see "Tools"); models are downloaded into tools/models/ on first use
 evaluation/            10 manually analysed reference creatives, test briefs, compare.py
 runs/                  run outputs, one folder per run (not committed)
-docs/                  overview page and run-flow diagram for readers
+docs/                  overview page, run-flow diagram and model policy for readers
 ```
 
 ## Before your first run
@@ -122,7 +122,16 @@ OpenCode is the supported host. The default set is:
 | Analyst | `deepseek/deepseek-flash#high` | reads frames and measures |
 | Checker | `openai/gpt-6.1-terra#high` | independent second reading from another model family |
 
-Change the main model in `opencode.jsonc` and the worker models in `.opencode/agents/*.md`, or pick one for a session with `/models`. The analyst and checker must accept images. **DeepSeek V4 Pro is text-only**; use V4.1 Flash or a Gemini/OpenAI vision model instead. `google/gemini-3.8-flash` supports video and audio and is a good optional upgrade for harder visual reasoning, but its provider was returning 503 high-demand responses during setup. If you want free models, `opencode/nemotron-3.5-super-vl-free` is vision-capable and `opencode/deepseek-v4.1-flash-free` is text-only; free models vary in quality and rate limits.
+**Binding policy:** [`docs/MODEL_POLICY.md`](docs/MODEL_POLICY.md). The short version:
+
+- **Full run:** DeepSeek V4.1 Flash for main/collector/analyst; GPT-6.1 Terra for the independent checker.
+- **Free spot checks:** Gemini 4 Hydrogen or Gemini 3.8 Flash on the Google AI Studio free tier. The free tier is rate-limited and its prompts/outputs may be used to improve Google products; do not use it for confidential data or a full run.
+- **Local:** Qwen3-VL 4B via Ollama, never above 8B, offline spot checks only.
+- **Escalation:** GPT-6.2 Sol/Astra or Gemini 4 Carbon/Argon for one hard creative, never a whole run.
+- **Never for vision:** `deepseek/deepseek-v4-pro` is text-only.
+- **Subscriptions:** Google AI Plus and ChatGPT plans are app-only; they provide no API quota for OpenCode.
+
+Change the main model in `opencode.jsonc` and worker models in `.opencode/agents/*.md`, or use `/models` for a session. The analyst and checker must accept images, and the checker must stay in a different model family from the analyst.
 
 ### Local spot checks (optional)
 
