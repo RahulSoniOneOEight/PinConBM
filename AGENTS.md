@@ -88,7 +88,7 @@ The project runs on **OpenCode**. The default model is `deepseek/deepseek-flash`
 
 The analyst and checker must accept images. **`deepseek/deepseek-v4-pro` is text-only — never use it for analysis or the checker.** If a model cannot see images, stop before step 4 and switch to a vision model with `/models` or the `model` line in the agent file. `google/gemini-3.8-flash` is available for video, audio or harder visual reasoning when its provider is responsive. Claude Code is optional; OpenCode is the supported host. Do not change a worker's model mid-run without telling the user.
 
-**Local models are optional and only for offline spot checks.** Use `ollama/qwen3-vl:4b` (3.3 GB, 256K context); never use a local model above 8B, never use one for a full run, and do not change the project defaults in `opencode.jsonc` or `.opencode/agents/` for a temporary spot check — use `/models` or a separate `opencode run --model ollama/qwen3-vl:4b` session.
+**Local models are optional and only for offline spot checks.** Use `ollama/qwen3-vl:4b` (3.3 GB, 256K context); never use a local model above 8B, never use one for a full run, and do not change the project defaults in `opencode.jsonc` or `.opencode/agents/` for a temporary spot check — use `/models` or a separate `opencode run --model ollama/qwen3-vl:4b` session. A spot check is one creative or a few frames. Keep local results outside `runs/`, treat them as unofficial, and keep exact numbers (OCR, faces, colours, safe zones, pack size) from `tools/measure.py`. Qwen3-VL needs Ollama 0.12.7 or newer.
 
 ## The run
 

@@ -135,6 +135,14 @@ ollama run qwen3-vl:4b
 
 OpenCode discovers Ollama at `127.0.0.1:11434` as `ollama/qwen3-vl:4b`. Use `/models` for a session, or `opencode run --model ollama/qwen3-vl:4b ...` — do not change the project defaults in `opencode.jsonc` or `.opencode/agents/` for a temporary spot check. 8B is the local ceiling; 4B is the spot-check default.
 
+Guardrails:
+
+- The first install and `ollama pull` need internet; after the model is cached, it runs offline.
+- Qwen3-VL requires **Ollama 0.12.7 or newer**; check `ollama --version` before pulling.
+- A spot check means **one creative or a few frames**, not a full run. Keep local results outside `runs/` and treat them as unofficial.
+- On this CPU, keep the context small and send one frame at a time; the advertised 256K context is not practical locally.
+- Exact numbers (OCR, faces, colours, safe zones, pack size) still come from `tools/measure.py`, not the local model.
+
 ## Team: main agent and workers
 
 The main agent runs steps 1, 2 and 5–8 and hands the slow steps to workers, up to 4 at a time:
