@@ -123,6 +123,18 @@ OpenCode is the supported host. The default set is:
 
 Change the main model in `opencode.jsonc` and the worker models in `.opencode/agents/*.md`, or pick one for a session with `/models`. The analyst and checker must accept images. **DeepSeek V4 Pro is text-only**; use V4.1 Flash or a Gemini/OpenAI vision model instead. `google/gemini-3.8-flash` supports video and audio and is a good optional upgrade for harder visual reasoning, but its provider was returning 503 high-demand responses during setup. If you want free models, `opencode/nemotron-3.5-super-vl-free` is vision-capable and `opencode/deepseek-v4.1-flash-free` is text-only; free models vary in quality and rate limits.
 
+### Local spot checks (optional)
+
+For **offline spot checks**, use **Qwen3-VL 4B** through Ollama. It is 3.3 GB, vision-capable, 256K context, and small enough for a 16 GB CPU-only machine. It is **not the run default** and should not be used for a full 20–25 creative run on this hardware.
+
+```powershell
+winget install Ollama.Ollama
+ollama pull qwen3-vl:4b
+ollama run qwen3-vl:4b
+```
+
+OpenCode discovers Ollama at `127.0.0.1:11434` as `ollama/qwen3-vl:4b`. Use `/models` for a session, or `opencode run --model ollama/qwen3-vl:4b ...` — do not change the project defaults in `opencode.jsonc` or `.opencode/agents/` for a temporary spot check. 8B is the local ceiling; 4B is the spot-check default.
+
 ## Team: main agent and workers
 
 The main agent runs steps 1, 2 and 5–8 and hands the slow steps to workers, up to 4 at a time:
