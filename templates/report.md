@@ -1,7 +1,7 @@
 # PinCon Benchmark: {brand} – {product}
 
 {market} · {date} · last {time_window_days} days · Platforms: {platforms}
-Coverage: {competitor count} competitors, {creative count} creatives ({paid} paid, {organic} organic; {photo} photo, {video} video). Product match of the {n} competitor creatives: {exact} exact product, {type} same product type, {range} brand range, {none} no product. Popular = longest-running ads and most versions (paid) and most views or likes (organic); public signals only, no reach, spend or sales data. Sources skipped: {skipped sources or "none"}. Gaps: {GAP lines from log.md or "none"}.
+Coverage: {competitor count} competitors, {creative count} creatives ({paid} paid, {organic} organic; {photo} photo, {video} video). Product match of the {n} competitor creatives: {exact} exact product, {type} same product type, {range} brand range, {none} no product. Popular = longest-running ads and most versions (paid) and most views or likes (organic); public signals only, no reach, spend or sales data. Sources skipped: {skipped sources or "none"}. Gaps: {GAP lines from log.md or "none"}. The sample is chosen for longevity and public engagement, so it leans to activation; it is not a brand-building plan and says nothing about budget split.
 
 ## Headline findings
 1. {finding}
@@ -21,9 +21,9 @@ Coverage: {competitor count} competitors, {creative count} creatives ({paid} pai
 - {decision}
 
 ### Tests to run
-| Priority | Hypothesis | Control | Variant | Metric | Guardrail | Evidence |
-|---|---|---|---|---|---|---|
-| {high} | {hypothesis} | {control} | {variant} | {first-party metric} | {guardrail} | {C1-2, C0-1} |
+| Priority | Class | Hypothesis | Tension | Control | Variant | Metric (HEART) | Guardrail | Evidence |
+|---|---|---|---|---|---|---|---|---|
+| {high} | {proven / adjacent / experimental} | {hypothesis} | {tension} | {control} | {variant} | {first-party metric} ({heart}) | {guardrail} | {C1-2, C0-1} |
 
 ## Competitors
 | Competitor | Why | Matching product | Website | Instagram | YouTube | Ad Library | Creatives |
@@ -56,9 +56,9 @@ Coverage: {competitor count} competitors, {creative count} creatives ({paid} pai
 | {B02 Hook type} | {common} | {rare} | {C1-2, C2-1} |
 
 ## Recommended content
-| # | Idea | Audience | Format and platform | Hook | Message and proof | Offer / CTA | Style (layers) | Based on |
-|---|---|---|---|---|---|---|---|---|
-| 1 | {idea} | {audience} | {format} | {hook} | {message} | {offer} | {style} | {creative ids / pattern} |
+| # | Role | Idea | Audience | Format and platform | Hook | Message and proof | Offer / CTA | Style (layers) | Based on |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | {hero / hub / hygiene} | {idea} | {audience} | {format} | {hook} | {message} | {offer} | {style} | {creative ids / pattern} |
 
 Every creative's notes on all 54 parameters are in [creative_notes.md](creative_notes.md).
 

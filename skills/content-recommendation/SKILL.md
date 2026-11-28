@@ -14,8 +14,12 @@ description: Recommend content ideas for the brand on the same benchmark paramet
    - 2 that **use a proven pattern** from the market (common and long-running) that the brand does not use yet,
    - 2 that **fill a gap** (rare or missing in the market and in the brand's own content),
    - 1 for a **different funnel stage or format** than the others.
+   Filter with the brief: serve a named `job` or `entry_point`, never aim at `negative_persona`, and drop an idea that contradicts `positioning` even if the data likes it.
 3. For each idea fill every field in the parameter language:
    - `idea`: one line.
+   - `role`: `hero` (flagship, at most one), `hub` (recurring series) or `hygiene` (always-on; at least one).
+   - `stage`: the B10 stage; the five ideas must cover at least two distinct stages.
+   - `format`: the S01 format; at least two distinct formats across the five.
    - `audience`: who it speaks to (B08, B09).
    - `format_platform`: format, aspect ratio, placement, length for video (S01, S19, S23).
    - `hook`: the opening (B01, B02, S21; first 0–3 s for video).
@@ -31,4 +35,5 @@ description: Recommend content ideas for the brand on the same benchmark paramet
 ## Rules
 - Ideas are for the brand in the brief, never copies of a competitor's creative - take the pattern, not the content.
 - Ideas are for the product in the brief: the named model, or for a range the whole line (a model may lead an idea only if the user named it). Never switch to a model the brief did not name.
+- No duplicate ideas: five rewrites of one thought fail review. Each idea must differ in stage, format or hook.
 - Do not promise results. Recommendations are hypotheses to test.

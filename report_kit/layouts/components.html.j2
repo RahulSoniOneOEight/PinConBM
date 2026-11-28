@@ -71,7 +71,7 @@
 
 {% macro idea_card(i) %}
 <article class="rk-idea" data-anim>
-  <div class="rk-idea-top"><span class="rk-idea-no">{{ i.no }}</span><span class="rk-tag rk-tag-{{ i.type_class }}">{{ i.type }}</span></div>
+  <div class="rk-idea-top"><span class="rk-idea-no">{{ i.no }}</span><span class="rk-tag rk-tag-{{ i.type_class }}">{{ i.type }}</span>{% if i.role %}<span class="rk-tag rk-tag-format">{{ i.role }}</span>{% endif %}{% if i.stage %}<span class="rk-tag rk-tag-organic">{{ i.stage }}</span>{% endif %}</div>
   <h3>{{ i.title }}</h3>
   <p>{{ i.idea }}</p>
   <dl class="rk-fields">

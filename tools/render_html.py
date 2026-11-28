@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 from report_kit import kit  # noqa: E402
 from options import split_options  # noqa: E402
+from report_text import with_caveat  # noqa: E402
 
 PARAMS = {p["id"]: p for p in json.loads((ROOT / "knowledge/parameters.json").read_text(encoding="utf-8"))}
 PHOTO_FORMATS = {"Image", "Carousel"}
@@ -142,7 +143,7 @@ class Report:
              "label": f"competitor creatives show the exact matched product · {same} the same product type"},
         ]
         b = self.content["brief"]
-        return {"paragraphs": b["paragraphs"], "method_note": b["method_note"], "stats": stats}
+        return {"paragraphs": b["paragraphs"], "method_note": with_caveat(b["method_note"]), "stats": stats}
 
     def findings(self, detailed):
         f = self.content["findings"]
@@ -272,7 +273,9 @@ class Report:
             self.need(m["type"] in IDEA_TYPES, f'idea {k}: type must be one of {list(IDEA_TYPES)}')
             ids = [b for b in r["based_on"] if b in self.creatives]
             items.append({"no": f"{k:02d}", "type": m["type"], "type_class": IDEA_TYPES.get(m["type"], "parity"),
-                          "title": m["title"], "why": m["why"], "idea": self.clean_idea(r["idea"]),
+                          "role": (r.get("role") or "").capitalize(), "stage": r.get("stage") or "",
+                          "title": m["title"], "why": m["why"],
+                          "idea": self.clean_idea(r["idea"]),
                           "fields": [{"icon": i, "label": l, "text": r[f]} for f, i, l in IDEA_FIELDS],
                           "chips": self.chips(ids, detailed)})
         return {"lede": self.content["ideas"]["lede"], "items": items}

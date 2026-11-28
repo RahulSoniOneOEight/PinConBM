@@ -231,8 +231,26 @@
    "items": {
     "type": "object",
     "properties": {
+     "class": {
+      "enum": [
+       "proven",
+       "adjacent",
+       "experimental"
+      ],
+      "description": "70/20/10: proven = a known pattern in a known format; adjacent = known pattern, new format or audience; experimental = new territory"
+     },
      "hypothesis": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
+     },
+     "tension": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The tension the hypothesis exploits (insight to tension to idea)"
+     },
+     "job": {
+      "type": "string",
+      "description": "The job or entry point from brief.json this test serves"
      },
      "control": {
       "type": "string"
@@ -245,6 +263,15 @@
      },
      "guardrail": {
       "type": "string"
+     },
+     "heart": {
+      "enum": [
+       "happiness",
+       "engagement",
+       "adoption",
+       "retention",
+       "task_success"
+      ]
      },
      "priority": {
       "enum": [
@@ -263,11 +290,14 @@
      }
     },
     "required": [
+     "class",
      "hypothesis",
+     "tension",
      "control",
      "variant",
      "metric",
      "guardrail",
+     "heart",
      "priority",
      "evidence"
     ],

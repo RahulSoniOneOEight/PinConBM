@@ -24,6 +24,82 @@ def text_of(x):
     return json.dumps(x, ensure_ascii=False)
 
 
+VANITY = re.compile(r"\b(views?|likes?|followers?|reach|impressions?|engagement rate|days running|versions)\b", re.I)
+PARAM_ID = re.compile(r"\b([BS][0-9]{2})\b")
+
+
+def test_card_issues(syn, brief):
+    """70/20/10, first-party metrics and a named job for every test card."""
+    issues, tests = [], syn.get("test_candidates", [])
+    if len(tests) >= 3 and all(t.get("class") == "proven" for t in tests):
+        issues.append("test cards: all proven - at least one must be adjacent or experimental (70/20/10)")
+    for i, t in enumerate(tests, 1):
+        hit = VANITY.search(t.get("metric", ""))
+        if hit:
+            issues.append(f"test card {i}: metric {t.get('metric')!r} uses {hit.group(0)!r}, "
+                          "a public signal, not a first-party metric")
+        if brief.get("jobs") and not t.get("job"):
+            issues.append(f"test card {i}: no job named, but the brief has jobs")
+    return issues
+
+
+def decision_gate_issues(syn, decisions):
+    """Every decision must name a parameter that actually passes its gate in decisions.json."""
+    ds, rows = syn.get("decision_summary", {}), decisions.get("parameter_decisions", [])
+    gates = {
+        "double_down": lambda r: r.get("brand", {}).get("n", 0) > 0
+        and r.get("evidence_class") in ("table_stakes", "differentiator"),
+        "fix": lambda r: r.get("evidence_class") == "table_stakes" and r.get("brand_gap", 0) > 0,
+        "test": lambda r: r.get("evidence_class") in ("white_space", "differentiator"),
+        "stop": lambda r: r.get("brand", {}).get("n", 0) > 0,
+    }
+    issues = []
+    for key, pred in gates.items():
+        for line in ds.get(key, []):
+            pids = PARAM_ID.findall(line)
+            passed = any(pred(r) for p in pids for r in rows if r.get("parameter") == p)
+            if not pids:
+                issues.append(f"{key}: decision names no parameter id - {line[:70]!r}")
+            elif not passed:
+                issues.append(f"{key}: no named parameter passes the {key} gate - {line[:70]!r}")
+    return issues
+
+
+def coverage_issues(rec):
+    """The 5 ideas must be a portfolio, not five rewrites: stages, formats, roles."""
+    issues = []
+    stages = {r.get("stage") for r in rec if r.get("stage")}
+    formats = {(r.get("format") or "").strip().lower() for r in rec if r.get("format")}
+    if len(stages) < 2:
+        issues.append(f"recommendations: {len(stages)} funnel stage(s), at least 2 needed")
+    if len(formats) < 2:
+        issues.append(f"recommendations: {len(formats)} format(s), at least 2 needed")
+    ideas = [re.sub(r"\W+", " ", (r.get("idea") or "").lower()).strip() for r in rec]
+    dupes = sorted({i for i in ideas if i and ideas.count(i) > 1})
+    if dupes:
+        issues.append(f"recommendations: duplicate idea text - {dupes[0][:60]!r}")
+    roles = [r.get("role") for r in rec]
+    if roles.count("hero") > 1:
+        issues.append("recommendations: more than one hero idea")
+    if "hygiene" not in roles:
+        issues.append("recommendations: no hygiene (always-on) idea")
+    return issues
+
+
+def report_test_issues(content, syn):
+    """report_content.json must copy the test cards from synthesis.json, not reword them."""
+    issues = []
+    copied, source = content.get("decisions", {}).get("tests", []), syn.get("test_candidates", [])
+    if len(copied) != len(source):
+        issues.append(f"report decisions.tests: {len(copied)} cards for {len(source)} in synthesis.json")
+        return issues
+    for i, (a, b) in enumerate(zip(copied, source), 1):
+        for key in ("class", "priority", "heart"):
+            if a.get(key) != b.get(key):
+                issues.append(f"report test {i}: {key}={a.get(key)!r}, synthesis.json says {b.get(key)!r}")
+    return issues
+
+
 def check(run, links):
     issues = []
     brief, comp, cr = load(run, "brief.json"), load(run, "competitors.json"), load(run, "creatives.json")["creatives"]
@@ -32,12 +108,17 @@ def check(run, links):
     market_ids = {i for i in ids if not i.startswith("C0-")}
     names = {c["name"] for c in comp["competitors"]}
 
+    decisions = {}
     if (run / "decisions.json").exists():
+        decisions = load(run, "decisions.json")
         sys.path.insert(0, str(ROOT / "tools"))
         from validate import decisions_errors
-        issues += [f"decisions.json: {e}" for e in decisions_errors(load(run, "decisions.json"), run)]
+        issues += [f"decisions.json: {e}" for e in decisions_errors(decisions, run)]
     else:
         issues.append("decisions.json missing - run tools/decide.py")
+    issues += test_card_issues(syn, brief)
+    issues += decision_gate_issues(syn, decisions)
+    issues += coverage_issues(rec)
 
     analysed = {p.stem for p in (run / "analysis").glob("*.json")}
     issues += [f"creative {i} has no analysis" for i in sorted(ids - analysed)]
@@ -250,6 +331,8 @@ def html_issues(run, ids):
         issues += report_stats_issues(content, load(run, "stats.json").get("parameters", {}), len(ids))
     else:
         issues.append("stats.json missing - run tools/stats.py")
+    if (run / "synthesis.json").exists():
+        issues += report_test_issues(content, load(run, "synthesis.json"))
     sys.path.insert(0, str(ROOT / "tools"))
     from render_html import Report
     try:

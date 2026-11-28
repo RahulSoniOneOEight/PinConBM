@@ -7,6 +7,9 @@ import json, re, sys
 from datetime import date
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from report_text import ACTIVATION_CAVEAT
+
 ROOT = Path(__file__).resolve().parent.parent
 MATCH = ["Exact product", "Same product type", "Brand range", "No product"]
 PARAMS = {p["id"]: p["name"] for p in json.loads((ROOT / "knowledge/parameters.json").read_text(encoding="utf-8"))}
@@ -47,7 +50,8 @@ def render(run):
            f"{n(lambda c: c['paid_or_organic'] == 'Organic')} organic; {n(lambda c: c['format'] != 'Video')} photo, "
            f"{n(lambda c: c['format'] == 'Video')} video). Product match of the {len(market)} competitor creatives: {match}. "
            f"Popular = longest-running ads and most versions (paid) and most views or likes (organic); public signals only, "
-           f"no reach, spend or sales data. Sources skipped: {'; '.join(skipped) or 'none'}. Gaps: {'; '.join(gaps) or 'none'}.", "",
+           f"no reach, spend or sales data. Sources skipped: {'; '.join(skipped) or 'none'}. Gaps: {'; '.join(gaps) or 'none'}. "
+           f"{ACTIVATION_CAVEAT}", "",
            "## Headline findings", ""] + [f"{i}. {f}" for i, f in enumerate(syn["headline_findings"], 1)]
 
     ds = syn.get("decision_summary", {})
@@ -59,9 +63,9 @@ def render(run):
     tests = syn.get("test_candidates", [])
     if tests:
         out += ["### Tests to run", ""] + table(
-            ["Priority", "Hypothesis", "Control", "Variant", "Metric", "Guardrail", "Evidence"],
-            [[t["priority"], t["hypothesis"], t["control"], t["variant"], t["metric"], t["guardrail"],
-              ", ".join(t["evidence"])] for t in tests])
+            ["Priority", "Class", "Hypothesis", "Tension", "Control", "Variant", "Metric (HEART)", "Guardrail", "Evidence"],
+            [[t["priority"], t.get("class", "–"), t["hypothesis"], t.get("tension", "–"), t["control"], t["variant"],
+              f'{t["metric"]} ({t.get("heart", "–")})', t["guardrail"], ", ".join(t["evidence"])] for t in tests])
 
     out += ["", "## Competitors", ""] + table(
         ["Competitor", "Why", "Matching product", "Website", "Instagram", "YouTube", "Ad Library", "Creatives"],
@@ -108,8 +112,8 @@ def render(run):
          for m in syn["market_patterns"]])
 
     out += ["", "## Recommended content", ""] + table(
-        ["#", "Idea", "Audience", "Format and platform", "Hook", "Message and proof", "Offer / CTA", "Style (layers)", "Based on"],
-        [[i, r["idea"], r["audience"], r["format_platform"], r["hook"], r["message_proof"], r["offer_cta"],
+        ["#", "Role", "Idea", "Audience", "Format and platform", "Hook", "Message and proof", "Offer / CTA", "Style (layers)", "Based on"],
+        [[i, r.get("role", "–"), r["idea"], r["audience"], r["format_platform"], r["hook"], r["message_proof"], r["offer_cta"],
           r["style_layers"], ", ".join(r["based_on"])] for i, r in enumerate(rec, 1)])
 
     out.append("")

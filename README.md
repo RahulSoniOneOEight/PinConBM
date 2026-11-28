@@ -109,7 +109,9 @@ Ask: **"Run the content benchmark for <brand>, <product>."** Optional: competito
 | Gemini CLI (optional) | Run `gemini` in this folder. |
 | ChatGPT / Gemini app | Upload `AGENTS.md`, `agents/`, `skills/` and `knowledge/` to a Project, Custom GPT or Gem with the instruction "Follow AGENTS.md". Without Python the agent does the tools' work by hand and says what it could not measure. |
 
-Step 5 also writes `decisions.json`: cohort-aware classifications (table stakes, differentiator, white space, insufficient), claim–proof pairs, brand cues and video sequences. `synthesis.json` turns those into a short double-down/fix/test/stop summary and 2–3 test cards; the markdown and HTML reports lead with those decisions.
+Step 5 also writes `decisions.json`: cohort-aware classifications (table stakes, differentiator, white space, insufficient), claim–proof pairs, brand cues, video sequences and a derived message house. `synthesis.json` turns those into a short double-down/fix/test/stop summary and 2–3 test cards; the markdown and HTML reports lead with those decisions.
+
+The decisions are gated, not just described: a double-down needs a pattern the brand already does with visible proof, a fix needs a table stake the brand misses, a test needs white space or a differentiator with a named job, and every test card must carry a first-party metric, a HEART dimension and a guardrail. With three cards, at least one must be adjacent or experimental. If the brief has no positioning, jobs or entry points, the decisions are marked provisional rather than invented.
 
 The agent first runs the setup check, then checks what the AI can do (web, images, files, Python, sub-agents, browsers) and adapts. It stops once for your approval of the competitor list and finishes only after review has passed.
 

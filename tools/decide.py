@@ -4,6 +4,8 @@
 
 Writes decisions.json:
 - cohort: product-match, paid/organic and competitor composition
+- message_house: the promise (B03), support (B05) and proof (B16) each group repeats,
+  marked derived because it is observed from this sample, not the brand's approved house
 - parameter_decisions: every option with market/brand counts, competitor coverage,
   confidence and a rule-based evidence class
 - claim_proof_pairs: each creative's value proposition and the visible proof it carries
@@ -40,6 +42,41 @@ def classify(n, of, coverage):
     if share >= 0.2:
         return "differentiator"
     return "white_space"
+
+
+def option_counts(run, ids, pid):
+    """[(option, [creative ids])] and how many creatives could be read, for one parameter."""
+    counts = defaultdict(list)
+    of = 0
+    for cid in ids:
+        path = run / "analysis" / f"{cid}.json"
+        if not path.exists():
+            continue
+        f = load(path).get("findings", {}).get(pid, {})
+        if not f.get("visible") or not f.get("option"):
+            continue
+        of += 1
+        for o in split_options(f["option"], PARAMS[pid]["options"]):
+            counts[o].append(cid)
+    return counts, of
+
+
+def message_house(run, ids):
+    """The promise, support and proof a group of creatives actually repeats.
+
+    This is what the sample shows, not what the brand has approved: B03 gives the promise,
+    B05 the support and B16 the proof. The synthesis compares it with the market and the
+    positioning the user gave.
+    """
+    def top(pid, limit):
+        counts, of = option_counts(run, ids, pid)
+        ordered = sorted(counts.items(), key=lambda kv: (-len(kv[1]), kv[0]))[:limit]
+        return [{"option": o, "n": len(cids), "of": of} for o, cids in ordered]
+
+    return {"promise": (top("B03", 1) or [None])[0],
+            "pillars": top("B05", 3),
+            "proofs": top("B16", 3),
+            "creatives": len(ids)}
 
 
 def decide(run):
@@ -126,9 +163,17 @@ def decide(run):
             "cta_timing": findings.get("B29", {}).get("option"),
         })
 
+    house = {
+        "derived": True,
+        "note": "Observed from this run's creatives (B03 promise, B05 support, B16 proof); not the brand's approved message house.",
+        "brand": message_house(run, [cid for cid in creatives if cid.startswith("C0-")]),
+        "market": message_house(run, [cid for cid in creatives if not cid.startswith("C0-")]),
+    }
+
     out = {
         "version": 1,
         "cohort": cohort,
+        "message_house": house,
         "parameter_decisions": decisions,
         "claim_proof_pairs": claims,
         "brand_cues": {k: dict(v) for k, v in brand_cues.items()},

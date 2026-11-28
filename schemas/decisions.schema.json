@@ -2,12 +2,98 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "decisions",
   "type": "object",
+  "$defs": {
+    "house_stat": {
+      "type": "object",
+      "properties": {
+        "option": {
+          "type": "string"
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "of": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "option",
+        "n",
+        "of"
+      ],
+      "additionalProperties": false
+    },
+    "house": {
+      "type": "object",
+      "properties": {
+        "promise": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/house_stat"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pillars": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/house_stat"
+          }
+        },
+        "proofs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/house_stat"
+          }
+        },
+        "creatives": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "promise",
+        "pillars",
+        "proofs",
+        "creatives"
+      ],
+      "additionalProperties": false
+    }
+  },
   "properties": {
     "version": {
       "const": 1
     },
     "cohort": {
       "type": "object"
+    },
+    "message_house": {
+      "type": "object",
+      "properties": {
+        "derived": {
+          "const": true
+        },
+        "note": {
+          "type": "string"
+        },
+        "brand": {
+          "$ref": "#/$defs/house"
+        },
+        "market": {
+          "$ref": "#/$defs/house"
+        }
+      },
+      "required": [
+        "derived",
+        "note",
+        "brand",
+        "market"
+      ],
+      "additionalProperties": false
     },
     "parameter_decisions": {
       "type": "array",
@@ -213,6 +299,7 @@
   "required": [
     "version",
     "cohort",
+    "message_house",
     "parameter_decisions",
     "claim_proof_pairs",
     "brand_cues",

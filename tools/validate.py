@@ -117,6 +117,16 @@ def decisions_errors(data, run):
     for v in data.get("video_sequences", []):
         if ids and v.get("creative") not in ids:
             errs.append(f"video_sequences: unknown creative {v.get('creative')}")
+    house = data.get("message_house", {})
+    for group in ("brand", "market"):
+        h = house.get(group, {})
+        for kind, pid in (("promise", "B03"), ("pillars", "B05"), ("proofs", "B16")):
+            rows = [h.get(kind)] if kind == "promise" else h.get(kind, [])
+            for r in [x for x in rows if x]:
+                if r.get("option") not in PARAMS[pid]["options"]:
+                    errs.append(f"message_house {group} {kind}: option not in {pid}: {r.get('option')!r}")
+                if r.get("n", 0) > r.get("of", 0):
+                    errs.append(f"message_house {group} {kind}: n={r.get('n')} exceeds of={r.get('of')}")
     return errs
 
 

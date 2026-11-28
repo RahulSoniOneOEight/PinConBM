@@ -111,6 +111,66 @@
     "type": "string"
    },
    "description": "Budget, legal, category or production constraints"
+  },
+  "positioning": {
+   "type": "object",
+   "description": "Structured positioning (Dunford). Optional; when empty the decisions stay provisional",
+   "properties": {
+    "alternative": {
+     "type": "string",
+     "description": "What the customer would use instead of this brand/product"
+    },
+    "category": {
+     "type": "string",
+     "description": "The market category the brand competes in"
+    },
+    "unique_attribute": {
+     "type": "string",
+     "description": "What the brand has that the alternatives do not"
+    },
+    "value": {
+     "type": "string",
+     "description": "The outcome that attribute enables for the customer"
+    },
+    "best_fit_customer": {
+     "type": "string",
+     "description": "Who cares most about that value"
+    }
+   },
+   "required": [
+    "alternative",
+    "category",
+    "unique_attribute",
+    "value",
+    "best_fit_customer"
+   ],
+   "additionalProperties": false
+  },
+  "jobs": {
+   "type": "array",
+   "maxItems": 3,
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "description": "1-3 jobs the customer is hiring the product/content for (JTBD)"
+  },
+  "entry_points": {
+   "type": "array",
+   "maxItems": 3,
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "description": "1-3 buying situations or occasions that should cue the brand (Category Entry Points)"
+  },
+  "negative_persona": {
+   "type": "string",
+   "description": "Who the brand does not want to serve; keeps gap ideas aimed at the right buyer"
+  },
+  "insight": {
+   "type": "string",
+   "description": "The human tension the content should exploit (insight to tension to idea)"
   }
  },
  "required": [

@@ -109,11 +109,11 @@ The analyst and checker must accept images. **`deepseek/deepseek-v4-pro` is text
 
 | # | Skill | Output | Who |
 |---|---|---|---|
-| 1 | brief-intake | `brief.json` | boss |
+| 1 | brief-intake | `brief.json` (incl. positioning, jobs and entry points when given) | boss |
 | 2 | competitor-discovery | `competitors.json` (user approval) | boss |
 | 3 | creative-collection | `parts/C<n>.json` → `creatives.json`, `media/` (competitors + `brand_creatives` brand creatives as baseline) | collectors, one per brand; boss merges |
 | 4 | creative-analysis | `analysis/parts/<id>-B.json` + `-S.json` → `analysis/<id>.json`, `checks/<id>.json` | 2 analysts (Business, Style) + 1 checker per creative; boss merges and compares |
-| 5 | benchmark-synthesis | `stats.json`, `decisions.json`, `synthesis.json` (incl. decisions and test cards) | boss |
+| 5 | benchmark-synthesis | `stats.json`, `decisions.json` (incl. derived message house), `synthesis.json` (gated decisions and test cards) | boss |
 | 6 | content-recommendation | `recommendations.json`, `report.md`, `creative_notes.md` | boss |
 | 7 | report-document | `report_content.json`, `media/logos/`, `report.html`, `report_detailed.html` | boss |
 | 8 | report-review | `review.json` (fix until passed) | boss |

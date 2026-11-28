@@ -15,6 +15,10 @@ description: Check the finished run before calling it done - ids, counts and evi
    - Evidence: open 3 creatives named in market patterns and confirm the finding is really in the creative.
    - Brand vs market: the gaps in `brand_baseline` match the brand's own analyses.
    - Recommendations: each one is for the brand in the brief, uses a pattern or gap that exists in the synthesis, and does not copy a competitor's creative.
+   - Decisions: every `double_down` names a parameter the brand already does; every `fix` names a table stake the brand misses; every `test` names a white-space or differentiator; every `stop` names something the brand actually does. A decision that fails its gate must be relabelled, not softened.
+   - Test cards: with 3 cards at least one is adjacent or experimental; the metric is first-party and ladders to `brief.success_metric`; a guardrail is present; `tension` and (when the brief has jobs) `job` are named.
+   - Portfolio: the 5 ideas cover at least 2 funnel stages and 2 formats, include one hygiene idea, at most one hero, and no two ideas say the same thing.
+   - Message house: presented as observed from the sample, never as the brand's approved strategy.
    - No guessing: findings marked visible are things you could actually see or read in the transcript; anything else is `visible: false`.
    - Coverage: sources skipped are listed under Coverage in the report and under "What this run could not cover" in the HTML reports.
    - HTML reports: open `report.html` and `report_detailed.html`; every section is there, thumbnails and logos show, the numbers on the finding cards match `stats.json`, and long text flagged by the automatic check is shortened.
@@ -23,4 +27,4 @@ description: Check the finished run before calling it done - ids, counts and evi
 5. Tell the user: the paths of `report.html` (summary) and `report_detailed.html` (detailed), the headline findings, the 3–5 idea titles (5 by default), and anything left open.
 
 ## Checks to do by hand when Python is not available
-Every creative has an analysis file; every id named in the synthesis and recommendations exists; no "N of M" count is larger than the number of competitor creatives; market patterns use only competitor creatives (not `C0-…`); every recommendation names a creative id or parameter; report.md, report.html and report_detailed.html were rebuilt after the last change.
+Every creative has an analysis file; every id named in the synthesis and recommendations exists; no "N of M" count is larger than the number of competitor creatives; market patterns use only competitor creatives (not `C0-…`); every recommendation names a creative id or parameter and carries `role`, `stage` and `format`; every decision names a parameter that passes its gate; no test card uses views, likes or longevity as its metric; report.md, report.html and report_detailed.html were rebuilt after the last change.

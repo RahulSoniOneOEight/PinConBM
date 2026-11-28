@@ -48,8 +48,14 @@
     <div class="rk-cards">
       {% for t in decisions.tests %}
       <article class="rk-card">
-        <h4><span class="rk-tag rk-tag-{{ 'lead' if t.priority == 'high' else 'option' }}">{{ t.priority }}</span></h4>
+        <h4>
+          <span class="rk-tag rk-tag-{{ 'lead' if t.priority == 'high' else 'option' }}">{{ t.priority }}</span>
+          <span class="rk-tag rk-tag-format">{{ t.class }}</span>
+          {% if t.heart %}<span class="rk-tag rk-tag-organic">{{ t.heart|replace('_', ' ') }}</span>{% endif %}
+        </h4>
         <h3>{{ t.hypothesis }}</h3>
+        {% if t.tension %}<p><b>Tension:</b> {{ t.tension }}</p>{% endif %}
+        {% if t.job %}<p><b>Job:</b> {{ t.job }}</p>{% endif %}
         <p><b>Control:</b> {{ t.control }}<br><b>Variant:</b> {{ t.variant }}<br>
         <b>Metric:</b> {{ t.metric }}<br><b>Guardrail:</b> {{ t.guardrail }}</p>
       </article>

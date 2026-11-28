@@ -34,7 +34,16 @@ What PinCon Benchmark does not do yet, or does only partly. Each item is a known
 - **Thumbnails and key frames are chosen from saved frames.** If the frames were deleted or never saved, the report shows the creative without a picture and links to the original.
 - **Charts are drawn by the report kit,** not by Mermaid, so the files stay small and open offline.
 
+## Decisions and frameworks
+- **Framework names are gates, not measurements.** Positioning, JTBD, CEP, message house and 70/20/10 are used to decide (double down / fix / test / stop) and to label test cards. None of them is a 55th parameter, and none is presented as evidence in the report.
+- **The message house is observed, not approved.** It is derived from B03, B05 and B16 in this run's creatives and says what the sample shows, not what the brand has signed off.
+- **Decisions are gated only when the brief has the inputs.** With no `positioning`, `jobs` or `entry_points`, a decision is still written but marked provisional; the agent never invents these to make a gate pass.
+- **No effectiveness prediction.** The tool does not pretest ads (System1) or diagnose persuasion (Kantar Link). Test cards are the next step; only a real experiment can settle them.
+- **No brand-building or budget claims.** The sample is selected for longevity and public engagement and leans to activation; 60:40 and 95:5 are used as caveats, never as a computed split.
+- **Spend-based measures are out of scope.** ESOV, Share of Search and MMM/geo-holdout incrementality need spend, search or geo data the run does not collect.
+- **Runs made before 29 Nov 2026 do not carry the new fields** (`message_house`, test-card `class`/`tension`/`heart`, idea `role`/`stage`/`format`). Re-run steps 5–7 to add them; validation flags them, which is intended.
+
 ## Engineering
-- **Small contract test suite only.** `tests/test_contracts.py` and `tests/test_decisions.py` cover option parsing, validation rules, the brief schema, the accuracy harness, report-stat checks and decision classification (16 tests). It is not an end-to-end run test; the tools were also tested by hand on copies of real runs and generated cases.
+- **Small contract test suite only.** `tests/test_contracts.py`, `tests/test_decisions.py` and `tests/test_frameworks.py` cover option parsing, validation rules, the brief schema, the accuracy harness, report-stat checks, decision classification, the brief strategy fields, evidence classes, gate checks, test-card rules and portfolio coverage (29 tests). It is not an end-to-end run test; the tools were also tested by hand on copies of real runs and generated cases.
 - **Cost.** A full run (about 20–25 creatives, with 2 analysts, 1 checker and a resolver per creative) makes many model calls. Cost depends on the models set in `opencode.jsonc` and `.opencode/agents/*.md`; the default uses DeepSeek V4.1 Flash with an OpenAI checker. Check current prices in OpenCode's `/models`. Progress is saved in the run folder, so a stopped run continues where it left off.
 - **Run outputs are not in the repository.** `runs/` holds other brands' ads and is git-ignored. Reports are for internal use.

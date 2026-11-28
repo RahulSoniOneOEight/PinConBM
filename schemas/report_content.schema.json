@@ -377,6 +377,13 @@
      "items": {
       "type": "object",
       "properties": {
+       "class": {
+        "enum": [
+         "proven",
+         "adjacent",
+         "experimental"
+        ]
+       },
        "priority": {
         "enum": [
          "high",
@@ -386,6 +393,21 @@
        },
        "hypothesis": {
         "type": "string"
+       },
+       "tension": {
+        "type": "string"
+       },
+       "job": {
+        "type": "string"
+       },
+       "heart": {
+        "enum": [
+         "happiness",
+         "engagement",
+         "adoption",
+         "retention",
+         "task_success"
+        ]
        },
        "control": {
         "type": "string"
@@ -405,8 +427,11 @@
        }
       },
       "required": [
+       "class",
        "priority",
        "hypothesis",
+       "tension",
+       "heart",
        "control",
        "variant",
        "metric",
