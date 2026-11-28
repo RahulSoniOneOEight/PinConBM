@@ -207,4 +207,4 @@ python tools/registry.py build
 
 ## License
 
-All rights reserved. See [`LICENSE`](LICENSE).
+Copyright 2026 Pinaka Intelligence. All rights reserved. See [`LICENSE`](LICENSE).
