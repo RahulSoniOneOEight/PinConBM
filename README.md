@@ -116,12 +116,12 @@ OpenCode is the supported host. The default set is:
 
 | Role | Model | Why |
 |---|---|---|
-| Main agent | `google/gemini-3.8-flash` | vision, tools, report writing |
-| Collector | `google/gemini-3.8-flash#medium` | reads pages and frames |
-| Analyst | `google/gemini-3.8-flash#high` | reads frames and measures |
+| Main agent | `deepseek/deepseek-flash` | vision, tools, report writing |
+| Collector | `deepseek/deepseek-flash#medium` | reads pages and frames |
+| Analyst | `deepseek/deepseek-flash#high` | reads frames and measures |
 | Checker | `openai/gpt-6.1-terra#high` | independent second reading from another model family |
 
-Change the main model in `opencode.jsonc` and the worker models in `.opencode/agents/*.md`, or pick one for a session with `/models`. The analyst and checker must accept images. If you want free models, `opencode/nemotron-3.5-super-vl-free` is vision-capable and `opencode/deepseek-v4.1-flash-free` is text-only; free models vary in quality and rate limits.
+Change the main model in `opencode.jsonc` and the worker models in `.opencode/agents/*.md`, or pick one for a session with `/models`. The analyst and checker must accept images. **DeepSeek V4 Pro is text-only**; use V4.1 Flash or a Gemini/OpenAI vision model instead. `google/gemini-3.8-flash` supports video and audio and is a good optional upgrade for harder visual reasoning, but its provider was returning 503 high-demand responses during setup. If you want free models, `opencode/nemotron-3.5-super-vl-free` is vision-capable and `opencode/deepseek-v4.1-flash-free` is text-only; free models vary in quality and rate limits.
 
 ## Team: main agent and workers
 

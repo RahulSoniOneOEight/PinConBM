@@ -78,15 +78,15 @@ In the window: log in to Instagram, open facebook.com in the same window and log
 
 ## Host and models
 
-The project runs on **OpenCode**. The default model is `google/gemini-3.8-flash`; workers use the model in their `.opencode/agents/<name>.md`:
+The project runs on **OpenCode**. The default model is `deepseek/deepseek-flash`; workers use the model in their `.opencode/agents/<name>.md`:
 
 | Worker | Model | Why |
 |---|---|---|
-| collector | `google/gemini-3.8-flash#medium` | reads pages and frames |
-| analyst | `google/gemini-3.8-flash#high` | reads frames and measures |
+| collector | `deepseek/deepseek-flash#medium` | vision, tools, responsive and cheap |
+| analyst | `deepseek/deepseek-flash#high` | vision-heavy frames and measures |
 | checker | `openai/gpt-6.1-terra#high` | independent second reading from another model family |
 
-The analyst and checker must accept images. If a model cannot see images, stop before step 4 and switch to a vision model with `/models` or the `model` line in the agent file. Claude Code is optional; OpenCode is the supported host. Do not change a worker's model mid-run without telling the user.
+The analyst and checker must accept images. **`deepseek/deepseek-v4-pro` is text-only — never use it for analysis or the checker.** If a model cannot see images, stop before step 4 and switch to a vision model with `/models` or the `model` line in the agent file. `google/gemini-3.8-flash` is available for video, audio or harder visual reasoning when its provider is responsive. Claude Code is optional; OpenCode is the supported host. Do not change a worker's model mid-run without telling the user.
 
 ## The run
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "google/gemini-3.8-flash",
+  "model": "deepseek/deepseek-flash",
   "mcp": {
     "servers": {
       "browser1": {
