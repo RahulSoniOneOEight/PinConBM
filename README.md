@@ -78,8 +78,9 @@ The agent runs the same check at the start of every run and does not start colle
 | Internet: YouTube, Instagram, Ad Library, Google Ads | Required | Those sources are lost | Check the connection, VPN or firewall |
 | `YOUTUBE_API_KEY` | Optional | YouTube lists come from yt-dlp (works, slower) | Google Cloud Console → enable "YouTube Data API v3" → API key → put it in `.env` |
 | `IG_USER_ID`, `IG_ACCESS_TOKEN` | Optional | Organic posts are read through the logged-in browser | Instagram Business Discovery: a professional Instagram account linked to a Facebook Page and a Meta app token, in `.env` |
+| `GEMINI_API_KEY` | Optional | Gemini models still use OpenCode's Google provider for agent runs; the key is available for direct Gemini API calls/experiments | Google AI Studio → API key → `.env` (separate from Google AI Plus) |
 
-**API keys are optional and do not automatically replace a login.** `YOUTUBE_API_KEY` is the preferred YouTube route (no login). `IG_USER_ID` + `IG_ACCESS_TOKEN` replace the Instagram browser only when Business Discovery works (it needs `instagram_basic` + `pages_read_engagement`, and a professional account linked to a Facebook Page); otherwise the browser login is used. The Meta Ad Library API needs app access and ads permissions and does not return ordinary India commercial ads, so the Ad Library website plus the Facebook login remains the source.
+**API keys are optional and do not automatically replace a login.** `YOUTUBE_API_KEY` is the preferred YouTube route (no login). `IG_USER_ID` + `IG_ACCESS_TOKEN` replace the Instagram browser only when Business Discovery works (it needs `instagram_basic` + `pages_read_engagement`, and a professional account linked to a Facebook Page); otherwise the browser login is used. The Meta Ad Library API needs app access and ads permissions and does not return ordinary India commercial ads, so the Ad Library website plus the Facebook login remains the source. `GEMINI_API_KEY` is a Google AI Studio key; **Google AI Plus and ChatGPT subscriptions are app-only and do not provide API access**.
 
 ### Saved logins (`auth.json`)
 

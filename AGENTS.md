@@ -54,6 +54,7 @@ A complete run needs the **Instagram login** and, for a Meta Ad Library login wa
 | **Facebook login** | `auth.json`, cookies `c_user` + `xs` | Getting past a Meta Ad Library login wall (step 3). Organic Facebook page posts are **not collected** in this version | Meta Ad Library may be lost; Facebook pages were not collected anyway |
 | `YOUTUBE_API_KEY` | `.env` | YouTube Data API v3 lists (faster, with likes and comments) | yt-dlp is used instead (slower; likes and comments may be null) |
 | `IG_USER_ID` + `IG_ACCESS_TOKEN` | `.env` | Instagram Business Discovery (organic posts through the API) | Organic posts are read through the logged-in browser |
+| `GEMINI_API_KEY` | `.env` | Google AI Studio key for optional direct Gemini API calls/experiments; agent runs use OpenCode's Google provider | Gemini models are not used by the default DeepSeek/OpenAI stack |
 | `META_USER_TOKEN` + `META_APP_TOKEN` | `.env` | Reserved for an Ad Library API integration; the current tools do not use them | The Ad Library website plus the Facebook login remain the source |
 | Model or LLM API key | — | Not needed | The AI you run it in does the thinking |
 | Meta Ad Library, Google Ads Transparency or YouTube account | — | Not needed; these are public pages | — |
@@ -75,6 +76,7 @@ In the window: log in to Instagram, open facebook.com in the same window and log
 - `tools/setup_check.py` checks the Instagram `sessionid` and Facebook `c_user` + `xs` cookies; it never prints cookie values.
 - Four parallel browsers share one `auth.json`. Do not run them on a personal account. Save the logins again when the check says they expired.
 - No paid API is required. The optional keys only improve coverage or speed; a run without them is valid if the losses are logged.
+- **Google AI Plus and ChatGPT subscriptions are app-only.** They do not provide API keys or API quota for OpenCode; a Google AI Studio key is separate and is what `GEMINI_API_KEY` holds.
 
 ## Host and models
 
