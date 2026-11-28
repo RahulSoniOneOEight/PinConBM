@@ -264,6 +264,9 @@ def main(fix):
     add(key("IG_USER_ID") and key("IG_ACCESS_TOKEN"), "Instagram API keys (optional)",
         "organic posts are read through the logged-in browser instead", "see README > Before your first run",
         required=False)
+    add(key("GEMINI_API_KEY"), "GEMINI_API_KEY (optional)",
+        "direct Gemini API experiments are unavailable; agent runs use the OpenCode Google provider",
+        "add the key to .env", required=False)
 
     width = max(len(r[1]) for r in results)
     for status, item, cost, todo in results:

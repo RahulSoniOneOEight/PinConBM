@@ -35,6 +35,6 @@ What Content Radar does not do yet, or does only partly. Each item is a known de
 - **Charts are drawn by the report kit,** not by Mermaid, so the files stay small and open offline.
 
 ## Engineering
-- **No automated test suite.** The tools were tested by hand on copies of real runs and on generated cases (planted faults, pasted packs, synthetic clips). There is no `tests/` folder.
+- **Small contract test suite only.** `tests/test_contracts.py` covers option parsing, validation rules, the brief schema, the accuracy harness and report-stat checks (13 tests). It is not an end-to-end run test; the tools were also tested by hand on copies of real runs and generated cases.
 - **Cost.** A full run (about 20–25 creatives, with 2 analysts, 1 checker and a resolver per creative) makes many model calls. Cost depends on the models set in `opencode.jsonc` and `.opencode/agents/*.md`; the default uses DeepSeek V4.1 Flash with an OpenAI checker. Check current prices in OpenCode's `/models`. Progress is saved in the run folder, so a stopped run continues where it left off.
 - **Run outputs are not in the repository.** `runs/` holds other brands' ads and is git-ignored. Reports are for internal use.

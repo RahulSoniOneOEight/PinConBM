@@ -250,7 +250,7 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
 
 <section id="architecture">
   <div class="sec-head"><span class="num">02</span><h2>Architecture</h2></div>
-  <p>The agent is a folder, not an app. Plain instructions, skills, knowledge and small read-only Python tools sit in one place; the AI it runs in does the thinking, so no model API key is needed. A main agent (the boss) runs the steps and hands the slow ones to workers that run side by side. Each building block below keeps its colour through the rest of this document.</p>
+  <p>The agent is a folder, not an app. Plain instructions, skills, knowledge and small read-only Python tools sit in one place; the AI it runs in does the thinking, so no separate model key is needed in the project; OpenCode/provider usage may be billed. A main agent (the boss) runs the steps and hands the slow ones to workers that run side by side. Each building block below keeps its colour through the rest of this document.</p>
   <div class="key" aria-label="Colour key">
     <span class="chip k-agent">Agent</span>
     <span class="chip k-skill">Skills</span>
@@ -577,7 +577,7 @@ python tools/registry.py build           <span class="c"># check and write skill
         <li>Capability check, written to <code>log.md</code></li>
         <li>Steps 1–2, then a stop for competitor approval</li>
         <li>Steps 3–4 by the workers in parallel, then steps 5–7, saving each file as it goes</li>
-        <li>Finishes with the report path, headline findings and the 5 idea titles</li>
+        <li>Finishes with the report path, headline findings and the 3–5 idea titles (5 by default)</li>
       </ul>
     </div>
   </div>
