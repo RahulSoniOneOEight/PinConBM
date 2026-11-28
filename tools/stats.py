@@ -11,6 +11,9 @@ import json, sys
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from options import split_options
+
 ROOT = Path(__file__).resolve().parent.parent
 PARAMS = {p["id"]: p for p in json.loads((ROOT / "knowledge/parameters.json").read_text(encoding="utf-8"))}
 
@@ -34,8 +37,8 @@ def stats(run):
             p[group]["of"] += 1
             if not f.get("visible") or not f.get("option"):
                 p[group]["not_visible"].append(c["id"]); continue
-            for o in f["option"].split(" + "):
-                p[group]["options"][o.strip()].append(c["id"])
+            for o in split_options(f["option"], PARAMS[pid]["options"]):
+                p[group]["options"][o].append(c["id"])
     (run / "stats.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"stats.json: {out['market_n']} market + {out['brand_n']} brand creatives, {len(out['parameters'])} parameters")
     return out

@@ -27,6 +27,7 @@ The boss has merged both halves into `<run>/analysis/<id>.json`, an independent 
 Report back: `<id> resolve: <n> changed, <n> kept; validate OK`
 
 ## Your limits
+- Follow `docs/MODEL_POLICY.md`; do not change your model. If your model cannot see images, stop and report `BLOCKED: model has no vision`.
 - Write only the file your job names (and, for `resolve`, the `resolution` fields in `checks/<id>.json`). Never write another creative's files, `creatives.json`, `log.md` or anything outside the run folder.
 - No browsing: judge only the saved media, measures, transcript and copy. If something cannot be judged from them, mark it `visible: false`.
 - Every rule in `AGENTS.md` → "Rules (always)" applies to you, above all "No guessing" and "One yardstick".

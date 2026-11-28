@@ -180,6 +180,51 @@ def long_text(content):
         yield "brief.paragraphs", n, 110
 
 
+def report_stats_issues(content, st, n_creatives):
+    """Check the structured counts in report_content.json against stats.json."""
+    issues = []
+
+    def check_one(pid, group, option, n, of, where):
+        g = st.get(pid, {}).get(group, {})
+        if not g:
+            issues.append(f"{where}: {pid} {group} is not in stats.json")
+            return
+        if of != g.get("of"):
+            issues.append(f"{where}: {pid} {group} of={of}, stats.json says {g.get('of')}")
+        actual = len(g.get("options", {}).get(option, []))
+        if n != actual:
+            issues.append(f"{where}: {pid} {group} '{option}' n={n}, stats.json says {actual}")
+
+    for key in ("gaps", "strengths"):
+        for v in content.get("brand_vs_market", {}).get(key, []):
+            pid = v.get("parameter")
+            rows = v.get("stats", [])
+            groups = {s.get("group") for s in rows}
+            for group in ("brand", "market"):
+                if group not in groups:
+                    issues.append(f"brand_vs_market {key} {pid}: no {group} stats")
+            for s in rows:
+                check_one(pid, s.get("group"), s.get("option"), s.get("n"), s.get("of"),
+                          f"brand_vs_market {key} {pid}")
+
+    for key in ("business_table", "style_table"):
+        for r in content.get(key, {}).get("rows", []):
+            for s in r.get("stats", []):
+                check_one(r.get("parameter"), s.get("group"), s.get("option"), s.get("n"), s.get("of"),
+                          f"{key} {r.get('parameter')}")
+
+    for it in content.get("findings", {}).get("items", []):
+        s = it.get("stat") or {}
+        of = str(s.get("of") or "")
+        if of.isdigit() and int(of) > n_creatives:
+            issues.append(f"finding '{it.get('headline', '')}': stat of={of} exceeds {n_creatives} creatives")
+        value = str(s.get("value") or "")
+        if (of.isdigit() and not s.get("suffix") and re.fullmatch(r"\d+(\.\d+)?", value)
+                and float(value) > int(of)):
+            issues.append(f"finding '{it.get('headline', '')}': stat value={value} exceeds of={of}")
+    return issues
+
+
 def html_issues(run, ids):
     """Step 7 outputs: report_content.json is complete and both HTML reports are current."""
     path = run / "report_content.json"
@@ -194,6 +239,10 @@ def html_issues(run, ids):
             issues.append(f"report_content.json: count '{n} of {m}' is impossible")
     for field, n, guide in long_text(content):
         issues.append(f"long text in {field}: {n} words (guide {guide}) - shorten it")
+    if (run / "stats.json").exists():
+        issues += report_stats_issues(content, load(run, "stats.json").get("parameters", {}), len(ids))
+    else:
+        issues.append("stats.json missing - run tools/stats.py")
     sys.path.insert(0, str(ROOT / "tools"))
     from render_html import Report
     try:

@@ -17,12 +17,13 @@ If either is missing, or the id is not in `<run>/creatives.json`, stop and repor
    ```json
    {"creative_id": "C2-3", "answers": {"B02": {"option": "Problem call-out", "visible": true, "evidence": ["frame 0 s", "measure: text 'Oily skin?' 0 s"]}, "...": {}}}
    ```
-   `option` uses the exact option names (" + " only where `knowledge/option_guide.md` → General rules allows it; otherwise exactly one option); `visible: false` with `option: null` when it cannot be judged.
+   `option` uses the exact option names (" + " only where `knowledge/option_guide.md` → General rules allows it; otherwise exactly one option); **when `visible` is true an option is required; when `visible` is false, `option` must be null.** Contradictory combinations are rejected (for example S17 "No people + Positive", S18 "Absent + Top-left").
 6. Check: `python tools/validate.py <run> checks/<id>.json` until it prints `OK`.
 
 ## Report back (last message, nothing else)
 `<id> check: <n> parameters answered; validate OK`
 
 ## Your limits
+- Follow `docs/MODEL_POLICY.md`; do not change your model. Never use the analyst model or read `analysis/`; if the analysis is visible, stop and report `BLOCKED: analysis visible`. If your model cannot see images, report `BLOCKED: model has no vision`.
 - Write only `<run>/checks/<id>.json`. No browsing.
 - Every rule in `AGENTS.md` → "Rules (always)" applies to you, above all "No guessing" and "One yardstick".

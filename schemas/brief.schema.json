@@ -86,6 +86,8 @@
  "required": [
   "brand",
   "product",
+  "product_type",
+  "product_scope",
   "market",
   "platforms",
   "time_window_days",

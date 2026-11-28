@@ -10,11 +10,16 @@ and prints the agreement rate. The analyst then resolves each one: "changed" or 
 import json, sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from options import split_options
+from validate import PARAMS
 
-def options(f):
+
+def options(f, pid):
     if not f.get("visible", True):
         return ("not visible",)
-    return tuple(sorted(o.strip() for o in (f.get("option") or "").split(" + ") if o.strip()))
+    opts = PARAMS.get(pid, {}).get("options") or []
+    return tuple(sorted(split_options(f.get("option") or "", opts)))
 
 
 def compare(run, cid):
@@ -26,13 +31,16 @@ def compare(run, cid):
     out = []
     for pid, answer in sorted(c["answers"].items()):
         mine = a["findings"].get(pid, {"visible": False})
-        if options(mine) != options(answer):
+        if options(mine, pid) != options(answer, pid):
             key = (pid, mine.get("option"), answer.get("option"))
             out.append({"parameter": pid, "analyst_option": key[1], "checker_option": key[2],
                         "resolution": before.get(key)})
     c["disagreements"] = out
     path.write_text(json.dumps(c, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     n = len(c["answers"])
+    if not n:
+        print(f"{cid}: checker answered no parameters")
+        return
     open_ = sum(1 for d in out if not d["resolution"])
     print(f"{cid}: {n - len(out)} of {n} agree ({(n - len(out)) / n:.0%}); {len(out)} disagreements, {open_} unresolved")
 

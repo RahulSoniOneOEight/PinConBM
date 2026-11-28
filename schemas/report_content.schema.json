@@ -28,6 +28,35 @@
    ],
    "additionalProperties": false
   },
+  "stat": {
+   "type": "object",
+   "properties": {
+    "option": {
+     "type": "string"
+    },
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "of": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "group": {
+     "enum": [
+      "market",
+      "brand"
+     ]
+    }
+   },
+   "required": [
+    "option",
+    "n",
+    "of",
+    "group"
+   ],
+   "additionalProperties": false
+  },
   "axis": {
    "type": "object",
    "properties": {
@@ -67,6 +96,12 @@
     "market": {
      "$ref": "#/$defs/count"
     },
+    "stats": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/stat"
+     }
+    },
     "creatives": {
      "$ref": "#/$defs/ids",
      "minItems": 1
@@ -78,6 +113,7 @@
     "meaning",
     "brand",
     "market",
+    "stats",
     "creatives"
    ],
    "additionalProperties": false
@@ -120,6 +156,12 @@
      "items": {
       "type": "string",
       "pattern": "^#[0-9A-Fa-f]{6}$"
+     }
+    },
+    "stats": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/stat"
      }
     }
    },

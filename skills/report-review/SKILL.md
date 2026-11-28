@@ -20,7 +20,7 @@ description: Check the finished run before calling it done - ids, counts and evi
    - HTML reports: open `report.html` and `report_detailed.html`; every section is there, thumbnails and logos show, the numbers on the finding cards match `stats.json`, and long text flagged by the automatic check is shortened.
 3. **Fix** each failed check in the file it comes from (only the wrong lines), validate that file again, re-run `python tools/render_report.py <run folder>` and `python tools/render_html.py <run folder>`, and run step 1 again.
 4. Set `passed` to true only when `auto_issues` is empty (or holds only "link check by hand" lines you have opened yourself and found working) and no manual check is `open`. Write `review.json` with the time in `checked_at`.
-5. Tell the user: the paths of `report.html` (summary) and `report_detailed.html` (detailed), the headline findings, the 5 idea titles, and anything left open.
+5. Tell the user: the paths of `report.html` (summary) and `report_detailed.html` (detailed), the headline findings, the 3–5 idea titles (5 by default), and anything left open.
 
 ## Checks to do by hand when Python is not available
 Every creative has an analysis file; every id named in the synthesis and recommendations exists; no "N of M" count is larger than the number of competitor creatives; market patterns use only competitor creatives (not `C0-…`); every recommendation names a creative id or parameter; report.md, report.html and report_detailed.html were rebuilt after the last change.

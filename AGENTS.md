@@ -41,12 +41,12 @@ Check what this environment lets you do, write it as the first lines of `log.md`
 | Run Python (+ ffmpeg) | Tools | Do the tool's job by hand as each skill describes (fewer frames, no transcript, no cut times, no measures: judge text, sizes and positions by eye and say so); mark what you could not judge as not visible. |
 | Watch video / hear audio | Steps 3, 4 | Rely on frames and transcripts from the tools; without them, audio parameters are not visible. |
 | Sub-agents (OpenCode `subagent`; Claude Code `Agent` / `Task` only if you use Claude Code) | Steps 3, 4 in parallel | Do the workers' jobs yourself, one after another, following the same worker briefs and writing the same files (see "Team"); in step 4 do the checker's reading before you look at the merged analysis. |
-| One browser per worker (browser tools named `browser1` … `browser4`, each its own isolated browser) | Step 3 in parallel | Run collectors one at a time on the one browser; analysts still run in parallel (they do not browse). |
+| One browser per worker (browser tools named `browser1` … `browser4`, each its own isolated browser) | Step 3 in parallel | If per-agent browser permissions are not configured, run collectors sequentially; analysts still run in parallel (they do not browse). |
 | Logged-in browsers (open instagram.com/<brand handle> and facebook.com/ads/library in `browser1`) | Step 3 | A login wall means the saved login is missing or expired: stop and ask the user to save it again (see "Logins and credentials"), or to accept the loss in writing; never type a password yourself. |
 
 ## Logins and credentials
 
-A complete run needs the **Instagram login** and, for a Meta Ad Library login wall, the **Facebook login**. **No paid API keys are required.** The AI never types a password or creates an account; it only uses the cookies saved in `auth.json` and the optional keys in `.env`.
+A complete run needs the **Instagram login** and, for a Meta Ad Library login wall, the **Facebook login**. **No direct model key is needed in `.env`; OpenCode/provider usage may be billed.** The AI never types a password or creates an account; it only uses the cookies saved in `auth.json` and the optional keys in `.env`.
 
 | Credential | Stored in | Needed for | If missing |
 |---|---|---|---|
@@ -56,7 +56,7 @@ A complete run needs the **Instagram login** and, for a Meta Ad Library login wa
 | `IG_USER_ID` + `IG_ACCESS_TOKEN` | `.env` | Instagram Business Discovery (organic posts through the API) | Organic posts are read through the logged-in browser |
 | `GEMINI_API_KEY` | `.env` | Google AI Studio key for optional direct Gemini API calls/experiments; agent runs use OpenCode's Google provider | Gemini models are not used by the default DeepSeek/OpenAI stack |
 | `META_USER_TOKEN` + `META_APP_TOKEN` | `.env` | Reserved for an Ad Library API integration; the current tools do not use them | The Ad Library website plus the Facebook login remain the source |
-| Model or LLM API key | — | Not needed | The AI you run it in does the thinking |
+| Model or LLM API key | — | Handled by OpenCode | No direct key in `.env`; provider usage may be billed |
 | Meta Ad Library, Google Ads Transparency or YouTube account | — | Not needed; these are public pages | — |
 
 **API keys do not automatically replace a login.** `YOUTUBE_API_KEY` is the preferred YouTube route and needs no login. `IG_USER_ID` + `IG_ACCESS_TOKEN` only replace the Instagram browser when a Business Discovery call succeeds: the token needs `instagram_basic` + `pages_read_engagement`, and the querying account must be a professional account linked to a Facebook Page; if the call returns `#10`, keep using the browser. The official Meta Ad Library API needs app access and ads permissions and does not return ordinary commercial ads shown only in India, so the Ad Library website (and the Facebook login when it asks) is still the source.
@@ -75,7 +75,7 @@ In the window: log in to Instagram, open facebook.com in the same window and log
 - The agent never signs in, types a password, fills a login form or creates an account. A login wall means the saved login is missing or expired: stop and ask the user to save it again, or get their written acceptance of the loss and record `SKIPPED:`.
 - `tools/setup_check.py` checks the Instagram `sessionid` and Facebook `c_user` + `xs` cookies; it never prints cookie values.
 - Four parallel browsers share one `auth.json`. Do not run them on a personal account. Save the logins again when the check says they expired.
-- No paid API is required. The optional keys only improve coverage or speed; a run without them is valid if the losses are logged.
+- No direct model key is required; OpenCode/provider usage may be billed. Source keys are optional and only improve coverage or speed; a run without them is valid if the losses are logged.
 - **Google AI Plus and ChatGPT subscriptions are app-only.** They do not provide API keys or API quota for OpenCode; a Google AI Studio key is separate and is what `GEMINI_API_KEY` holds.
 
 ## Host and models
@@ -92,7 +92,9 @@ The project runs on **OpenCode**. The default model is `deepseek/deepseek-flash`
 
 The analyst and checker must accept images. **`deepseek/deepseek-v4-pro` is text-only — never use it for analysis or the checker.** If a model cannot see images, stop before step 4 and switch to a vision model with `/models` or the `model` line in the agent file. The checker must stay in a different model family from the analyst. `google/gemini-3.8-flash` is available for video, audio or harder visual reasoning when its provider is responsive, but the default run does not use it.
 
-**Free tier:** Gemini 4 Hydrogen and Gemini 3.8 Flash are the free Google vision options; use them for spot checks, not a full run, and note that free-tier data may be used to improve Google products. **Subscriptions:** Google AI Plus and ChatGPT plans are app-only and provide no API quota. **Escalation:** use GPT-6.2 Sol/Astra or Gemini 4 Carbon/Argon for one hard creative, never the whole run. Claude Code is optional; OpenCode is the supported host. Do not change a worker's model mid-run without telling the user.
+**Free tier:** Gemini 4 Hydrogen and Gemini 3.8 Flash are the free Google vision options; use them for spot checks, not a full run. Free-tier data may be used to improve Google products, so never put confidential or client material through the free tier. **Subscriptions:** Google AI Plus and ChatGPT plans are app-only and provide no API quota. **Escalation:** use GPT-6.2 Sol/Astra or Gemini 4 Carbon/Argon for one hard creative, never the whole run. Claude Code is optional; OpenCode is the supported host. Do not change a worker's model mid-run without telling the user.
+
+- If a model returns 429/503, retry once with a short pause, then stop and tell the user. Never silently substitute a model — especially for the checker. If the checker model fails, stop that creative; do not use the analyst model as the checker.
 
 **Local models are optional and only for offline spot checks.** Use `ollama/qwen3-vl:4b` (3.3 GB, 256K context); never use a local model above 8B, never use one for a full run, and do not change the project defaults in `opencode.jsonc` or `.opencode/agents/` for a temporary spot check — use `/models` or a separate `opencode run --model ollama/qwen3-vl:4b` session. A spot check is one creative or a few frames. Keep local results outside `runs/`, treat them as unofficial, and keep exact numbers (OCR, faces, colours, safe zones, pack size) from `tools/measure.py`. Qwen3-VL needs Ollama 0.12.7 or newer.
 
@@ -102,7 +104,7 @@ The analyst and checker must accept images. **`deepseek/deepseek-v4-pro` is text
 2. Create the run folder `runs/<brand-slug>-<YYYY-MM-DD>/` (slug = lowercase, hyphens). If it already exists, continue from the first step whose output file is missing or invalid; never redo a finished step.
 3. For each step: load its `SKILL.md`, follow it, write its output file, check it against its schema (`python tools/validate.py <run folder>` when Python is available), and add one line to `log.md` in the run folder: time, step, sources used, result. For a source you could not use, write a line `SKIPPED: <source> – <reason>` (the report lists these under Coverage).
 4. Stop at every step whose registry entry has `"human_approval": true`. Show what you found and wait for the user to confirm or change it. Step 1 also stops once when the product names a range with several models and the user has not said which (see brief-intake).
-5. Finish only after step 8 has passed. Then free the disk: `python tools/clean_media.py <run folder>` deletes the downloaded video and audio files (frames, measures, transcripts and all JSON stay; each creative keeps its link to the original). Give the user the paths of `report.html` (summary) and `report_detailed.html` (detailed), the headline findings, the 5 idea titles, the space freed and anything left open.
+5. Finish only after step 8 has passed. Then free the disk: `python tools/clean_media.py <run folder>` deletes the downloaded video and audio files (frames, measures, transcripts and all JSON stay; each creative keeps its link to the original). Give the user the paths of `report.html` (summary) and `report_detailed.html` (detailed), the headline findings, the 3–5 idea titles (5 by default), the space freed and anything left open.
 6. Steps 3 and 4 are done by workers (see "Team"); one creative per analysis, and later steps read the saved files, so long runs do not depend on what anyone remembers.
 
 | # | Skill | Output | Who |
@@ -165,7 +167,7 @@ The boss runs steps 1, 2 and 5–8 and hands steps 3 and 4 to workers, so the sl
 - **Keys and logins.** API keys come from the environment (`.env`); logins come from `auth.json`. Never open, print, copy or write their values anywhere.
 - **Limits.** At most 5 competitors and 10 creatives per competitor per run. YouTube search: at most 20 searches per run.
 - **One yardstick.** Use only the parameter IDs, options, shots (SH1–SH7), layers (L1–L14) and assets in `knowledge/`. Free text goes in `finding`; the option must be one of the listed options when the parameter has options.
-- **Sharing.** The report contains other brands' ads. It is for internal use until Pinaka approves sharing it.
+- **Sharing.** The report contains other brands' ads. It is for internal use until the user approves sharing it.
 
 ## If something fails
 

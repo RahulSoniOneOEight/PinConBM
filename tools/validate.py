@@ -10,14 +10,13 @@ Prints one line per step (OK / MISSING / ERROR) and the step to resume from. Exi
 import json, sys
 from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
+from options import MULTI, combination_errors, split_options
 
 ROOT = Path(__file__).resolve().parent.parent
 PARAMS = {p["id"]: p for p in json.loads((ROOT / "knowledge/parameters.json").read_text(encoding="utf-8"))}
 BD = json.loads((ROOT / "knowledge/breakdown.json").read_text(encoding="utf-8"))
 SHOTS = set(BD["shots"])
 ASSETS = {l["layer"]: set(l["assets"]) for l in BD["layers"]}
-# parameters that may join options with " + " (knowledge/option_guide.md -> General rules)
-MULTI = {"B23", "B24", "S07", "S10", "S17", "S18", "S19", "B05", "B07", "B16", "B18", "B20", "B21", "B22", "S04", "S11", "S24"}
 
 
 def schema_errors(data, name):
@@ -49,12 +48,21 @@ def analysis_errors(a, part=None):
             errs.append(f"{pid}: visible finding without evidence (say where it was seen)")
         if (p["applies_to"] == "Video" and fmt != "Video") or (p["applies_to"] == "Image" and fmt == "Video"):
             errs.append(f"{pid}: applies to {p['applies_to']}, creative is {fmt}")
-        if f.get("visible") and p["options"] and f.get("option"):
-            bad = [o for o in f["option"].split(" + ") if o not in p["options"]]
-            if bad:
-                errs.append(f"{pid}: option not in list: {bad}")
-            if " + " in f["option"] and pid not in MULTI:
-                errs.append(f"{pid}: one option only (\" + \" is for {', '.join(sorted(MULTI))})")
+        if f.get("visible") and p["options"]:
+            if not f.get("option"):
+                errs.append(f"{pid}: visible finding needs an option (or set visible:false)")
+            else:
+                opts = split_options(f["option"], p["options"])
+                bad = [o for o in opts if o not in p["options"]]
+                if bad:
+                    errs.append(f"{pid}: option not in list: {bad}")
+                elif len(opts) > 1:
+                    if pid not in MULTI:
+                        errs.append(f"{pid}: one option only (multiple options are for {', '.join(sorted(MULTI))})")
+                    else:
+                        errs += combination_errors(pid, opts)
+        if not f.get("visible") and f.get("option"):
+            errs.append(f"{pid}: option must be null when visible is false")
         for w in f.get("where", []):
             if w["layer"] not in ASSETS:
                 errs.append(f"{pid}: unknown layer {w['layer']}")
@@ -85,12 +93,25 @@ def checks_errors(run, cid, fmt, analysis=None):
     if missing:
         errs.append(f"checks/{cid}.json: checker did not answer {missing}")
     for pid, a in c.get("answers", {}).items():
-        if pid in PARAMS and a.get("visible") and PARAMS[pid]["options"] and a.get("option"):
-            bad = [o for o in a["option"].split(" + ") if o not in PARAMS[pid]["options"]]
-            if bad:
-                errs.append(f"{pid}: option not in list: {bad}")
-            if " + " in a["option"] and pid not in MULTI:
-                errs.append(f"{pid}: one option only (\" + \" is for {', '.join(sorted(MULTI))})")
+        p = PARAMS.get(pid)
+        if not p:
+            errs.append(f"{pid}: unknown parameter")
+            continue
+        if a.get("visible") and p["options"]:
+            if not a.get("option"):
+                errs.append(f"{pid}: visible answer needs an option (or set visible:false)")
+            else:
+                opts = split_options(a["option"], p["options"])
+                bad = [o for o in opts if o not in p["options"]]
+                if bad:
+                    errs.append(f"{pid}: option not in list: {bad}")
+                elif len(opts) > 1:
+                    if pid not in MULTI:
+                        errs.append(f"{pid}: one option only (multiple options are for {', '.join(sorted(MULTI))})")
+                    else:
+                        errs += combination_errors(pid, opts)
+        if not a.get("visible") and a.get("option"):
+            errs.append(f"{pid}: option must be null when visible is false")
     if analysis is not None:
         if "disagreements" not in c:
             errs.append(f"checks/{cid}.json: run tools/check_compare.py {run} {cid}")

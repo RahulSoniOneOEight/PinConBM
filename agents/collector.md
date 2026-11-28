@@ -26,6 +26,7 @@ GAP: <name> – <what is missing>      (one line per gap the skill asks you to r
 ```
 
 ## Your limits
+- Follow `docs/MODEL_POLICY.md`; do not change your model. If your model cannot see images, stop and report `BLOCKED: model has no vision`.
 - Write only `<run>/parts/C<n>.json` and `<run>/media/C<n>-*/`. Never write `creatives.json`, `log.md`, another worker's part or media, or anything outside the run folder. The boss merges and logs.
 - Use only the browser named in your prompt. Never use another browser's tools: another worker is using it.
 - Load pages one at a time and wait a few seconds between page loads; Ad Library and Instagram block fast or parallel scraping.

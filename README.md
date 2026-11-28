@@ -2,7 +2,7 @@
 
 Give it a brand and a product. It finds the competitors, collects their strongest recent ads and organic posts (plus the brand's own as a baseline), analyses every creative on 54 creative benchmark parameters (story beat × layer × assets), compares the brand with the market, and writes two HTML reports for the brand's marketing team (a summary and a detailed report with every creative's notes) with content recommendations, which it reviews before calling the run done.
 
-The agent is a folder, not an app: Markdown instructions, a skill registry, knowledge files and small read-only Python tools. **OpenCode is the supported host**; Claude Code, Gemini CLI and the ChatGPT / Gemini apps remain optional. The AI you run it in does the thinking, so no separate model API key is needed.
+The agent is a folder, not an app: Markdown instructions, a skill registry, knowledge files and small read-only Python tools. **OpenCode is the supported host**; Claude Code, Gemini CLI and the ChatGPT / Gemini apps remain optional. The AI you run it in does the thinking; no separate model key is needed in the project, though OpenCode/provider usage may be billed.
 
 An overview of the design for readers is in [`docs/Content_Radar_Agent1.html`](docs/Content_Radar_Agent1.html) (open in a browser), with the run flow in [`docs/Content_Radar_Run_Flow.html`](docs/Content_Radar_Run_Flow.html). What it does not do yet is listed in [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).
 
@@ -124,7 +124,7 @@ OpenCode is the supported host. The default set is:
 
 **Binding policy:** [`docs/MODEL_POLICY.md`](docs/MODEL_POLICY.md). The short version:
 
-- **Full run:** DeepSeek V4.1 Flash for main/collector/analyst; GPT-6.1 Terra for the independent checker.
+- **Full run:** DeepSeek V4.1 Flash for main/collector/analyst; GPT-6.1 Terra for the independent checker. Model usage runs through OpenCode and may be billed by the provider.
 - **Free spot checks:** Gemini 4 Hydrogen or Gemini 3.8 Flash on the Google AI Studio free tier. The free tier is rate-limited and its prompts/outputs may be used to improve Google products; do not use it for confidential data or a full run.
 - **Local:** Qwen3-VL 4B via Ollama, never above 8B, offline spot checks only.
 - **Escalation:** GPT-6.2 Sol/Astra or Gemini 4 Carbon/Argon for one hard creative, never a whole run.

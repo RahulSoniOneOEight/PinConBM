@@ -21,8 +21,8 @@ What Content Radar does not do yet, or does only partly. Each item is a known de
 
 ## Analysis
 - **Accuracy against a human coder is not measured yet.** `evaluation/compare.py` scores the agent on the 8 held-out reference creatives (Creatives 3–10). That run has not been done.
-- **Agreement is between the agent's own readers.** The 86% average in the boAt test run (25–26 Nov 2026) is analyst vs independent checker, not agent vs human.
-- **Some options are judgment calls.** `knowledge/option_guide.md` defines every option, and the boAt run's three open coding questions are now settled there:
+- **Agreement is between the agent's own readers.** The 86% average in the test run (25–26 Nov 2026) is analyst vs independent checker, not agent vs human.
+- **Some options are judgment calls.** `knowledge/option_guide.md` defines every option, and the test run's three open coding questions are now settled there:
   - `" + "` only on the listed multi-dimension and list parameters
   - a brand's own test-lab footnote is a disclaimer, not a proof point
   - a slogan with no way to buy is a soft CTA

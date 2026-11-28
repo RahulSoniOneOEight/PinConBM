@@ -8,7 +8,7 @@ Manual analysis from the Creative Benchmark Excel. Use it to calibrate judgment 
 | B02 | Hook type | Bold claim | L5 On-creative text | Headline – "#1 selling" claim |
 | B03 | Value proposition | Convenience | L6 Graphic elements<br>L2 Product | "Hey Meta…" voice chip, sound-wave icon<br>Close-up – camera lens on frame |
 | B04 | Single clear message | Clear and early | L5 On-creative text<br>L10 Ad text and platform | Headline + sub-headline, one idea<br>Primary text / caption |
-| B05 | Supporting facts | Feature; Benefit | L5 On-creative text<br>L6 Graphic elements<br>L2 Product | Sub-headline "Explore Gen 2 frames"<br>"Hey Meta…" voice chip<br>Close-up – camera lens, temple |
+| B05 | Supporting facts | Feature + Benefit | L5 On-creative text<br>L6 Graphic elements<br>L2 Product | Sub-headline "Explore Gen 2 frames"<br>"Hey Meta…" voice chip<br>Close-up – camera lens, temple |
 | B06 | Problem–solution clarity | Partial | L6 Graphic elements<br>L5 On-creative text | "Hey Meta…" chip – hands-free use implied<br>No problem stated |
 | B07 | Product shown and role | Hero | L2 Product | Packshot – 4 colourways, front frame dominant |
 | B08 | Target audience / persona | Tech-savvy professionals who multitask | L2 Product<br>L5 On-creative text<br>L4 People / characters | Product range – premium tech frames<br>Headline "AI glasses"<br>Not present |
@@ -24,20 +24,20 @@ Manual analysis from the Creative Benchmark Excel. Use it to calibrate judgment 
 | B18 | Claims and disclaimers | Superlative claim | L5 On-creative text | Headline "#1 selling" – no source or disclaimer |
 | B19 | Talent / messenger | No person | L4 People / characters | Not present |
 | B20 | Advertiser and partners | Co-brand | L7 Brand<br>L10 Ad text and platform | Ray-Ban logo + Meta logo (partner)<br>Page name + profile photo |
-| B21 | Brand presence and cues | Logo; Pack / product | L7 Brand<br>L2 Product | Ray-Ban / Meta logo lock-up<br>Ray-Ban logo on lenses and temples |
+| B21 | Brand presence and cues | Logo + Pack / product | L7 Brand<br>L2 Product | Ray-Ban / Meta logo lock-up<br>Ray-Ban logo on lenses and temples |
 | B22 | Availability / where to buy | Own website | L10 Ad text and platform<br>L8 CTA | Platform CTA button "Shop now" → brand site<br>No URL on image |
-| B23 | CTA | Specific verb (Shop now) / Platform button only | L10 Ad text and platform<br>L8 CTA | Platform CTA button "Shop now"<br>No CTA on image |
-| B24 | Copy tone and length | Casual / Within limit | L5 On-creative text<br>L10 Ad text and platform | Headline (5 words) + sub-headline<br>Primary text / caption |
+| B23 | CTA | Specific verb (Shop now, Book demo) + Platform button only | L10 Ad text and platform<br>L8 CTA | Platform CTA button "Shop now"<br>No CTA on image |
+| B24 | Copy tone and length | Casual + Within limit | L5 On-creative text<br>L10 Ad text and platform | Headline (5 words) + sub-headline<br>Primary text / caption |
 | S01 | Creative format | Designed static | Full frame (L1–L9) | Single image 1:1 |
 | S02 | Visual style | Minimal / clean | L1 Background<br>L2 Product<br>L9 Lighting and finish | Off-white solid<br>Clean packshot render<br>Soft shadows |
 | S03 | Production level / native feel | High (commercial) | L2 Product<br>L9 Lighting and finish | Studio packshot / 3D render<br>Retouch |
 | S04 | Product imagery type | Variant line-up | L2 Product | Product range – 4 colourways stacked |
 | S05 | Background and setting | Plain / solid | L1 Background | Off-white solid colour |
 | S06 | Brand colour use | Accent only | L7 Brand<br>L2 Product | Logos in black<br>Navy, maroon frame colours |
-| S07 | Colour palette | Pastel / muted / 3–4 colours | L1 Background<br>L2 Product<br>L5 On-creative text | Off-white<br>Navy, maroon, grey, black<br>Black text |
+| S07 | Colour palette | Pastel / muted + 3–4 colours | L1 Background<br>L2 Product<br>L5 On-creative text | Off-white<br>Navy, maroon, grey, black<br>Black text |
 | S08 | Contrast and legibility | High | L5 On-creative text<br>L1 Background | Black headline<br>Off-white behind text |
 | S09 | Text vs image ratio | 20–40% | L5 On-creative text<br>L1–L4 Image layers | Headline + sub-headline – top third<br>Frames – lower two-thirds |
-| S10 | Typography | 2 fonts / Clear hierarchy / Legible on mobile | L5 On-creative text | Bold condensed headline + regular sub-headline |
+| S10 | Typography | 2 fonts + Clear hierarchy + Legible on mobile | L5 On-creative text | Bold condensed headline + regular sub-headline |
 | S11 | Graphic elements and badges | Icons | L6 Graphic elements | Sound-wave icon, "Hey Meta…" pill |
 | S12 | Focal point | Single focal point | L2 Product | Front black frame |
 | S13 | Visual hierarchy | Intended order followed | L5 On-creative text<br>L2 Product<br>L6 Graphic elements | Headline (1st)<br>Frames (2nd)<br>Voice chip (3rd) |

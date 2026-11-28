@@ -21,6 +21,7 @@ This is the **cost/quality default**. Do not use Gemini, a local model, or an Op
 - **DeepSeek V4 Pro is text-only.** Never use `deepseek/deepseek-v4-pro` for an analyst, checker or any image task.
 - The analyst and checker **must accept images**. If a model cannot see images, stop before step 4 and switch to a vision model.
 - The checker must come from a **different model family** from the analyst. The default is DeepSeek analysts + OpenAI checker, so mistakes do not correlate.
+- The OpenCode agent files enforce this: analysts and checkers have no web tools, and the checker's read permission denies `runs/**/analysis/**`.
 - Exact numbers — OCR text, positions, faces, colours, safe zones, pack size — come from `tools/measure.py`. The VLM interprets; it does not replace measurement.
 - Do not change a worker's model mid-run without telling the user.
 

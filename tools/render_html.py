@@ -14,7 +14,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
 from report_kit import kit  # noqa: E402
+from options import split_options  # noqa: E402
 
 PARAMS = {p["id"]: p for p in json.loads((ROOT / "knowledge/parameters.json").read_text(encoding="utf-8"))}
 PHOTO_FORMATS = {"Image", "Carousel"}
@@ -352,7 +354,8 @@ class Report:
                 for pid in pids:
                     f = a["findings"][pid]
                     rows.append({"id": pid, "name": PARAMS[pid]["name"], "visible": f["visible"],
-                                 "options": (f.get("option") or "").split(" + ") if f.get("option") else [],
+                                 "options": split_options(f.get("option") or "", PARAMS[pid]["options"])
+                                 if f.get("option") else [],
                                  "finding": f["finding"]})
                 tables.append({"title": title, "rows": rows})
             items.append({"id": cid, "brand": self.brand_of(cid), "brand_key": self.brand_of(cid)["key"],

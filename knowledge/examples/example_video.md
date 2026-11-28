@@ -8,7 +8,7 @@ Manual analysis from the Creative Benchmark Excel. Use it to calibrate judgment 
 | B02 | Hook type | Persona call-out | SH1 Hook 0–2 s | L5 On-creative text<br>L1 Background | "YOUR BABY'S SKIN" – parent call-out<br>Yellow sunburst |
 | B03 | Value proposition | Safety / trust | SH4 Demo / benefit 5–13 s | L5 On-creative text<br>L4 People / characters | "SPF 50 & PA++++", "Reflects UV Rays"<br>Mother and baby |
 | B04 | Single clear message | Clear and early | All beats | L5 On-creative text<br>L10 Ad text and platform | One idea – baby sun protection<br>Primary text / caption |
-| B05 | Supporting facts | Benefit; Feature | SH4 Demo / benefit 5–13 s | L5 On-creative text | "SPF 50 & PA++++", "Water Resistant for upto 120 Min", "Moisturizes & Soothes Skin" |
+| B05 | Supporting facts | Benefit + Feature | SH4 Demo / benefit 5–13 s | L5 On-creative text | "SPF 50 & PA++++", "Water Resistant for upto 120 Min", "Moisturizes & Soothes Skin" |
 | B06 | Problem–solution clarity | Partial | SH1 Hook 0–2 s<br>SH4 Demo / benefit 5–13 s | L5 On-creative text<br>L4 People / characters | Problem implied – sun on baby skin<br>Mother applying on baby |
 | B07 | Product shown and role | Visible, secondary | SH3 Product reveal 2–5 s<br>SH6 Offer 13–15.5 s | L2 Product<br>L2 Product | Packshot – tube with floating tubes<br>Packshot beside offer |
 | B08 | Target audience / persona | Parents of babies and toddlers | SH4 Demo / benefit 5–13 s<br>SH1 Hook 0–2 s | L4 People / characters<br>L5 On-creative text | Mother + babies<br>"YOUR BABY'S SKIN" |
@@ -24,10 +24,10 @@ Manual analysis from the Creative Benchmark Excel. Use it to calibrate judgment 
 | B18 | Claims and disclaimers | Numeric claim | SH4 Demo / benefit 5–13 s<br>All beats | L5 On-creative text<br>L10 Ad text and platform | "SPF 50", "120 Min"<br>Primary text "water resistant for upto 120 minutes" |
 | B19 | Talent / messenger | Model | SH4 Demo / benefit 5–13 s | L4 People / characters<br>L12 Footage type | Mother + baby (models)<br>B-roll |
 | B20 | Advertiser and partners | Brand page | All beats | L10 Ad text and platform | Page name "Mamaearth" + profile photo |
-| B21 | Brand presence and cues | Logo; Brand colours; Pack / product | All beats<br>SH3 Product reveal 2–5 s | L7 Brand<br>L2 Product | Logo watermark – top-right<br>Packaging (tube) |
+| B21 | Brand presence and cues | Logo + Brand colours + Pack / product | All beats<br>SH3 Product reveal 2–5 s | L7 Brand<br>L2 Product | Logo watermark – top-right<br>Packaging (tube) |
 | B22 | Availability / where to buy | Own website | All beats | L10 Ad text and platform | Link "MAMAEARTH.IN", Platform CTA button "Shop now" |
-| B23 | CTA | Specific verb (Shop now) / Platform button only | All beats<br>SH7 End card – not present | L10 Ad text and platform<br>L8 CTA | Platform CTA button "Shop now"<br>No CTA in video |
-| B24 | Copy tone and length | Calm / Within limit | All beats | L5 On-creative text<br>L10 Ad text and platform | Short kinetic lines, 2–5 words<br>Primary text, 2 sentences |
+| B23 | CTA | Specific verb (Shop now, Book demo) + Platform button only | All beats<br>SH7 End card – not present | L10 Ad text and platform<br>L8 CTA | Platform CTA button "Shop now"<br>No CTA in video |
+| B24 | Copy tone and length | Calm + Within limit | All beats | L5 On-creative text<br>L10 Ad text and platform | Short kinetic lines, 2–5 words<br>Primary text, 2 sentences |
 | B25 | Hook in first 0–3 s | Yes – visual | SH1 Hook 0–2 s | L5 On-creative text<br>L14 Motion and edit | Kinetic text "SUN" on sunburst<br>Kinetic typography |
 | B26 | Brand first appears at | Under 1 s | SH1 Hook 0–2 s | L7 Brand | Logo watermark from 0 s |
 | B27 | Product first appears at | 2–5 s | SH3 Product reveal 2–5 s | L2 Product | Tube appears at 2 s |
@@ -36,13 +36,13 @@ Manual analysis from the Creative Benchmark Excel. Use it to calibrate judgment 
 | S01 | Creative format | Motion graphics and footage | All beats | L12 Footage type<br>L14 Motion and edit | Animation cards + B-roll<br>Kinetic typography |
 | S02 | Visual style | Bold graphic | SH1 Hook 0–2 s<br>All beats | L1 Background<br>L14 Motion and edit | Yellow sunburst<br>Animation |
 | S03 | Production level / native feel | Medium | SH4 Demo / benefit 5–13 s<br>All beats | L12 Footage type<br>L14 Motion and edit | Stock-style B-roll<br>Kinetic typography |
-| S04 | Product imagery type | Lifestyle in use; Packshot | SH3 Product reveal 2–5 s<br>SH4 Demo / benefit 5–13 s | L2 Product<br>L2 Product | Packshot<br>Product in use – applied on baby |
+| S04 | Product imagery type | Lifestyle in use + Packshot | SH3 Product reveal 2–5 s<br>SH4 Demo / benefit 5–13 s | L2 Product<br>L2 Product | Packshot<br>Product in use – applied on baby |
 | S05 | Background and setting | Abstract / graphic | All beats<br>SH4 Demo / benefit 5–13 s | L1 Background<br>L1 Background | Yellow sunburst gradient<br>Home scenes |
 | S06 | Brand colour use | Accent only | All beats | L7 Brand<br>L1 Background | Logo colours small<br>Yellow, not brand colours |
-| S07 | Colour palette | Bright / saturated / 3–4 colours | All beats<br><br>SH4 Demo / benefit 5–13 s | L1 Background<br>L5 On-creative text<br>L9 Lighting and finish | Yellow<br>White, yellow text<br>Bright, high-key grade |
+| S07 | Colour palette | Bright / saturated + 3–4 colours | All beats<br><br>SH4 Demo / benefit 5–13 s | L1 Background<br>L5 On-creative text<br>L9 Lighting and finish | Yellow<br>White, yellow text<br>Bright, high-key grade |
 | S08 | Contrast and legibility | Medium | All beats<br>SH4 Demo / benefit 5–13 s | L5 On-creative text<br>L5 On-creative text | White text on yellow – lower contrast<br>Yellow text on footage |
 | S09 | Text vs image ratio | 10–20% | SH1 Hook 0–2 s<br>SH4 Demo / benefit 5–13 s | L5 On-creative text<br>L5 On-creative text | Kinetic text cards<br>Lower captions on footage |
-| S10 | Typography | 2 fonts / Clear hierarchy / Legible on mobile | All beats | L5 On-creative text<br>L14 Motion and edit | Bold sans + accent script<br>Kinetic typography |
+| S10 | Typography | 2 fonts + Clear hierarchy + Legible on mobile | All beats | L5 On-creative text<br>L14 Motion and edit | Bold sans + accent script<br>Kinetic typography |
 | S11 | Graphic elements and badges | None | SH6 Offer 13–15.5 s | L6 Graphic elements | Offer sticker only |
 | S12 | Focal point | Single focal point | SH1 Hook 0–2 s<br>SH4 Demo / benefit 5–13 s | L5 On-creative text<br>L4 People / characters | Centred "SUN"<br>Baby face |
 | S13 | Visual hierarchy | Intended order followed | SH1 Hook 0–2 s<br>SH3 Product reveal 2–5 s<br>SH6 Offer 13–15.5 s | L5 On-creative text<br>L2 Product<br>L6 Graphic elements | Message (1st)<br>Tube (2nd)<br>Offer (3rd) |
