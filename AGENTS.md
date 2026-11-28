@@ -54,8 +54,11 @@ A complete run needs the **Instagram login** and, for a Meta Ad Library login wa
 | **Facebook login** | `auth.json`, cookies `c_user` + `xs` | Getting past a Meta Ad Library login wall (step 3). Organic Facebook page posts are **not collected** in this version | Meta Ad Library may be lost; Facebook pages were not collected anyway |
 | `YOUTUBE_API_KEY` | `.env` | YouTube Data API v3 lists (faster, with likes and comments) | yt-dlp is used instead (slower; likes and comments may be null) |
 | `IG_USER_ID` + `IG_ACCESS_TOKEN` | `.env` | Instagram Business Discovery (organic posts through the API) | Organic posts are read through the logged-in browser |
+| `META_USER_TOKEN` + `META_APP_TOKEN` | `.env` | Reserved for an Ad Library API integration; the current tools do not use them | The Ad Library website plus the Facebook login remain the source |
 | Model or LLM API key | — | Not needed | The AI you run it in does the thinking |
 | Meta Ad Library, Google Ads Transparency or YouTube account | — | Not needed; these are public pages | — |
+
+**API keys do not automatically replace a login.** `YOUTUBE_API_KEY` is the preferred YouTube route and needs no login. `IG_USER_ID` + `IG_ACCESS_TOKEN` only replace the Instagram browser when a Business Discovery call succeeds: the token needs `instagram_basic` + `pages_read_engagement`, and the querying account must be a professional account linked to a Facebook Page; if the call returns `#10`, keep using the browser. The official Meta Ad Library API needs app access and ads permissions and does not return ordinary commercial ads shown only in India, so the Ad Library website (and the Facebook login when it asks) is still the source.
 
 **Saving the logins (once).** Use a spare Instagram account, not a personal one: automated browsing can get an account flagged. On Windows PowerShell use `npx.cmd`; elsewhere use `npx`.
 

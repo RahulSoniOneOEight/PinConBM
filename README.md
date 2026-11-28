@@ -79,6 +79,8 @@ The agent runs the same check at the start of every run and does not start colle
 | `YOUTUBE_API_KEY` | Optional | YouTube lists come from yt-dlp (works, slower) | Google Cloud Console → enable "YouTube Data API v3" → API key → put it in `.env` |
 | `IG_USER_ID`, `IG_ACCESS_TOKEN` | Optional | Organic posts are read through the logged-in browser | Instagram Business Discovery: a professional Instagram account linked to a Facebook Page and a Meta app token, in `.env` |
 
+**API keys are optional and do not automatically replace a login.** `YOUTUBE_API_KEY` is the preferred YouTube route (no login). `IG_USER_ID` + `IG_ACCESS_TOKEN` replace the Instagram browser only when Business Discovery works (it needs `instagram_basic` + `pages_read_engagement`, and a professional account linked to a Facebook Page); otherwise the browser login is used. The Meta Ad Library API needs app access and ads permissions and does not return ordinary India commercial ads, so the Ad Library website plus the Facebook login remains the source.
+
 ### Saved logins (`auth.json`)
 
 Instagram and often the Meta Ad Library show a login wall to a fresh browser. Save a login once, using a spare account, not your personal one (automated browsing can get an account flagged). The Facebook login is used only for the Ad Library login wall; organic Facebook page posts are not collected in this version:

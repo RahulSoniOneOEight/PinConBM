@@ -4,6 +4,7 @@
 
 Prints JSON: one item per recent video (uploads and Shorts), newest first, with link, title,
 description, published date, duration in seconds, views, likes, comments and thumbnail URL.
+A channel with no public uploads returns [] (the collector logs SKIPPED).
 - With YOUTUBE_API_KEY (environment or .env): YouTube Data API v3, about 3 quota units per call.
 - Without a key: yt-dlp (pip install yt-dlp) reads the channel's Videos and Shorts tabs;
   slower (one page per video) and likes/comments are null when YouTube hides them.
@@ -32,15 +33,21 @@ def get(path, **params):
     return r.json()
 
 
-def channel_id(ref):
+def channel(ref):
+    """Return (channel id, uploads playlist id) for a channel URL, @handle or channel id."""
     m = re.search(r"(UC[\w-]{22})", ref)
     if m:
-        return m.group(1)
-    handle = re.search(r"@([\w.-]+)", ref)
-    items = get("channels", part="id", forHandle="@" + handle.group(1)).get("items") if handle else None
+        data = get("channels", part="contentDetails", id=m.group(1))
+    else:
+        handle = re.search(r"@([\w.-]+)", ref)
+        if not handle:
+            sys.exit(f"channel not found: {ref} (use a channel URL, @handle or UC… id)")
+        data = get("channels", part="contentDetails", forHandle="@" + handle.group(1))
+    items = data.get("items")
     if not items:
         sys.exit(f"channel not found: {ref}")
-    return items[0]["id"]
+    c = items[0]
+    return c["id"], c["contentDetails"]["relatedPlaylists"]["uploads"]
 
 
 def seconds(iso):
@@ -49,9 +56,16 @@ def seconds(iso):
 
 
 def videos(ref, days, limit):
-    cid = channel_id(ref)
-    uploads = "UU" + cid[2:]  # the channel's uploads playlist
-    items = get("playlistItems", part="contentDetails", playlistId=uploads, maxResults=50)["items"]
+    cid, uploads = channel(ref)
+    r = requests.get(API + "playlistItems",
+                     params={"part": "contentDetails", "playlistId": uploads, "maxResults": 50, "key": key()},
+                     timeout=30)
+    if r.status_code == 404:  # channel with no public uploads: the caller logs SKIPPED
+        return []
+    if r.status_code != 200:
+        sys.exit(f"YouTube API error {r.status_code}: "
+                 f"{r.json().get('error', {}).get('message', r.text[:200])}")
+    items = r.json().get("items", [])
     since = datetime.now(timezone.utc) - timedelta(days=days)
     ids = [i["contentDetails"]["videoId"] for i in items
            if datetime.fromisoformat(i["contentDetails"]["videoPublishedAt"].replace("Z", "+00:00")) >= since][:limit]

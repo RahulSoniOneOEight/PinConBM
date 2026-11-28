@@ -8,7 +8,8 @@ What Content Radar does not do yet, or does only partly. Each item is a known de
 - **Fresh campaigns rank weakly.** When a brand's ads all started a few days ago, days running cannot separate them; the agent ranks by number of versions and logs a `GAP:` line.
 - **Old paid ads can be used.** If a brand has no paid ad for the product inside the time window, the agent may use its latest one from before the window and flags it in Coverage.
 - **YouTube without an API key** uses yt-dlp. It is slower and hides likes and comments on some videos.
-- **Instagram Business Discovery API** needs a Facebook Page and Meta app token, so the logged-in browser is used instead.
+- **Instagram Business Discovery API** needs `instagram_basic` + `pages_read_engagement` and a professional account linked to a Facebook Page; otherwise the logged-in browser is used instead.
+- **API keys are optional and limited.** A YouTube key replaces yt-dlp (no login). The Meta Ad Library API needs app access and ads permissions and does not return ordinary India commercial ads, so the website remains the source.
 
 ## Measuring creatives (`tools/measure.py`, `tools/transcript.py`)
 - **OCR can still misread shapes as text.** Junk lines of 1–2 characters covering over 15% of the frame, tall low-confidence lines and Chinese-script glyphs from the Latin reader are dropped. Small 1–2 character misreads can remain. Analysts check text against the frames and set misreads aside.
