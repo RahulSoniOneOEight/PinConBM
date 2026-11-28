@@ -41,7 +41,7 @@ Check what this environment lets you do, write it as the first lines of `log.md`
 | Run Python (+ ffmpeg) | Tools | Do the tool's job by hand as each skill describes (fewer frames, no transcript, no cut times, no measures: judge text, sizes and positions by eye and say so); mark what you could not judge as not visible. |
 | Watch video / hear audio | Steps 3, 4 | Rely on frames and transcripts from the tools; without them, audio parameters are not visible. |
 | Sub-agents (OpenCode `subagent`; Claude Code `Agent` / `Task` only if you use Claude Code) | Steps 3, 4 in parallel | Do the workers' jobs yourself, one after another, following the same worker briefs and writing the same files (see "Team"); in step 4 do the checker's reading before you look at the merged analysis. |
-| One browser per worker (browser tools named `browser1` … `browser4`, each its own isolated browser) | Step 3 in parallel | If per-agent browser permissions are not configured, run collectors sequentially; analysts still run in parallel (they do not browse). |
+| One browser per worker (browser tools named `browser1` … `browser4`, each its own isolated browser) | Step 3 in parallel | Use `collector1`–`collector4` for parallel runs; each agent can use only its matching browser. With one browser, use the generic `collector` and run sequentially. Analysts still run in parallel (they do not browse). |
 | Logged-in browsers (open instagram.com/<brand handle> and facebook.com/ads/library in `browser1`) | Step 3 | A login wall means the saved login is missing or expired: stop and ask the user to save it again (see "Logins and credentials"), or to accept the loss in writing; never type a password yourself. |
 
 ## Logins and credentials
@@ -128,9 +128,11 @@ The boss runs steps 1, 2 and 5–8 and hands steps 3 and 4 to workers, so the sl
 | analyst | `agents/analyst.md` | creative × half (B or S); later one `resolve` per creative | `analysis/parts/<id>-B.json` or `-S.json`; for `resolve`, `analysis/<id>.json` + resolutions in `checks/<id>.json` | up to 4 workers of any kind |
 | checker | `agents/checker.md` | creative | `checks/<id>.json` (its own reading, made without seeing the analysis) | (same 4) |
 
+In OpenCode, `collector1` … `collector4` are browser-locked: `collector1` can use only `browser1`, and so on. Use the generic `collector` only when a single browser is available, and run those collectors one at a time.
+
 **Step 3 (collectors).**
 1. Create `<run>/parts/`. The jobs are C1 … Cn and C0; skip any whose `parts/C<n>.json` already passes `python tools/validate.py <run> parts/C<n>.json`.
-2. Start up to 4 collectors with the sub-agent tool, each with this complete prompt (fill in the values; give each running collector a different browser):
+2. Start up to 4 collectors with the sub-agent tool. In OpenCode use `collector1` … `collector4` (each agent can use only its matching browser); in a host without per-agent permissions use the generic `collector` and run one at a time. Give each running collector a different browser and this complete prompt:
    ```
    You are a collector. Run folder: <run>. Competitor number: <n> (<brand name>). Browser: browser<k>. Today: <YYYY-MM-DD>. Follow agents/collector.md.
    ```

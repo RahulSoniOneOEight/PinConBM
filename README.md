@@ -157,7 +157,7 @@ Guardrails:
 
 The main agent runs steps 1, 2 and 5–8 and hands the slow steps to workers, up to 4 at a time:
 
-- **Collectors** (step 3): one per brand, each with its own browser, writing `parts/C<n>.json` and its own media; `tools/merge_parts.py` joins the parts.
+- **Collectors** (step 3): one per brand, each with its own browser, writing `parts/C<n>.json` and its own media; `tools/merge_parts.py` joins the parts. In OpenCode, use `collector1`–`collector4`; each agent is locked to its matching browser.
 - **Analysts** (step 4): one for the 29 Business and one for the 25 Style parameters per creative, evidence first, measured facts first.
 - **Checker** (step 4): an independent second reading per creative; `tools/check_compare.py` lists disagreements and an analyst resolves each one.
 

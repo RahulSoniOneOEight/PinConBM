@@ -90,7 +90,7 @@ def logins():
 
 
 def read_json(path):
-    text = path.read_text(encoding="utf-8")
+    text = path.read_text(encoding="utf-8-sig")
     return json.loads(re.sub(r"^\s*//.*$", "", text, flags=re.M))
 
 
