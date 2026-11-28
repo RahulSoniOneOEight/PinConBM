@@ -1,4 +1,4 @@
-# Content benchmark: {brand} – {product}
+# PinCon Benchmark: {brand} – {product}
 
 {market} · {date} · last {time_window_days} days · Platforms: {platforms}
 Coverage: {competitor count} competitors, {creative count} creatives ({paid} paid, {organic} organic; {photo} photo, {video} video). Product match of the {n} competitor creatives: {exact} exact product, {type} same product type, {range} brand range, {none} no product. Popular = longest-running ads and most versions (paid) and most views or likes (organic); public signals only, no reach, spend or sales data. Sources skipped: {skipped sources or "none"}. Gaps: {GAP lines from log.md or "none"}.

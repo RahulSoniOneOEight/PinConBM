@@ -41,7 +41,7 @@ def render(run):
     # run folders are named <brand>-<YYYY-MM-DD>; the report keeps the run's date when re-rendered later
     day = re.search(r"\d{4}-\d{2}-\d{2}$", run.resolve().name)
 
-    out = [f"# Content benchmark: {b['brand']} – {b['product']}", "",
+    out = [f"# PinCon Benchmark: {b['brand']} – {b['product']}", "",
            f"{b['market']} · {day.group() if day else date.today().isoformat()} · last {b['time_window_days']} days · Platforms: {', '.join(b['platforms'])}",
            f"Coverage: {len(comp)} competitors, {len(cr)} creatives ({n(lambda c: c['paid_or_organic'] == 'Paid')} paid, "
            f"{n(lambda c: c['paid_or_organic'] == 'Organic')} organic; {n(lambda c: c['format'] != 'Video')} photo, "

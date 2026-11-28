@@ -1,4 +1,4 @@
-"""Render a Content Radar run into two self-contained HTML reports.
+"""Render a PinCon Benchmark run into two self-contained HTML reports.
 
   python tools/render_html.py runs/<brand>-<date>
 
@@ -117,7 +117,7 @@ class Report:
         b = self.brief
         d = date.fromisoformat(max(c["date_seen"] for c in self.creatives.values()))
         self.date_text = f"{d.day} {d:%b %Y}"
-        return {"eyebrow": "Content benchmark", "title": f'{self.brand_name} {b["product"]}', "dek": self.content["dek"],
+        return {"eyebrow": "PinCon Benchmark", "title": f'{self.brand_name} {b["product"]}', "dek": self.content["dek"],
                 "meta": [{"icon": "map-pin", "text": b["market"]},
                          {"icon": "calendar-blank", "text": f'{self.date_text} · last {b["time_window_days"]} days'},
                          {"icon": "devices", "text": ", ".join(b["platforms"])}]}
@@ -381,7 +381,7 @@ class Report:
         S = {k: {"id": k, "num": f"{i:02d}", "title": t} for i, (k, t) in enumerate(sections, 1)}
         cover = self.cover()
         kind = "Detailed report" if detailed else "Summary report"
-        cover["eyebrow"] = f"Content benchmark · {kind}"
+        cover["eyebrow"] = f"PinCon Benchmark · {kind}"
         ctx = {"page_title": f'{self.brand_name} {self.brief["product"]}: content benchmark ({kind.lower()})',
                "side_title": f'{self.brand_name} · {self.brief["product"]}', "side_sub": f"{kind} · {self.date_text}",
                "toc": list(S.values()), "S": S, "cover": cover, "brief": self.brief_section(),
@@ -407,8 +407,8 @@ def main():
         sys.exit(__doc__)
     run = Path(sys.argv[1]).resolve()
     rep = Report(run)
-    for name, layout, detailed in (("report.html", "content_radar_summary.html.j2", False),
-                                   ("report_detailed.html", "content_radar_detailed.html.j2", True)):
+    for name, layout, detailed in (("report.html", "pincon_benchmark_summary.html.j2", False),
+                                   ("report_detailed.html", "pincon_benchmark_detailed.html.j2", True)):
         html = kit.render(layout, rep.context(detailed))
         (run / name).write_text(html, encoding="utf-8")
         print(f"wrote {name} ({(run / name).stat().st_size // 1024} KB)")

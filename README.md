@@ -1,10 +1,10 @@
-# Content Radar · Agent 1 — Content Benchmark Research Agent
+# PinCon Benchmark · Agent 1 — Content Benchmark Research Agent
 
 Give it a brand and a product. It finds the competitors, collects their strongest recent ads and organic posts (plus the brand's own as a baseline), analyses every creative on 54 creative benchmark parameters (story beat × layer × assets), compares the brand with the market, and writes two HTML reports for the brand's marketing team (a summary and a detailed report with every creative's notes) with content recommendations, which it reviews before calling the run done.
 
 The agent is a folder, not an app: Markdown instructions, a skill registry, knowledge files and small read-only Python tools. **OpenCode is the supported host**; Claude Code, Gemini CLI and the ChatGPT / Gemini apps remain optional. The AI you run it in does the thinking; no separate model key is needed in the project, though OpenCode/provider usage may be billed.
 
-An overview of the design for readers is in [`docs/Content_Radar_Agent1.html`](docs/Content_Radar_Agent1.html) (open in a browser), with the run flow in [`docs/Content_Radar_Run_Flow.html`](docs/Content_Radar_Run_Flow.html). What it does not do yet is listed in [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).
+An overview of the design for readers is in [`docs/PinCon_Benchmark_Agent1.html`](docs/PinCon_Benchmark_Agent1.html) (open in a browser), with the run flow in [`docs/PinCon_Benchmark_Run_Flow.html`](docs/PinCon_Benchmark_Run_Flow.html). What it does not do yet is listed in [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).
 
 ## How a run works
 

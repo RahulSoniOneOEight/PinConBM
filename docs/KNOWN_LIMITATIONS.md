@@ -1,6 +1,6 @@
 # Known limitations
 
-What Content Radar does not do yet, or does only partly. Each item is a known decision or gap, not an unnoticed bug.
+What PinCon Benchmark does not do yet, or does only partly. Each item is a known decision or gap, not an unnoticed bug.
 
 ## Data sources
 - **Facebook pages are not collected.** The saved Facebook login is used only to get past a Meta Ad Library login wall. Meta Ad Library still opens without a login, so paid Meta ads are collected; organic Facebook page posts are not.

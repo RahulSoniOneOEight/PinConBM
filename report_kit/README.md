@@ -11,7 +11,7 @@ Builds one self-contained HTML file per report: fonts, icons, styles, script and
 | `kit.py` | `render(layout, context)` builds the page; `icon(name)` inlines an icon; `image_uri(path)` embeds a resized image; `mark(text, phrase)` highlights a phrase; `scatter_map(points, x, y)` draws a two-axis map. |
 | `layouts/base.html.j2` | Page shell: sticky contents on the left, reading column on the right. |
 | `layouts/components.html.j2` | Building blocks: section head, stat strip, finding card, creative chip, logo or initials, comparison bar, table, idea card, gallery tile. |
-| `layouts/content_radar_*.html.j2` | The Content Radar summary and detailed reports, built from the blocks above. |
+| `layouts/pincon_benchmark_*.html.j2` | The PinCon Benchmark summary and detailed reports, built from the blocks above. |
 | `fonts/` | Fraunces and IBM Plex (SIL Open Font License, licence files included). |
 | `icons/phosphor-regular/` | 158 Phosphor icons, regular weight (MIT licence). Add more from the Phosphor set when a report needs them. |
 
