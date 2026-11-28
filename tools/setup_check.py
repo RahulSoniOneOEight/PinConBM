@@ -192,13 +192,13 @@ def main(fix):
     state = logins()
     if state is None:
         add(False, "Saved logins (auth.json)",
-            "Instagram, Facebook pages and Meta Ad Library show a login wall: most ads and posts are lost",
+            "Instagram and Meta Ad Library show a login wall: most organic posts and paid ads are lost",
             f"run {CODEGEN} and log in to Instagram, then Facebook, in that window (use a spare account); close it")
     else:
         add(state["Instagram"], "Instagram login in auth.json", "Instagram posts and Reels are lost",
             f"run {CODEGEN} again and log in to Instagram and Facebook in the same window")
         add(state["Facebook"], "Facebook login in auth.json",
-            "Facebook pages, and Meta Ad Library when it asks for a login, are lost",
+            "Meta Ad Library when it asks for a login is lost; organic Facebook pages are not collected by this version",
             f"run {CODEGEN} again and log in to Instagram and Facebook in the same window", required=False)
     point_browsers(fix)
 

@@ -3,7 +3,7 @@
 What Content Radar does not do yet, or does only partly. Each item is a known decision or gap, not an unnoticed bug.
 
 ## Data sources
-- **Facebook pages are not collected.** The saved browser login covers Instagram only. Meta Ad Library still opens without a login, so paid Meta ads are collected; organic Facebook page posts are not.
+- **Facebook pages are not collected.** The saved Facebook login is used only to get past a Meta Ad Library login wall. Meta Ad Library still opens without a login, so paid Meta ads are collected; organic Facebook page posts are not.
 - **No reach, spend or sales data.** "Popular" means longest-running ads and most ad versions (paid) and most views or likes (organic). These are public signals, not performance.
 - **Fresh campaigns rank weakly.** When a brand's ads all started a few days ago, days running cannot separate them; the agent ranks by number of versions and logs a `GAP:` line.
 - **Old paid ads can be used.** If a brand has no paid ad for the product inside the time window, the agent may use its latest one from before the window and flags it in Coverage.

@@ -68,7 +68,7 @@ The agent runs the same check at the start of every run and does not start colle
 | ffmpeg + ffprobe | Required | No frames, cut times or sound facts | Windows: `winget install ffmpeg`, then open a new terminal |
 | Node.js 18+ and Google Chrome | Required | Browsers cannot start | nodejs.org, google.com/chrome |
 | Instagram login | Required | Instagram posts and Reels are lost | See "Saved logins" below |
-| Facebook login | Strongly recommended | Facebook pages, and Meta Ad Library when it asks for a login, are lost | See "Saved logins" below |
+| Facebook login | Strongly recommended | Meta Ad Library when it asks for a login (organic Facebook pages are not collected in this version) | See "Saved logins" below |
 | Claude Code team, browsers and permissions | Required in Claude Code | No workers or browsers, or the run stops at every tool to ask for approval | Fixed by `--fix` (copies `setup/claude-code` to `.claude/agents`, `.claude/settings.json` and `.mcp.json`; the permissions allow only the agent's tools, browsers, web reading and writing inside `runs/`) |
 | faster-whisper | Recommended | Spoken words of Instagram, Facebook and ad videos are not transcribed | Fixed by `--fix` (large download) |
 | Speech model (Whisper small, about 0.5 GB) | Recommended | Downloaded in the middle of the run instead | Fixed by `--fix` |
@@ -81,7 +81,7 @@ The agent runs the same check at the start of every run and does not start colle
 
 ### Saved logins (`auth.json`)
 
-Instagram, Facebook pages and often the Meta Ad Library show a login wall to a fresh browser. Save a login once, using a spare account, not your personal one (automated browsing can get an account flagged):
+Instagram and often the Meta Ad Library show a login wall to a fresh browser. Save a login once, using a spare account, not your personal one (automated browsing can get an account flagged). The Facebook login is used only for the Ad Library login wall; organic Facebook page posts are not collected in this version:
 
 ```
 npx -y playwright@latest codegen --channel chrome --save-storage=auth.json https://www.instagram.com

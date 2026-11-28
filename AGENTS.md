@@ -24,10 +24,10 @@ Do this first, every run, before step 1, so no source is lost because a setup st
 
 1. If you can run Python, run `python tools/setup_check.py`. It prints one line per item (OK, MISSING or WARN) with what a gap costs and how to fix it. Without Python, go through the README checklist with the user instead.
 2. If any line says `Fix: python tools/setup_check.py --fix`, tell the user in one line what it will do (install or update Python packages, copy the Claude Code team, browser and permission files, point the browsers at `auth.json`, download the measuring and speech models), then run it and run the check again.
-3. Items only a person can do (install ffmpeg, Node.js or Chrome; internet access; disk space; log in to Instagram and Facebook into `auth.json`): give the user the exact fix lines from the check and stop until they say it is done, then check again.
+3. Items only a person can do (install ffmpeg, Node.js or Chrome; internet access; disk space; save the Instagram and Facebook logins into `auth.json` — see "Logins and credentials" below): give the user the exact fix lines from the check and stop until they say it is done, then check again.
 4. If the fix changed the browser setup (`.mcp.json`, `opencode.jsonc`) or copied the team files, tell the user to restart this AI tool in the folder and start the run again: browsers and workers are loaded only at start.
 5. In Claude Code the "Claude Code team, browsers and permissions" line is required, not a warning.
-6. Start step 1 only when the check prints `READY`. For every remaining WARN line, tell the user what will be lost (for example "no Facebook login: Facebook pages and possibly Meta Ad Library are lost") and continue only after they say so. Write the check result and their answer in `log.md`. Also tell the user once: keep the computer awake and plugged in until the run ends; if the run stops (sleep, usage limit, network), say "Resume runs/<run folder>" and it continues from the last finished step.
+6. Start step 1 only when the check prints `READY`. For every remaining WARN line, tell the user what will be lost (for example "no Facebook login: Meta Ad Library may be lost; Facebook pages are not collected in this version") and continue only after they say so. Write the check result and their answer in `log.md`. Also tell the user once: keep the computer awake and plugged in until the run ends; if the run stops (sleep, usage limit, network), say "Resume runs/<run folder>" and it continues from the last finished step.
 
 ## Before the run: capability check
 
@@ -42,7 +42,36 @@ Check what this environment lets you do, write it as the first lines of `log.md`
 | Watch video / hear audio | Steps 3, 4 | Rely on frames and transcripts from the tools; without them, audio parameters are not visible. |
 | Sub-agents (a tool that starts a worker in its own session: OpenCode `subagent` or `task`, Claude Code `Agent` / `Task`) | Steps 3, 4 in parallel | Do the workers' jobs yourself, one after another, following the same worker briefs and writing the same files (see "Team"); in step 4 do the checker's reading before you look at the merged analysis. |
 | One browser per worker (browser tools named `browser1` … `browser4`, each its own isolated browser) | Step 3 in parallel | Run collectors one at a time on the one browser; analysts still run in parallel (they do not browse). |
-| Logged-in browsers (open instagram.com/<brand handle> and facebook.com/ads/library in `browser1`) | Step 3 | A login wall means the saved login is missing or expired: stop and ask the user to save it again (README > "Before your first run"), or to accept the loss in writing; never type a password yourself. |
+| Logged-in browsers (open instagram.com/<brand handle> and facebook.com/ads/library in `browser1`) | Step 3 | A login wall means the saved login is missing or expired: stop and ask the user to save it again (see "Logins and credentials"), or to accept the loss in writing; never type a password yourself. |
+
+## Logins and credentials
+
+A complete run needs the **Instagram login** and, for a Meta Ad Library login wall, the **Facebook login**. **No paid API keys are required.** The AI never types a password or creates an account; it only uses the cookies saved in `auth.json` and the optional keys in `.env`.
+
+| Credential | Stored in | Needed for | If missing |
+|---|---|---|---|
+| **Instagram login** | `auth.json`, cookie `sessionid` | Instagram organic posts and Reels (step 3) | Instagram posts and Reels are lost; the other sources continue |
+| **Facebook login** | `auth.json`, cookies `c_user` + `xs` | Getting past a Meta Ad Library login wall (step 3). Organic Facebook page posts are **not collected** in this version | Meta Ad Library may be lost; Facebook pages were not collected anyway |
+| `YOUTUBE_API_KEY` | `.env` | YouTube Data API v3 lists (faster, with likes and comments) | yt-dlp is used instead (slower; likes and comments may be null) |
+| `IG_USER_ID` + `IG_ACCESS_TOKEN` | `.env` | Instagram Business Discovery (organic posts through the API) | Organic posts are read through the logged-in browser |
+| Model or LLM API key | — | Not needed | The AI you run it in does the thinking |
+| Meta Ad Library, Google Ads Transparency or YouTube account | — | Not needed; these are public pages | — |
+
+**Saving the logins (once).** Use a spare Instagram account, not a personal one: automated browsing can get an account flagged. On Windows PowerShell use `npx.cmd`; elsewhere use `npx`.
+
+```
+npx -y playwright@latest codegen --channel chrome --save-storage=auth.json https://www.instagram.com
+```
+
+In the window: log in to Instagram, open facebook.com in the same window and log in there too, then close it. Run `python tools/setup_check.py --fix` so the four browsers load `auth.json`, then restart the AI tool.
+
+**Rules**
+
+- `auth.json` and `.env` are secrets: never open, print, copy, commit or share their values. Both are in `.gitignore`.
+- The agent never signs in, types a password, fills a login form or creates an account. A login wall means the saved login is missing or expired: stop and ask the user to save it again, or get their written acceptance of the loss and record `SKIPPED:`.
+- `tools/setup_check.py` checks the Instagram `sessionid` and Facebook `c_user` + `xs` cookies; it never prints cookie values.
+- Four parallel browsers share one `auth.json`. Do not run them on a personal account. Save the logins again when the check says they expired.
+- No paid API is required. The optional keys only improve coverage or speed; a run without them is valid if the losses are logged.
 
 ## The run
 
