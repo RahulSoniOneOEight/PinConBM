@@ -105,6 +105,57 @@ def scatter_map(points, x_axis, y_axis, width=760, height=440):
     return Markup("".join(out))
 
 
+def quadrant(points, width=760, height=430):
+    """The decision 2x2: market prevalence (x) against whether the brand uses the option (y).
+
+    points: [{"label", "x" (0-1), "y" (0 or 1), "color", "n", "of"}]
+    The vertical rule is the 60% table-stake threshold, not a median.
+    """
+    from markupsafe import escape as e
+    pad_l, pad_r, pad_t, pad_b = 58, 22, 30, 62
+    w, h = width - pad_l - pad_r, height - pad_t - pad_b
+    lane = {0: 0.22, 1: 0.78}
+    px = lambda v: pad_l + (0.045 + 0.91 * max(0.0, min(1.0, float(v)))) * w
+    py = lambda v: pad_t + (1 - lane.get(int(v), 0.22)) * h
+    split = 0.6
+    out = [f'<svg viewBox="0 0 {width} {height}" role="img" aria-label="Decision matrix: market prevalence '
+           f'against brand usage" font-family="IBM Plex Sans, sans-serif">']
+    out.append(f'<rect x="{pad_l}" y="{pad_t}" width="{w}" height="{h}" fill="#FCFAF5" stroke="#D9D0BF"/>')
+    out.append(f'<line x1="{px(split):.1f}" y1="{pad_t}" x2="{px(split):.1f}" y2="{pad_t + h}" stroke="#C9BFA9" stroke-dasharray="5 4"/>')
+    out.append(f'<line x1="{pad_l}" y1="{pad_t + h / 2:.1f}" x2="{pad_l + w}" y2="{pad_t + h / 2:.1f}" stroke="#C9BFA9" stroke-dasharray="5 4"/>')
+    labels = [(0.02, 0.94, "OWN / DIFFERENTIATE", "start"), (0.98, 0.94, "DEFEND  ·  double down", "end"),
+              (0.02, 0.08, "WHITE SPACE  ·  test", "start"), (0.98, 0.08, "FIX", "end")]
+    for lx, ly, text, anchor in labels:
+        out.append(f'<text x="{pad_l + lx * w:.1f}" y="{pad_t + (1 - ly) * h:.1f}" font-size="11.5" '
+                   f'letter-spacing=".04em" fill="#8A8274" text-anchor="{anchor}">{e(text)}</text>')
+    out.append(f'<text x="{pad_l}" y="{height - 34}" font-size="11.5" fill="#6B655A">rare</text>')
+    out.append(f'<text x="{px(split):.1f}" y="{height - 34}" font-size="11.5" fill="#8A8274" text-anchor="middle">60% · table stake</text>')
+    out.append(f'<text x="{pad_l + w}" y="{height - 34}" font-size="11.5" fill="#6B655A" text-anchor="end">everyone</text>')
+    out.append(f'<text x="{pad_l + w / 2}" y="{height - 12}" font-size="12.5" font-weight="500" fill="#4A463E" '
+               f'text-anchor="middle">Market prevalence</text>')
+    out.append(f'<text transform="translate(16 {pad_t + h / 2}) rotate(-90)" font-size="12.5" font-weight="500" '
+               f'fill="#4A463E" text-anchor="middle">Brand uses it</text>')
+    out.append(f'<text x="{pad_l - 8}" y="{py(1) + 4:.1f}" font-size="11" fill="#6B655A" text-anchor="end">yes</text>')
+    out.append(f'<text x="{pad_l - 8}" y="{py(0) + 4:.1f}" font-size="11" fill="#6B655A" text-anchor="end">no</text>')
+    placed = []
+    ordered = sorted(points, key=lambda q: (q["y"], q["x"]))
+    for i, p in enumerate(ordered, 1):
+        x, y = px(p["x"]), py(p["y"])
+        for _ in range(6):
+            if not any(abs(x - qx) < 22 and abs(y - qy) < 5 for qx, qy in placed):
+                break
+            x = min(pad_l + w - 10, x + 22)  # same prevalence: keep both dots visible
+        placed.append((x, y))
+        r = 10 + min(4, (int(p.get("n") or 0)) ** 0.5)
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{p["color"]}" fill-opacity=".92" '
+                   f'stroke="#fff" stroke-width="1.5"><title>{e(p["label"])} · {e(p.get("class_label", ""))} · '
+                   f'{p.get("n")} of {p.get("of")}</title></circle>')
+        out.append(f'<text x="{x:.1f}" y="{y + 3.6:.1f}" font-size="10" font-weight="700" fill="#fff" '
+                   f'text-anchor="middle">{i}</text>')
+    out.append("</svg>")
+    return Markup("".join(out))
+
+
 def render(layout, context, extra_template_dirs=()):
     env = Environment(
         loader=FileSystemLoader([str(KIT / "layouts"), *map(str, extra_template_dirs)]),

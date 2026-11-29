@@ -7,6 +7,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from review import coverage_issues, decision_gate_issues, test_card_issues  # noqa: E402
 from validate import schema_errors  # noqa: E402
+import decision_view as dv  # noqa: E402
 
 BRIEF = {"brand": "Acme", "product": "Serum", "product_type": "serum", "product_scope": "model",
          "market": "India", "platforms": ["Instagram"], "time_window_days": 90,
@@ -27,10 +28,12 @@ SYN = {"competitor_notes": [],
        "test_candidates": [dict(CARD)]}
 
 DEC = {"parameter_decisions": [
-    {"parameter": "B12", "option": "Festival / holiday", "evidence_class": "white_space",
-     "brand_gap": 0.4, "brand": {"n": 0}},
-    {"parameter": "B21", "option": "Logo", "evidence_class": "table_stakes",
-     "brand_gap": 0.3, "brand": {"n": 2}},
+    {"parameter": "B12", "option": "Festival / holiday", "evidence_class": "white_space", "brand_gap": 0.4,
+     "confidence": "low", "market": {"n": 1, "of": 5, "share": 0.2, "coverage": 3},
+     "brand": {"n": 0, "of": 2, "share": 0.0}},
+    {"parameter": "B21", "option": "Logo", "evidence_class": "table_stakes", "brand_gap": 0.3,
+     "confidence": "medium", "market": {"n": 4, "of": 5, "share": 0.8, "coverage": 3},
+     "brand": {"n": 2, "of": 2, "share": 1.0}},
 ]}
 
 
@@ -126,6 +129,55 @@ class CoverageTests(unittest.TestCase):
         broken = {k: v for k, v in rec.items() if k != "stage"}
         self.assertTrue(any("stage" in e for e in
                             schema_errors({"recommendations": [broken, dict(broken), dict(broken)]}, "recommendations")))
+
+
+class ReportViewTests(unittest.TestCase):
+    def test_evidence_follows_the_gate(self):
+        e = dv.evidence("B21 logo first", "double_down", DEC)
+        self.assertEqual(e["parameter"], "B21")
+        self.assertEqual(e["class_label"], "Table stake")
+        self.assertIsNone(dv.evidence("B12 festival", "double_down", DEC))
+
+    def test_board_keeps_four_categories(self):
+        syn = {"decision_summary": {"double_down": ["B21 logo"], "fix": [],
+                                    "test": ["B12 festival"], "stop": []}}
+        board = dv.board(syn, DEC)
+        self.assertEqual(list(board), ["double_down", "fix", "test", "stop"])
+        self.assertTrue(board["double_down"][0]["evidence"])
+        self.assertEqual(board["fix"], [])
+
+    def test_strategy_builds_one_sentence(self):
+        brief = dict(BRIEF, brand="Acme", positioning={"alternative": "Soap", "category": "Face care",
+                                                       "unique_attribute": "Cold-pressed oil", "value": "No tightness",
+                                                       "best_fit_customer": "Dry skin"}, jobs=["Clear acne"],
+                     success_metric="Add-to-cart rate")
+        s = dv.strategy(brief)
+        self.assertTrue(s["present"])
+        self.assertIn("Dry skin", s["positioning"])
+        self.assertIn("Acme", s["positioning"])
+
+    def test_claims_split(self):
+        c = dv.claims({"claim_proof_pairs": [
+            {"creative": "C1-1", "claim": "Safety", "proof": ["Proof point"], "status": "supported"},
+            {"creative": "C1-2", "claim": "Speed", "proof": [], "status": "unsupported"}]})
+        self.assertEqual((c["supported"], c["unsupported"]), (1, 1))
+        self.assertEqual(c["examples"][0]["creative"], "C1-2")
+
+    def test_matrix_dots(self):
+        m = dv.matrix(DEC, {"decision_summary": {"double_down": ["B21"]}})
+        self.assertEqual(len(m["points"]), 2)
+        self.assertTrue(all(0 <= p["x"] <= 1 and p["y"] in (0, 1) for p in m["points"]))
+
+    def test_coverage_grid(self):
+        recs = [{"idea": "A", "role": "hero", "stage": "Awareness", "format": "Film"},
+                {"idea": "B", "role": "hub", "stage": "Action", "format": "Carousel"},
+                {"idea": "C", "role": "hygiene", "stage": "Action", "format": "Film"}]
+        cov = dv.coverage(recs)
+        self.assertEqual(cov["stages"], ["Awareness", "Action"])
+        self.assertEqual(cov["formats"], ["Film", "Carousel"])
+        self.assertEqual([r["n"] for r in cov["roles"]], [1, 1, 1])
+        action = next(r for r in cov["grid"] if r["stage"] == "Action")
+        self.assertEqual(action["cells"][0]["ideas"], [3])
 
 
 if __name__ == "__main__":

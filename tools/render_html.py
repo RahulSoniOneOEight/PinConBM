@@ -9,6 +9,7 @@ and writes report.html (summary) and report_detailed.html (summary + every creat
 import json
 import re
 import sys
+from collections import Counter
 from datetime import date
 from pathlib import Path
 
@@ -18,6 +19,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from report_kit import kit  # noqa: E402
 from options import split_options  # noqa: E402
 from report_text import with_caveat  # noqa: E402
+import decision_view as dv  # noqa: E402
 
 PARAMS = {p["id"]: p for p in json.loads((ROOT / "knowledge/parameters.json").read_text(encoding="utf-8"))}
 PHOTO_FORMATS = {"Image", "Carousel"}
@@ -54,6 +56,10 @@ class Report:
         self.creatives = {c["id"]: c for c in load("creatives.json")["creatives"]}
         self.recs = load("recommendations.json")["recommendations"]
         self.content = load("report_content.json")
+        self.syn = load("synthesis.json")
+        self.decisions_data = load("decisions.json") if (run / "decisions.json").exists() else {}
+        self.class_by = {(d["parameter"], d["option"]): d
+                         for d in self.decisions_data.get("parameter_decisions", [])}
         self.analysis = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in (run / "analysis").glob("*.json")}
         self.brand_name = self.comps["brand"]["name"]
         self.thumbs = self.content.get("thumbnails", {})
@@ -155,7 +161,28 @@ class Report:
         return {"lede": f["lede"], "items": items}
 
     def decisions(self):
-        return self.content["decisions"]
+        c = self.content["decisions"]
+        mix = Counter(t.get("class") for t in c.get("tests", []))
+        return {**c, "board": dv.board(self.syn, self.decisions_data),
+                "mix": [{"class": k, "n": mix[k]} for k in ("proven", "adjacent", "experimental") if mix.get(k)]}
+
+    def strategy(self):
+        return dv.strategy(self.brief)
+
+    def house(self):
+        return dv.message_house(self.decisions_data)
+
+    def claims(self):
+        return dv.claims(self.decisions_data)
+
+    def matrix(self):
+        m = dv.matrix(self.decisions_data, self.syn)
+        m["svg"] = kit.quadrant(m["points"]) if m["points"] else None
+        m["legend"] = [{"label": dv.CLASS_LABEL[c], "color": dv.CLASS_COLOR[c]} for c in dv.CLASS_ORDER]
+        return m
+
+    def coverage(self):
+        return dv.coverage(self.recs)
 
     def competitors(self):
         c = self.content["competitors"]
@@ -253,8 +280,16 @@ class Report:
         rows = []
         for r in t["rows"]:
             self.need(r["status"] in STATUS, f'{key} {r["parameter"]}: status must be gap, lead or parity')
+            market = [s for s in r.get("stats", []) if s.get("group") == "market"]
+            top = max(market, key=lambda s: s.get("n", 0)) if market else None
+            info = self.class_by.get((r["parameter"], top.get("option"))) if top else None
             rows.append({**r, "id": r["parameter"], "name": PARAMS.get(r["parameter"], {}).get("name", ""),
                          "status_label": STATUS.get(r["status"], r["status"]),
+                         "cls": (info or {}).get("evidence_class"),
+                         "cls_label": dv.CLASS_LABEL.get((info or {}).get("evidence_class"), ""),
+                         "conf": (info or {}).get("confidence"),
+                         "conf_dots": {"high": "●●●", "medium": "●●○", "low": "●○○"}.get((info or {}).get("confidence"), ""),
+                         "class_option": (top or {}).get("option"),
                          "chips": self.chips(r.get("evidence", []), detailed)})
         return {"lede": t["lede"], "rows": rows}
 
@@ -377,8 +412,8 @@ class Report:
 
     # ---------- assembly ----------
     def context(self, detailed):
-        sections = [("brief", "Product brief"), ("findings", "Headline findings"),
-                    ("decisions", "Decisions"), ("competitors", "Competitors and why"),
+        sections = [("brief", "Scope and strategy"), ("decisions", "Decisions"),
+                    ("findings", "Why: findings and claims"), ("competitors", "Competitors and why"),
                     ("notes", "Competitor notes"), ("vs", f"{self.brand_name} vs the market"),
                     ("business", "Business view"), ("style", "Creative and style view"),
                     ("ideas", "Recommended content"), ("gallery", "Sample creatives")]
@@ -391,11 +426,12 @@ class Report:
         ctx = {"page_title": f'{self.brand_name} {self.brief["product"]}: content benchmark ({kind.lower()})',
                "side_title": f'{self.brand_name} · {self.brief["product"]}', "side_sub": f"{kind} · {self.date_text}",
                "toc": list(S.values()), "S": S, "cover": cover, "brief": self.brief_section(),
-               "findings": self.findings(detailed), "decisions": self.decisions(),
+               "strategy": self.strategy(), "findings": self.findings(detailed), "decisions": self.decisions(),
+               "claims": self.claims(), "house": self.house(), "matrix": self.matrix(),
                "competitors": self.competitors(), "notes": self.notes(detailed),
                "vs": self.brand_vs_market(detailed), "funnel": self.funnel(detailed),
                "business": self.table("business_table", "B", detailed), "style": self.table("style_table", "S", detailed),
-               "ideas": self.ideas(detailed), "gallery": self.gallery()}
+               "ideas": self.ideas(detailed), "coverage": self.coverage(), "gallery": self.gallery()}
         if detailed:
             ctx["creatives"] = self.creative_notes()
         return ctx

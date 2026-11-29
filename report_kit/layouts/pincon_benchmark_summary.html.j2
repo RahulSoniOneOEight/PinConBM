@@ -17,34 +17,53 @@
     <div class="rk-prose">
       {% for para in brief.paragraphs %}<p>{{ para }}</p>{% endfor %}
     </div>
+    {% if strategy.present %}
+    <div class="rk-strategy">
+      {% if strategy.positioning %}<div><span>Positioning</span><p>{{ strategy.positioning }}</p></div>{% endif %}
+      {% if strategy.jobs %}<div><span>Jobs</span><p>{% for j in strategy.jobs %}{{ j }}{% if not loop.last %} · {% endif %}{% endfor %}</p></div>{% endif %}
+      {% if strategy.entry_points %}<div><span>Entry points</span><p>{% for j in strategy.entry_points %}{{ j }}{% if not loop.last %} · {% endif %}{% endfor %}</p></div>{% endif %}
+      {% if strategy.success_metric %}<div><span>Success metric</span><p>{{ strategy.success_metric }}</p></div>{% endif %}
+    </div>
+    {% if strategy.insight %}<div class="rk-note">{{ icon("lightbulb") }}<span>{{ strategy.insight }}</span></div>{% endif %}
+    {% endif %}
     {{ stat_strip(brief.stats) }}
     <div class="rk-note">{{ icon("info") }}<span>{{ brief.method_note }}</span></div>
   </div>
 </section>
 
-{# 02 Headline findings #}
-<section class="rk-section" id="{{ S.findings.id }}">
-  {{ section_head(S.findings, findings.lede) }}
-  <div class="rk-body rk-findings">
-    {% for f in findings["items"] %}{{ finding_card(f) }}{% endfor %}
-  </div>
-</section>
-
-{# 03 Decisions #}
+{# 02 Decisions #}
 <section class="rk-section" id="{{ S.decisions.id }}">
   {{ section_head(S.decisions) }}
   <div class="rk-body">
-    <div class="rk-cards">
-      {% for key, label in [("double_down", "Double down"), ("fix", "Fix"), ("test", "Test"), ("stop", "Stop")] %}
-      {% if decisions[key] %}
-      <article class="rk-card">
-        <h3>{{ label }}</h3>
-        <ul class="rk-list">{% for x in decisions[key] %}<li>{{ x }}</li>{% endfor %}</ul>
+    <div class="rk-cards rk-decisions">
+      {% for key, label, hint in [("double_down", "Double down", "A pattern the brand already owns"),
+                                  ("fix", "Fix", "A table stake the brand misses"),
+                                  ("test", "Test", "White space or a differentiator worth a controlled test"),
+                                  ("stop", "Stop", "Common, but off-brand or unsupported")] %}
+      <article class="rk-card rk-decision" data-anim>
+        <h4>{{ label }}</h4>
+        <p class="rk-decision-hint">{{ hint }}</p>
+        {% if decisions.board[key] %}
+        <ul class="rk-decision-list">
+          {% for d in decisions.board[key] %}
+          <li>
+            <span>{{ d.text }}</span>
+            {% if d.evidence %}
+            <span class="rk-evidence">{{ d.evidence.parameter }} · {{ d.evidence.option }} — {{ d.evidence.market_n }} of {{ d.evidence.market_of }} market, {{ d.evidence.brand_n }} of {{ d.evidence.brand_of }} {{ vs.brand_name }} · <span class="rk-tag rk-tag-{{ d.evidence.class }}">{{ d.evidence.class_label }}</span> · {{ d.evidence.confidence }} confidence</span>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="rk-empty">No {{ label|lower }} decision in this run.</p>
+        {% endif %}
       </article>
-      {% endif %}
       {% endfor %}
     </div>
     <h3 class="rk-sub">Tests to run</h3>
+    {% if decisions.mix %}
+    <p class="rk-chart-sub">{% for m in decisions.mix %}{{ m.n }} {{ m.class }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+    {% endif %}
     <div class="rk-cards">
       {% for t in decisions.tests %}
       <article class="rk-card">
@@ -61,6 +80,30 @@
       </article>
       {% endfor %}
     </div>
+  </div>
+</section>
+
+{# 03 Why: findings and claims #}
+<section class="rk-section" id="{{ S.findings.id }}">
+  {{ section_head(S.findings, findings.lede) }}
+  <div class="rk-body">
+    <div class="rk-findings">
+      {% for f in findings["items"] %}{{ finding_card(f) }}{% endfor %}
+    </div>
+    {% if claims.total %}
+    <h3 class="rk-sub">Claim and proof</h3>
+    <div class="rk-chart" data-anim>
+      <p class="rk-chart-sub">{{ claims.supported }} of {{ claims.total }} claims carry visible proof</p>
+      <div class="rk-stack-bar">
+        <i class="rk-bar-fill" style="width:{{ claims.supported_pct }}%;background:var(--forest)"></i>
+        <i class="rk-bar-fill" style="width:{{ 100 - claims.supported_pct }}%;background:var(--ochre)"></i>
+      </div>
+      <div class="rk-legend"><span><i style="background:var(--forest)"></i>With proof ({{ claims.supported }})</span><span><i style="background:var(--ochre)"></i>Without proof ({{ claims.unsupported }})</span></div>
+      {% if claims.examples %}
+      <ul class="rk-not">{% for e in claims.examples %}<li>{{ icon("warning-circle") }}<span>{{ e.creative }} claims “{{ e.claim }}” with no visible proof</span></li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+    {% endif %}
   </div>
 </section>
 
@@ -127,6 +170,28 @@
 <section class="rk-section" id="{{ S.vs.id }}">
   {{ section_head(S.vs, vs.lede) }}
   <div class="rk-body">
+    {% if house %}
+    <h3 class="rk-sub">Message house, observed</h3>
+    <p class="rk-chart-sub">{{ house.note }}</p>
+    <div class="rk-house">
+      {% for kind, label in [("promise", "Promise"), ("pillars", "Pillars"), ("proofs", "Proof")] %}
+      <div class="rk-house-row">
+        <span class="rk-house-k">{{ label }}</span>
+        {% for side, name in [("brand", vs.brand_name), ("market", "Market")] %}
+        <div class="rk-house-cell">
+          <b>{{ name }}</b>
+          {% if kind == "promise" %}
+            {% set p = house[side].promise %}
+            {% if p %}{{ p.option }} <small>{{ p.n }} of {{ p.of }}</small>{% else %}–{% endif %}
+          {% else %}
+            {% for p in house[side][kind] %}{{ p.option }} <small>{{ p.n }} of {{ p.of }}</small>{% if not loop.last %}; {% endif %}{% else %}–{% endfor %}
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
     <div class="rk-two">
       {% for col in vs.columns %}
       <div class="rk-col{% if col.lead %} is-lead{% endif %}" data-anim>
@@ -159,6 +224,16 @@
 <section class="rk-section" id="{{ S.business.id }}">
   {{ section_head(S.business, business.lede) }}
   <div class="rk-body">
+    {% if matrix.svg %}
+    <div class="rk-chart" data-anim>
+      <p class="rk-chart-title">Where the brand sits</p>
+      <p class="rk-chart-sub">One dot per parameter: how much of the market uses its dominant option, and whether {{ vs.brand_name }} does. Execution prevalence, not performance.</p>
+      {{ matrix.svg }}
+      <div class="rk-legend">{% for l in matrix.legend %}<span><i style="background:{{ l.color }}"></i>{{ l.label }}</span>{% endfor %}</div>
+      <div class="rk-matrix-key">{% for p in matrix.points %}<span><b>{{ loop.index }}</b> {{ p.label }} · {{ p.class_label }} · {{ p.n }} of {{ p.of }}</span>{% endfor %}</div>
+      <p class="rk-map-reason">Dot size = creatives using that option. {{ matrix.total }} parameters with a readable option; the {{ matrix.points | length }} closest to a decision are shown.</p>
+    </div>
+    {% endif %}
     <div class="rk-chart" data-anim>
       <p class="rk-chart-title">Funnel stage</p>
       <p class="rk-chart-sub">{{ funnel.subtitle }}</p>
@@ -182,7 +257,7 @@
       {% for r in business.rows %}
       <tr>
         <td class="rk-param">{{ r.id }}<small>{{ r.name }}</small></td>
-        <td>{{ r.market }}</td>
+        <td>{{ r.market }}{% if r.cls %}<div class="rk-classline"><span class="rk-tag rk-tag-{{ r.cls }}">{{ r.cls_label }}</span>{% if r.conf %}<span class="rk-conf" title="Parameter confidence">{{ r.conf_dots }} {{ r.conf }}</span>{% endif %}</div>{% endif %}</td>
         <td>{{ r.brand }}</td>
         <td><span class="rk-tag rk-tag-{{ r.status }}">{{ r.status_label }}</span><div style="margin-top:6px">{{ r.gap }}</div></td>
         <td><div class="rk-chips">{% for c in r.chips %}{{ chip(c) }}{% endfor %}</div></td>
@@ -200,7 +275,7 @@
       {% for r in style.rows %}
       <tr>
         <td class="rk-param">{{ r.id }}<small>{{ r.name }}</small></td>
-        <td>{% for s in r.swatches_market %}<span class="rk-swatch" style="background:{{ s }}"></span>{% endfor %}{{ r.market }}</td>
+        <td>{% for s in r.swatches_market %}<span class="rk-swatch" style="background:{{ s }}"></span>{% endfor %}{{ r.market }}{% if r.cls %}<div class="rk-classline"><span class="rk-tag rk-tag-{{ r.cls }}">{{ r.cls_label }}</span>{% if r.conf %}<span class="rk-conf" title="Parameter confidence">{{ r.conf_dots }} {{ r.conf }}</span>{% endif %}</div>{% endif %}</td>
         <td>{% for s in r.swatches_brand %}<span class="rk-swatch" style="background:{{ s }}"></span>{% endfor %}{{ r.brand }}</td>
         <td><span class="rk-tag rk-tag-{{ r.status }}">{{ r.status_label }}</span><div style="margin-top:6px">{{ r.gap }}</div></td>
         <td><div class="rk-chips">{% for c in r.chips %}{{ chip(c) }}{% endfor %}</div></td>
@@ -213,8 +288,24 @@
 {# 08 Recommendations #}
 <section class="rk-section" id="{{ S.ideas.id }}">
   {{ section_head(S.ideas, ideas.lede) }}
-  <div class="rk-body rk-ideas">
-    {% for i in ideas["items"] %}{{ idea_card(i) }}{% endfor %}
+  <div class="rk-body">
+    {% if coverage.stages %}
+    <h3 class="rk-sub">Portfolio coverage</h3>
+    <div class="rk-coverage">
+      <table class="rk-coverage-table">
+        <thead><tr><th>Stage</th>{% for f in coverage.formats %}<th>{{ f }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for row in coverage.grid %}
+          <tr><th>{{ row.stage }}</th>{% for c in row.cells %}<td>{% for n in c.ideas %}<span class="rk-idea-dot">{{ "%02d"|format(n) }}</span>{% endfor %}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="rk-legend">{% for r in coverage.roles %}<span><i style="background:{{ {'hero': 'var(--forest)', 'hub': 'var(--slate)', 'hygiene': 'var(--ochre)'}[r.role] }}"></i>{{ r.role|capitalize }} ({{ r.n }})</span>{% endfor %}<span>{{ coverage.n }} ideas · {{ coverage.stages|length }} stages · {{ coverage.formats|length }} formats</span></div>
+    {% endif %}
+    <div class="rk-ideas">
+      {% for i in ideas["items"] %}{{ idea_card(i) }}{% endfor %}
+    </div>
   </div>
 </section>
 

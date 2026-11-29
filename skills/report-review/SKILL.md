@@ -19,6 +19,7 @@ description: Check the finished run before calling it done - ids, counts and evi
    - Test cards: with 3 cards at least one is adjacent or experimental; the metric is first-party and ladders to `brief.success_metric`; a guardrail is present; `tension` and (when the brief has jobs) `job` are named.
    - Portfolio: the 5 ideas cover at least 2 funnel stages and 2 formats, include one hygiene idea, at most one hero, and no two ideas say the same thing.
    - Message house: presented as observed from the sample, never as the brand's approved strategy.
+   - Visual blocks: the 2×2 matrix is labelled as execution prevalence, not performance; empty decision categories read "None in this run"; every decision shows an evidence line with counts, class and confidence.
    - No guessing: findings marked visible are things you could actually see or read in the transcript; anything else is `visible: false`.
    - Coverage: sources skipped are listed under Coverage in the report and under "What this run could not cover" in the HTML reports.
    - HTML reports: open `report.html` and `report_detailed.html`; every section is there, thumbnails and logos show, the numbers on the finding cards match `stats.json`, and long text flagged by the automatic check is shortened.
