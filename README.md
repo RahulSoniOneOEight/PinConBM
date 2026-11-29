@@ -21,7 +21,7 @@ An overview of the design for readers is in [`docs/PinCon_Benchmark_Agent1.html`
 
 Everything a run writes goes to `runs/<brand>-<date>/`, so a stopped run resumes where it left off. Once the review passes, the downloaded videos are deleted to save space (about 1 GB per run); frames, measures, transcripts and the report stay, about 100 MB per run. The reports are two self-contained HTML files in the run folder (fonts, icons and creative thumbnails built in, so each opens offline as one file):
 
-- `report.html` (summary): product brief, headline findings, competitors and why they were chosen, competitor notes, brand vs market with a positioning map, business view with the funnel, creative and style view, recommended content, and a gallery of every creative.
+- `report.html` (summary): scope and strategy, decisions first (each with its evidence and 2–3 test cards), the findings and claim–proof behind them, competitors and why they were chosen, competitor notes, brand vs market with the message house and a positioning map, business view with the 2×2 and funnel, creative and style view, recommended content with portfolio coverage, and a gallery of every creative.
 - `report_detailed.html` (detailed): the same, plus every creative's notes: key frames, facts, hook, story structure and all 54 findings, with filters by brand, paid or organic, and photo or video.
 
 The markdown `report.md` and `creative_notes.md` are kept as plain-text copies.
