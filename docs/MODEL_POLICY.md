@@ -9,7 +9,7 @@ This is the single source of truth for model choice in this project. The live co
 | Role | Model | Why |
 |---|---|---|
 | Main agent | `deepseek/deepseek-flash` | Vision, tools, 1M context, low cost |
-| Collector | `deepseek/deepseek-flash#medium` | Reads pages and frames at lower effort |
+| Collector | `deepseek/deepseek-flash#low` | Reads pages and frames at lower effort |
 | Analyst (B/S) | `deepseek/deepseek-flash#high` | Tested on text, positions, colours and shapes |
 | Checker | `openai/gpt-6.1-terra#high` | Independent model family; tested; quality gate |
 | Resolver | `deepseek/deepseek-flash#high` (the analyst agent handles `resolve`) | Same as the analyst; escalate only hard disagreements |

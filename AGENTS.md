@@ -86,7 +86,7 @@ The project runs on **OpenCode**. The default model is `deepseek/deepseek-flash`
 
 | Worker | Model | Why |
 |---|---|---|
-| collector | `deepseek/deepseek-flash#medium` | vision, tools, responsive and cheap |
+| collector | `deepseek/deepseek-flash#low` | vision, tools, responsive and cheap |
 | analyst | `deepseek/deepseek-flash#high` | vision-heavy frames and measures |
 | checker | `openai/gpt-6.1-terra#high` | independent second reading from another model family |
 

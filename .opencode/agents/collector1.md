@@ -1,7 +1,7 @@
 ---
 description: "Content benchmark worker: collects the creatives (step 3) for one brand using browser1 only and writes runs/<run>/parts/C<n>.json."
 mode: subagent
-model: deepseek/deepseek-flash#medium
+model: deepseek/deepseek-flash#low
 permissions:
   - action: "browser1_*"
     resource: "*"

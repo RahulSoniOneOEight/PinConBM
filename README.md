@@ -122,7 +122,7 @@ OpenCode is the supported host. The default set is:
 | Role | Model | Why |
 |---|---|---|
 | Main agent | `deepseek/deepseek-flash` | vision, tools, report writing |
-| Collector | `deepseek/deepseek-flash#medium` | reads pages and frames |
+| Collector | `deepseek/deepseek-flash#low` | reads pages and frames |
 | Analyst | `deepseek/deepseek-flash#high` | reads frames and measures |
 | Checker | `openai/gpt-6.1-terra#high` | independent second reading from another model family |
 

@@ -1,7 +1,7 @@
 ---
 description: "Content benchmark worker: collects the creatives (step 3) for one brand of a run and writes runs/<run>/parts/C<n>.json. Started by the main agent with the run folder, competitor number, browser and date."
 mode: subagent
-model: deepseek/deepseek-flash#medium
+model: deepseek/deepseek-flash#low
 permissions:
   - action: edit
     resource: "*"
