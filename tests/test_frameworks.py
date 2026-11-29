@@ -1,3 +1,4 @@
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -129,6 +130,15 @@ class CoverageTests(unittest.TestCase):
         broken = {k: v for k, v in rec.items() if k != "stage"}
         self.assertTrue(any("stage" in e for e in
                             schema_errors({"recommendations": [broken, dict(broken), dict(broken)]}, "recommendations")))
+
+
+class PerFileValidationTests(unittest.TestCase):
+    def test_named_schemas_are_not_parsed_as_creative_ids(self):
+        import tempfile
+        from validate import check_file
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "brief.json").write_text(json.dumps(BRIEF), encoding="utf-8")
+            self.assertEqual(check_file(Path(d), "brief.json"), 0)
 
 
 class ReportViewTests(unittest.TestCase):

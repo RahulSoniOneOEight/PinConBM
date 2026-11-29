@@ -7,7 +7,7 @@
 
 Prints one line per step (OK / MISSING / ERROR) and the step to resume from. Exit 1 if any error.
 """
-import json, sys
+import json, re, sys
 from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 from options import MULTI, combination_errors, split_options
@@ -194,10 +194,14 @@ def check_file(run, rel):
         errs = schema_errors(data, "decisions") + decisions_errors(data, run)
     elif rel.startswith("checks/"):
         errs = checks_errors(run, data.get("creative_id", path.stem), fmt_of(run, path.stem))
-    else:
+    elif rel in ("brief.json", "competitors.json", "creatives.json", "synthesis.json", "recommendations.json"):
+        errs = schema_errors(data, rel.removesuffix(".json"))
+    elif re.fullmatch(r"C[0-9]+\.json", Path(rel).name):
         from merge_parts import brand_names, part_problems  # same checks the boss's merge runs
-        n = int(Path(rel).stem.lstrip("Cc"))
+        n = int(Path(rel).stem[1:])
         errs = part_problems(Path(run), n, brand_names(Path(run)))[0]
+    else:
+        errs = [f"unknown file for validation: {rel}"]
     print(f"{'ERROR' if errs else 'OK':7} {rel}")
     for e in errs:
         print("        ", e)
