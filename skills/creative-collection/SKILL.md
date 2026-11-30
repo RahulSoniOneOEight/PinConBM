@@ -1,20 +1,40 @@
 ---
 name: creative-collection
-description: Collect the strongest recent creatives (paid ads and organic posts, photo and video) for each approved competitor plus the brand's own as a baseline, with selection evidence, media, 1-2 fps video frames, cut times and transcripts. Step 3.
+description: Legacy-only: collect ads/posts for competitors and C0 into creatives.json and media/. Tracked runs need material kinds and a reviewed full roster; stop before workers. Step 3.
 ---
 
 # Creative collection
 
-> **Migration gate:** The instructions below are legacy benchmark collection.
-> Do not collect a fake `C0` brand baseline for a launch or treat pack shots,
-> site pages or drafts as published ads. New tracked runs need a full,
-> sourced `roster.json` (including unselected activity) in addition to scored
-> creatives; see `docs/report/CALENDAR_SPEC.md`. The standalone
-> `tools/calendar_build.py` consumes an already-reviewed roster, but does
-> not perform collection. Stop before paid workers on any `brief.mode` run
-> until mode-aware collection and approvals are implemented.
+> **Read `brief.json` → `mode` before starting any worker.** The procedure
+> below is **legacy-only** (a pre-migration brief without `mode`). For a new
+> benchmark, partial or launch brief, stop **before hiring collectors or
+> writing parts**: `creatives.schema.json` has no `kind`, and the existing
+> merging/collection tools cannot capture the track-aware material and full
+> roster. Read `docs/report/REPORT_TRACKS.md` §4,
+> `docs/report/CALENDAR_SPEC.md` and `docs/report/MIGRATION.md`. Never remove
+> `mode` to bypass this gate.
 
-## Goal
+## Target collection contract (not implemented)
+- A: collect product-specific brand ads/posts and 1–3 creatives per
+  competitor. B: record all brand material *as material* (including
+  pack/site/draft), with only actual ads/posts eligible for ad scoring;
+  select 2–4 competitor creatives each. C: collect 3–5 competitors with
+  3–5 creatives each and **no C0 ad baseline**; pack/logo if supplied
+  is for a separate pack check, not a fabricated creative.
+- Every scored creative needs a real source URL, date, product match and
+  relevant media. `kind` and a pack-check path need schema/tool support
+  before tracked collection can run. Drafts must carry "Draft, not yet
+  live"; brand material that does not exist is "Not covered", never a
+  negative brand result.
+- Record the **full observed activity roster**, not just selected
+  creatives, with public `source_url`, `date_basis` and honest
+  `date_precision` in `roster.json` (`schemas/roster.schema.json`).
+  Review/approve the roster before `tools/calendar_build.py` can make
+  `activity_calendar.xlsx`. Do not assign month-only/unknown observations
+  to a precise week or claim missing entries prove inactivity. The
+  standalone builder does not collect or approve evidence.
+
+## Legacy goal (brief without `mode`)
 `creatives.json` plus `media/`: for each competitor `creatives_per_competitor` creatives, and `brand_creatives` creatives of the brand itself (ids `C0-1`, `C0-2` …) as a baseline. Each creative is openable from its link and has the evidence for why it was picked.
 
 ## Reuse first
@@ -28,7 +48,7 @@ If `media/<id>/` already holds the files for a creative recorded in an earlier p
 
 To find level 1 and 2 creatives, search before browsing the whole account: Ad Library keyword `<brand> <product name words>`, then `<brand> <product_type>`; on Instagram and YouTube, the product name and type in captions and titles (web search `site:instagram.com/<handle> "<product words>"`). Record the level in `product_match` and what is on screen in `product_shown` (e.g. "Vitamin C serum face wash tube"; for several products, name them all and use the best match among them). A creative with no product on screen is `No product` (allowed for the brand baseline, a last resort for competitors).
 
-Per competitor, 5 by default (scale the numbers if different):
+Per competitor in a **legacy** run, 5 by default (scale the numbers if different):
 - **2 paid ads.** Rank active ads by days running (from "Started running on"), longest first; break ties by the number of versions ("This ad has N versions"). Ads that run 30+ days or have several versions are the ones the brand keeps paying for. Skip near-duplicates of an ad already picked.
 - **2 organic posts.** Within the time window, highest views (videos) or likes (posts) first.
 - **1 free pick** that adds a format or placement not yet covered.

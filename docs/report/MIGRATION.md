@@ -21,7 +21,11 @@ for an ad without a landing URL; and the pack-only track ambiguity.
   in `tools/report_contract.py`, with boundary tests.
 - Legacy tools reject any explicit track **before writing old reports or stats**.
   Briefs without `mode` still use the old ten-section benchmark path.
-- Agent and skill instructions distinguish the target spec from the legacy path.
+- All eight skills, registry metadata, worker briefs and OpenCode wrappers
+  distinguish the planned three-track contract from the runnable legacy
+  path. New scopes may finish steps 1–2; instructions refuse tracked-mode
+  worker jobs and report steps until their schemas/tools exist. Consistency
+  tests cover the gate; these instructions do not implement the pipeline.
 - `schemas/roster.schema.json`, `docs/report/CALENDAR_SPEC.md` and
   `tools/calendar_build.py` implement the standalone three-track XLSX workbook
   from sourced activity: exact Monday weeks, spanning ranges, an always-on

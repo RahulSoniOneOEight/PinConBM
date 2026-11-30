@@ -1,20 +1,35 @@
 ---
 name: report-document
-description: Turn the finished analysis into two client-ready HTML reports - a summary report and a detailed report with every creative's 54 findings - by writing report_content.json and rendering it with the report kit. Step 7.
+description: Legacy-only: render ten-section report.html and report_detailed.html. Seven-section tracked HTML and calendar integration are not implemented. Step 7.
 ---
 
 # Report document
 
 > **Migration gate:** This section describes the **legacy ten-section benchmark** only.
-> For an explicitly tracked run (`brief.json` has `mode`), read
-> `docs/report/REPORT_TRACKS.md` and the authoritative
-> `docs/report/REPORT_SPEC.md`. Do not apply the legacy fields below or render
-> legacy HTML. The standalone calendar builder needs a reviewed `roster.json`,
-> but the seven-section renderer and report integration remain unimplemented.
-> Report the new-track deliverable as blocked instead of calling it done.
+> Read `brief.json` → `mode` first. For **any** explicit mode (including
+> `benchmark`), read `docs/report/REPORT_TRACKS.md`, authoritative
+> `docs/report/REPORT_SPEC.md` (selected `REPORT_SPEC (1).md`),
+> `WRITING_STYLE.md` and `VISUAL_GUIDE.md`. Do **not** write legacy
+> `report_content.json` or call `tools/render_html.py` to produce a
+> tracked report. It only builds ten sections. The seven-section
+> renderer and report integration are missing. The standalone calendar
+> builder needs an approved full roster; it does not complete a report.
+> Report the deliverable as **blocked**, not done. Never remove `mode`.
 > See `docs/report/MIGRATION.md`.
 
-## Goal
+## Tracked report target (not implemented)
+Sections 01–07, Appendix A/B and the activity calendar are specified
+in `REPORT_SPEC.md` §§2–3, with partial/launch substitutions in
+`REPORT_TRACKS.md` §7. The *planned* HTML names are
+`report_summary.html` and `report_detailed.html` (not the legacy
+`report.html` and `report_detailed.html`). Show track and confidence
+in the hero; launch has market-only findings and no brand scores.
+Partial groups missing-material rows as "Needs material" and labels
+drafts. Use sourced counts, applicable-parameter denominators, a
+glossary and the three palettes; validate at 1280 and 390 px. These
+outputs and fields **do not yet exist** in the renderer or schemas.
+
+## Legacy goal (brief without `mode`)
 Two self-contained HTML files in the run folder, written for the brand's marketing team:
 - `report.html` (summary): sections 01–10 below.
 - `report_detailed.html` (detailed): the same 01–10, then 11 "Creative notes" with every creative's 54 findings.

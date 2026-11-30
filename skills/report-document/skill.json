@@ -39,5 +39,6 @@
   "internet_read",
   "file_write_run"
  ],
- "human_approval": false
+  "human_approval": false,
+  "track_status": "blocked"
 }

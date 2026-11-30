@@ -1,11 +1,26 @@
 ---
 name: creative-analysis
-description: Analyse one creative on the 54 benchmark parameters - evidence first, measured facts before eye judgement - for each the evidence, finding, option and where it sits (shot for video, layer, assets); a Business analyst and a Style analyst split the work and an independent checker re-reads it. Step 4; run per creative.
+description: Legacy-only: analyse scored ad creatives with two analysts and an independent checker. Tracked runs need kind-aware analysis and separate pack checks; stop before workers. Step 4.
 ---
 
 # Creative analysis
 
-## Goal
+## Track boundary
+Read `brief.json` → `mode` and `docs/report/REPORT_TRACKS.md` §§4–6
+before assigning a creative. **For any new explicit mode, stop before
+analyst/checker jobs**: the current `creatives.schema.json` cannot
+distinguish live ads, organic posts, drafts, pack shots and site pages;
+the pack check and tracked analysis/review contracts do not exist yet.
+See `docs/report/MIGRATION.md`. Do not analyse an invented launch `C0`,
+score a pack/site page as an ad or quietly apply the legacy 54-parameter
+workflow to a draft. When implemented, competitor ads/posts use the
+ fixed yardstick; B brand ads/posts and drafts are scored where applicable,
+ drafts must be labelled "Draft, not yet live", and pack/logo-only material
+gets the separate, non-ad pack check (§6). Missing material is **Not
+covered**, never a failed score. The checker still works independently
+on scored creatives and never reads the analyst's files.
+
+## Legacy goal (brief without `mode`)
 One file `analysis/<creative id>.json` per creative (`"version": 2`), filled the same way as the manual Creative Analysis sheet, every visible finding backed by evidence and checked by a second, independent reading.
 
 ## Who does what (team mode; see AGENTS.md → Team)
@@ -67,4 +82,4 @@ Read `knowledge/parameters.md` (or `parameters.json`), `knowledge/breakdown.json
 - Judge only what is in the creative, its copy and its measures; no outside assumptions about the brand.
 - Measured facts beat eye judgement. If the frames clearly contradict a measure (e.g. OCR misread a word), say so in the finding and quote what the frame shows.
 - Without a transcript, audio cannot be judged: for S24 and audio lines write only what is visible (captions, a music sticker) or set `visible: false`.
-- Brand creatives (`C0-…`) are analysed exactly like competitor creatives.
+- In legacy runs only, brand creatives (`C0-…`) are analysed exactly like competitor creatives.

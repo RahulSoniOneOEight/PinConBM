@@ -114,9 +114,12 @@ run into a benchmark or call its legacy HTML a finished seven-section report.
 For intake, record checked brand URLs, dated material and product match in `brief.json`,
 then use `python tools/select_track.py <run>` to preview and `--apply` only after
 verification. Pack/logo-only material needs the client's explicit track choice.
+New scopes may complete steps 1–2 (including competitor approval) but **must
+stop before step 3**. Do not assign collectors/analysts/checkers for any
+explicit `mode`, including `benchmark`; the worker briefs refuse them.
 
 1. Read `skills/registry.json`. Run the skills in its `order`.
-2. Create the run folder `runs/<brand-slug>-<YYYY-MM-DD>/` (slug = lowercase, hyphens). If it already exists, continue from the first step whose output file is missing or invalid; never redo a finished step.
+2. Create the run folder `runs/<brand-slug>-<YYYY-MM-DD>/` (slug = lowercase, hyphens). If it already exists, continue from the first step whose output file is missing or invalid; never redo a finished step. A missing `mode` is legacy-only for a pre-migration brief; do not remove it from a new scope to resume old steps.
 3. For each step: load its `SKILL.md`, follow it, write its output file, check it against its schema (`python tools/validate.py <run folder>` when Python is available), and add one line to `log.md` in the run folder: time, step, sources used, result. For a source you could not use, write a line `SKIPPED: <source> – <reason>` (the report lists these under Coverage).
 4. Stop at every step whose registry entry has `"human_approval": true`. Show what you found and wait for the user to confirm or change it. Step 1 also stops once when the product names a range with several models and the user has not said which (see brief-intake).
 5. Finish only after step 8 has passed. Then free the disk: `python tools/clean_media.py <run folder>` deletes the downloaded video and audio files (frames, measures, transcripts and all JSON stay; each creative keeps its link to the original). Give the user the paths of `report.html` (summary) and `report_detailed.html` (detailed), the headline findings, the 3–5 idea titles (5 by default), the space freed and anything left open.
@@ -146,7 +149,7 @@ The boss runs steps 1, 2 and 5–8 and hands steps 3 and 4 to workers, so the sl
 In OpenCode, `collector1` … `collector4` are browser-locked: `collector1` can use only `browser1`, and so on. Use the generic `collector` only when a single browser is available, and run those collectors one at a time.
 
 **Step 3 (collectors).**
-1. Create `<run>/parts/`. The jobs are C1 … Cn and C0; skip any whose `parts/C<n>.json` already passes `python tools/validate.py <run> parts/C<n>.json`.
+1. **Legacy briefs without `mode` only:** create `<run>/parts/`. The jobs are C1 … Cn and C0; skip any whose `parts/C<n>.json` already passes `python tools/validate.py <run> parts/C<n>.json`. In the future partial C0 is optional and launch C0 is absent; current part schema cannot support those modes.
 2. Start up to 4 collectors with the sub-agent tool. In OpenCode use `collector1` … `collector4` (each agent can use only its matching browser); in a host without per-agent permissions use the generic `collector` and run one at a time. Give each running collector a different browser and this complete prompt:
    ```
    You are a collector. Run folder: <run>. Competitor number: <n> (<brand name>). Browser: browser<k>. Today: <YYYY-MM-DD>. Follow agents/collector.md.

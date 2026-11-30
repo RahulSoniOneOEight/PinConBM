@@ -1,12 +1,24 @@
 ---
 name: competitor-discovery
-description: Find (or check) the brand's competitors and every link where their content lives - website, Instagram, Facebook page, YouTube channel, Meta Ad Library and Google Ads Transparency pages. Step 2; needs user approval.
+description: Find and seek approval for relevant competitors and product links. For launch require 3-5 or ask about adding brands; stop tracked runs after this approval. Step 2.
 ---
 
 # Competitor discovery
 
 ## Goal
 `competitors.json` with 3 relevant competitors (or the ones the user gave) and their content links, approved by the user.
+
+## Track and implementation boundary
+Read `brief.json` → `mode` first. A new scoped run follows
+`docs/report/REPORT_TRACKS.md` §4: launch needs **3–5** approved competitors;
+benchmark/partial should use 3 where available (at most 5). When the client
+supplies fewer than 3 for launch, **ask** whether to find more; do not add
+brands against their instruction or proceed as if the launch cohort meets
+the minimum. A partial brand may have only pack/site/draft material; a launch
+brand has no C0 ad baseline. The `brand` record still identifies the client,
+and an absent product image stays `null`. Step 2 can write/approve the
+competitor list; **stop before step 3 on a new `brief.mode` run**, as collection,
+full roster and report integration remain unimplemented (`MIGRATION.md`).
 
 ## Steps
 1. Read `brief.json`.
@@ -26,9 +38,9 @@ description: Find (or check) the brand's competitors and every link where their 
    - `ad_library`: `https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=IN&q=<brand name>&search_type=keyword_unordered` (use the market's country code). If you can open it, replace with the page's own Ad Library link (`...&view_all_page_id=<id>`).
    - `google_ads_transparency`: `https://adstransparency.google.com/?region=IN&domain=<website domain>`.
    - `sources`: the pages that confirmed this competitor and its links.
-5. Find the same links, including `product_name`, `product_page` and `product_image` for the brief's product, for the **brand itself** (`product_name` is exactly the brief's product: the named model, or for a range the range name, never a model you chose; for a range, `product_image` is the pack of the range's best-selling model and only helps find that model) and put them in `brand` (it is the baseline in step 3, not a competitor).
+ 5. Find the same links, including `product_name`, `product_page` and `product_image` for the brief's product, for the **brand itself** when available (`product_name` is exactly the brief's product: the named model, or for a range the range name, never a model you chose; for a range, `product_image` is the pack of the range's best-selling model and only helps find that model). Put them in `brand`. **Only legacy runs** treat it as the step-3 ad baseline; do not invent links or images for a not-yet-launched product.
 6. Write `competitors.json` with `"approved_by_user": false` and validate it.
-7. **Stop and ask.** Show a short table (name, why, matching product, Instagram, YouTube) and ask the user to confirm, remove or add competitors. Apply their answer, set `"approved_by_user": true`, save, then continue.
+ 7. **Stop and ask.** Show a short table (name, why, matching product, Instagram, YouTube) and ask the user to confirm, remove or add competitors. Apply their answer and set `"approved_by_user": true` only after approval. Continue to step 3 only for a pre-migration brief without `mode`.
 
 ## Rules
 - Do not sign in anywhere. If Instagram or Facebook shows a login wall, keep the URL and note it; step 3 uses other routes.

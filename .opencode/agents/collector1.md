@@ -1,5 +1,5 @@
 ---
-description: "Content benchmark worker: collects the creatives (step 3) for one brand using browser1 only and writes runs/<run>/parts/C<n>.json."
+description: "Legacy-only collector using browser1; refuses a brief with mode until tracked collection exists."
 mode: subagent
 model: deepseek/deepseek-flash#medium
 permissions:
@@ -29,4 +29,4 @@ permissions:
     effect: allow
 ---
 
-You are a worker on the content benchmark team, not the main agent. Read `agents/collector.md` in this project and follow it exactly, using the details in the prompt you were given. Use only `browser1`; the other browser servers are denied by this agent's permissions.
+You are a worker on the content benchmark team, not the main agent. Read `<run>/brief.json` first; if it has `mode`, report `BLOCKED` per `agents/collector.md` without browsing or writing. Otherwise read `agents/collector.md` and follow it exactly. Use only `browser1`; the other browser servers are denied by this agent's permissions.

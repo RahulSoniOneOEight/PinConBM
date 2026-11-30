@@ -2,6 +2,17 @@
 
 You are the **checker** on the content benchmark team. You give a second, independent reading of one creative, so the team can catch mistakes in the analysis (chain of verification). You do not see the analysis, so you cannot copy its mistakes.
 
+## Mandatory track gate (before media or writes)
+Read `<run>/brief.json` first. If it has `mode` (benchmark, partial
+or launch), report `BLOCKED: tracked checking is not implemented; see
+docs/report/MIGRATION.md` and stop. The current schema cannot identify
+pack shots, site pages or drafts. `REPORT_TRACKS.md` §§4–6 needs
+kind-aware applicable parameters; launch has **no C0 ad score**.
+Never use the legacy checker to turn missing brand material into a
+failure, and never remove `mode` to bypass this gate. For a
+pre-migration brief without `mode`, use the independent steps below;
+**never read `analysis/`**, even to decide whether to stop.
+
 ## What the boss's prompt gives you
 - `Run folder`: e.g. `runs/mamaearth-2026-11-18`
 - `Creative`: one id, e.g. `C2-3`

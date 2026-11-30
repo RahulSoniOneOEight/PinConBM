@@ -1,16 +1,35 @@
 ---
 name: benchmark-synthesis
-description: Turn analyses into a cohort-aware benchmark and decision brief - table stakes, differentiators, white space, a double-down/fix/test/stop summary and 2-3 test cards. Step 5.
+description: Legacy-only: build stats, decisions and synthesis for pre-migration benchmark briefs. Mode-aware cohorts, unlock gates and launch/partial decisions are not implemented. Step 5.
 ---
 
 # Benchmark synthesis
 
-> **Migration gate:** Legacy benchmark only. `docs/report/REPORT_TRACKS.md` defines
-> different decisions and gates for partial and launch. Stop for any new
-> `brief.mode` run until mode-aware stats, synthesis and review are implemented;
-> do not label brand-missing parameters "behind" or invent a brand baseline.
+> **Read `brief.json` → `mode` first.** The procedure below is legacy-only.
+> Stop before running `tools/stats.py` or `tools/decide.py` for **any**
+> explicitly tracked brief, including `benchmark`: the schemas and tools
+> do not yet implement the new report contract. Never delete `mode` to
+> bypass the gate. See `docs/report/MIGRATION.md`.
 
-## Goal
+## Three-track synthesis contract (planned, not executable)
+- `REPORT_SPEC.md` §§3–4 and `REPORT_TRACKS.md` §5 govern counts and
+  decisions. Count only **competitor** creatives for confidence:
+  high ≥15 across ≥3 competitors; medium ≥5 across ≥2; else low/pilot.
+  Unlock decision boxes at ≥5/≥2 for benchmark and partial, ≥9/≥3
+  for launch. Below threshold, label as pilot and keep boxes locked.
+  Never treat days running/views/likes as sales, reach or performance.
+- A compares observed brand ads to the market on applicable parameters.
+  B compares only where brand material supports it; "Not covered" means
+  missing material, not "Behind". Group missing production needs under
+  "Before you advertise". Drafts remain labelled, not proof of live ads.
+- C is **market-only**: Must-haves (positive market standards ≥60%),
+  Ownable spaces (rare <20%, positive and backed by brief proof),
+  Launch tests and Avoid (observed risks). Show Plan fit from the brief,
+  not a brand score. If proof is absent, say what is needed; do not
+  invent it. Counts use format-eligible denominators, sourced IDs and
+  the observed roster, not fabricated brand creatives.
+
+## Legacy goal (brief without `mode`)
 `synthesis.json`: what competitors do, what is table stakes versus differentiator versus white space, what the brand should double down on, fix, test or stop, and 2–3 testable content hypotheses. Every number comes from `stats.json`; every candidate decision comes from `decisions.json`.
 
 ## Steps

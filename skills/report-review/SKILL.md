@@ -1,18 +1,34 @@
 ---
 name: report-review
-description: Check the finished run before calling it done - ids, counts and evidence agree across files, every recommendation is grounded, links open, nothing is guessed - fix what fails and record the review. Step 8.
+description: Legacy-only: review ten-section reports. Track-aware validation, roster review and 1280/390 visual checks are not implemented; never pass a tracked run. Step 8.
 ---
 
 # Report review
 
-> **Migration gate:** The checks below cover legacy benchmark runs only. For new
-> `brief.mode` runs, `docs/report/REPORT_TRACKS.md` §10 and
-> `docs/report/REPORT_SPEC.md` §7 are the authority. The standalone calendar
-> builder is not a substitute for full roster review, new report schema or
-> track-specific visual review; never mark such a run
-> passed or hand off legacy HTML as if it conformed.
+> **Read `brief.json` → `mode` first.** The checks below are for
+> pre-migration briefs without `mode` only. For **any** explicit mode,
+> `docs/report/REPORT_TRACKS.md` §10, `REPORT_SPEC.md` §7,
+> `WRITING_STYLE.md` §9 and `VISUAL_GUIDE.md` are the target.
+> `tools/review.py` does **not** implement them. Do not produce a
+> passing `review.json`, call a tracked run complete or hand off the
+> legacy ten-section HTML as if it conformed. Never remove `mode`.
+> See `docs/report/MIGRATION.md`.
 
-## Goal
+## Track review requirements (pending implementation)
+All: verify sourced links/quotes and denominators, confidence and
+unlock thresholds, seven sections and appendices, all three palettes
+at 1280/390 px, and a spreadsheet-rendered calendar from a reviewed
+**full** roster (not just selected creatives). B: only score material
+that supports the parameter, mark absent material "Not covered",
+label every draft and include "Before you advertise". C: no brand
+score words, no fabricated C0, every Ownable space/idea backed by
+brief proof or a clearly stated proof need, a labelled hollow
+"Planned" dot and 4–6 make-order ideas. Calendar quiet/busy
+weeks mean *recorded starts*, not a recommendation or proof of
+inactivity. Block delivery until the actual validators, renderer
+and visual reviews exist.
+
+## Legacy goal (brief without `mode`)
 `review.json` with `"passed": true`, after fixing every issue found. The user hears "done" only after this step.
 
 ## Steps
