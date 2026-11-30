@@ -9,8 +9,9 @@ description: Turn the finished analysis into two client-ready HTML reports - a s
 > For an explicitly tracked run (`brief.json` has `mode`), read
 > `docs/report/REPORT_TRACKS.md` and the authoritative
 > `docs/report/REPORT_SPEC.md`. Do not apply the legacy fields below or render
-> legacy HTML. The new seven-section renderer and calendar remain unimplemented;
-> report this as blocked instead of saying a new-track report is done.
+> legacy HTML. The standalone calendar builder needs a reviewed `roster.json`,
+> but the seven-section renderer and report integration remain unimplemented.
+> Report the new-track deliverable as blocked instead of calling it done.
 > See `docs/report/MIGRATION.md`.
 
 ## Goal

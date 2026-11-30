@@ -191,6 +191,13 @@ def check_file(run, rel):
             errs += checks_errors(run, data["creative_id"], data["format"], data)
     elif rel in ("report_content.json", "review.json"):
         errs = schema_errors(data, rel.removesuffix(".json"))
+    elif rel == "roster.json":
+        try:
+            from calendar_build import checked_roster
+            checked_roster(run)
+            errs = []
+        except (ValueError, KeyError) as exc:
+            errs = [str(exc)]
     elif rel == "decisions.json":
         errs = schema_errors(data, "decisions") + decisions_errors(data, run)
     elif rel.startswith("checks/"):

@@ -7,8 +7,9 @@ description: Check the finished run before calling it done - ids, counts and evi
 
 > **Migration gate:** The checks below cover legacy benchmark runs only. For new
 > `brief.mode` runs, `docs/report/REPORT_TRACKS.md` §10 and
-> `docs/report/REPORT_SPEC.md` §7 are the authority. The new schema, calendar,
-> and track-specific visual review are not yet implemented; never mark such a run
+> `docs/report/REPORT_SPEC.md` §7 are the authority. The standalone calendar
+> builder is not a substitute for full roster review, new report schema or
+> track-specific visual review; never mark such a run
 > passed or hand off legacy HTML as if it conformed.
 
 ## Goal

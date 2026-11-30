@@ -13,7 +13,7 @@ Each run delivers three files:
 |---|---|---|
 | `report_summary.html` | Sections 01–07: the answer, the evidence, the plan | `render_html.py` from `report_content.json` |
 | `report_detailed.html` | Sections 01–07 plus Appendix A and B | same |
-| `activity_calendar.xlsx` | Competitor activity calendar ([MISSING] Part 2 calendar specification is not in this document bundle; do not ship until supplied) | planned: `calendar_build.py` from `roster.json` |
+| `activity_calendar.xlsx` | Competitor activity calendar ([calendar contract](CALENDAR_SPEC.md), based on the supplied workbook reference) | `tools/calendar_build.py` from a validated, sourced `roster.json` |
 
 The agent writes **only words and choices** into `report_content.json`. Layout, charts, counts,
 thumbnails, colours and links are made by the tools. Never write HTML.

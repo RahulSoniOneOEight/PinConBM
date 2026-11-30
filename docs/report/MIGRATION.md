@@ -22,28 +22,35 @@ for an ad without a landing URL; and the pack-only track ambiguity.
 - Legacy tools reject any explicit track **before writing old reports or stats**.
   Briefs without `mode` still use the old ten-section benchmark path.
 - Agent and skill instructions distinguish the target spec from the legacy path.
+- `schemas/roster.schema.json`, `docs/report/CALENDAR_SPEC.md` and
+  `tools/calendar_build.py` implement the standalone three-track XLSX workbook
+  from sourced activity: exact Monday weeks, spanning ranges, an always-on
+  band, separate broad/unknown dates, source hyperlinks and a launch Guide.
+  The sample workbook is a structural reference, not imported into a run.
 
 ## Still required before this PR can be marked ready
 
-1. **[MISSING] Calendar Part 2 spec** referenced by both report documents:
-   workbook sheets/columns, date aggregation, source roster, and tests cannot
-   safely be invented. Obtain it from the owner and implement the XLSX builder.
-2. Extend competitor approval, brand-material collection and complete intake
+1. Extend competitor approval, brand-material collection and complete intake
    questions: `C0` is optional in partial and absent in launch, and
    pack/site/draft material must be tagged without being scored as live ads.
+   Capture and review the **full activity roster**, beyond the selected
+   creatives; the standalone calendar builder cannot invent this input.
    Test all three tracks and approval gates. Track selection records supplied
    evidence; it does not search accounts or prove a negative by itself.
-3. Implement mode-aware stats, decision gates, synthesis, recommendation and
+2. Implement mode-aware stats, decision gates, synthesis, recommendation and
    schema contracts. Do not call missing brand creatives "behind". Pilot boxes
    stay locked until evidence thresholds are met.
-4. Implement the seven-section renderer, two HTML outputs
+3. Implement the seven-section renderer, two HTML outputs
    (`report_summary.html`, `report_detailed.html`), mode-specific content and
    appendix, tooltip glossary, and 1280/390 px review in all three palettes.
    Keep any existing ten-section outputs explicitly legacy.
-5. Add complete sample runs (A/B/C), review validators and end-to-end tests:
+4. Add complete sample runs (A/B/C), review validators and end-to-end tests:
    count provenance, single-variable test cards, proof tags, per-format
-   denominators, draft labels, launch plan, and workbook verification.
-6. Only then replace the migration gates in `AGENTS.md` and the skills.
+   denominators, draft labels, launch plan, calendar input provenance and
+   workbook inspection in a spreadsheet viewer. The calendar builder has
+   structural tests and an inspected approximate image preview, but has not
+   had application-rendered visual review here.
+5. Only then replace the migration gates in `AGENTS.md` and the skills.
 
 This branch is deliberately fail-closed: do not merge or call it a completed
 three-track implementation until these items and the visual review pass.

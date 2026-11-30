@@ -208,7 +208,8 @@ Same in all tracks. In C, each profile adds one line: "What to take from them" a
   stage (Awareness, Consideration, Action), each with format and platform, hook, the proof it uses
   (from `plan.proof`), the Must-have or Ownable space it serves, and the launch test it belongs to.
   Add a simple **first 8 weeks** strip: week 1–2 awareness, 3–5 consideration, 6–8 action, adjusted to
-  the calendar (avoid launching into a competitor's festival push unless the budget is full launch).
+  the calendar. Only avoid a festival push when its timing is separately
+  verified; a few recorded competitor posts do not establish a quiet market.
 
 ### Appendix A and B
 
@@ -218,9 +219,11 @@ Same in all tracks. In C, each profile adds one line: "What to take from them" a
 
 ### Activity calendar (all tracks)
 
-Blocked until [MISSING] Part 2 calendar specification is supplied. In C it gets a **Launch window** note on its README: the quietest
-weeks for paid activity by competitors and the busiest sale and festival weeks, so the client can
-choose a launch date. In B, mark the brand's own past activity rows so gaps are visible.
+Built from sourced, human-reviewed `roster.json` using `tools/calendar_build.py`
+(see `CALENDAR_SPEC.md`). In C the Guide shows the fewest/most **recorded starts**
+by week, not a recommendation or proof of quiet advertising. Festival and
+paid-budget information needs separate evidence; do not infer it from this
+roster. In B, mark the brand's own activity rows so gaps are visible.
 
 ---
 
@@ -269,7 +272,7 @@ All tracks: everything in `REPORT_SPEC.md` §7 and `WRITING_STYLE.md` §9.
 | "Planned" dot is hollow and labelled; never solid | — | — | ✓ |
 | Plan card shows "not given" for missing brief fields, never a guess | — | ✓ | ✓ |
 | Launch plan has 4–6 items in make-order, each tied to a Must-have or Ownable space | — | — | ✓ |
-| Calendar README has the launch window note | — | — | ✓ |
+| Calendar Guide has a source-qualified observed-starts note | — | — | ✓ |
 
 ---
 

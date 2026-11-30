@@ -104,7 +104,9 @@ The analyst and checker must accept images. **`deepseek/deepseek-v4-pro` is text
 **Report migration gate:** Do not present the current ten-section renderer as compliant with
 `docs/report/REPORT_SPEC.md`. New scoped briefs must record `mode` (`benchmark`, `partial`,
 `launch`) and `mode_reason` after checking brand material. The new renderer, collection rules,
-calendar and per-track checks are not yet implemented. Until `docs/report/MIGRATION.md` is
+full-roster collection and per-track checks are not yet implemented. The calendar
+builder is standalone; it needs a sourced, reviewed `roster.json` and cannot
+complete a report on its own. Until `docs/report/MIGRATION.md` is
 complete, stop before any paid worker or new-mode report; tell the user what is missing.
 `tools/report_contract.py` rejects rendering any explicitly tracked brief. Only pre-migration
 briefs without `mode` may use the legacy renderer. Never silently turn a partial or launch

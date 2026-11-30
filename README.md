@@ -5,7 +5,8 @@
 > [`docs/report/`](docs/report/MIGRATION.md). The renderer described below is
 > **legacy benchmark only**. It rejects newly scoped briefs with `mode`
 > rather than issuing a partial or launch report in the wrong format. The
-> activity calendar also awaits its missing Part 2 specification.
+> activity calendar has a standalone builder, but the full roster collection
+> and end-to-end report pipeline are still in migration.
 
 Give it a brand and a product. It finds the competitors, collects their strongest recent ads and organic posts (plus the brand's own as a baseline), analyses every creative on 54 creative benchmark parameters (story beat × layer × assets), compares the brand with the market, and writes two HTML reports for the brand's marketing team (a summary and a detailed report with every creative's notes) with content recommendations, which it reviews before calling the run done.
 

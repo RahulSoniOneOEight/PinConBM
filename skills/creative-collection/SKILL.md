@@ -5,6 +5,15 @@ description: Collect the strongest recent creatives (paid ads and organic posts,
 
 # Creative collection
 
+> **Migration gate:** The instructions below are legacy benchmark collection.
+> Do not collect a fake `C0` brand baseline for a launch or treat pack shots,
+> site pages or drafts as published ads. New tracked runs need a full,
+> sourced `roster.json` (including unselected activity) in addition to scored
+> creatives; see `docs/report/CALENDAR_SPEC.md`. The standalone
+> `tools/calendar_build.py` consumes an already-reviewed roster, but does
+> not perform collection. Stop before paid workers on any `brief.mode` run
+> until mode-aware collection and approvals are implemented.
+
 ## Goal
 `creatives.json` plus `media/`: for each competitor `creatives_per_competitor` creatives, and `brand_creatives` creatives of the brand itself (ids `C0-1`, `C0-2` …) as a baseline. Each creative is openable from its link and has the evidence for why it was picked.
 
