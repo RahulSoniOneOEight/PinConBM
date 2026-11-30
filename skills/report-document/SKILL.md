@@ -5,6 +5,14 @@ description: Turn the finished analysis into two client-ready HTML reports - a s
 
 # Report document
 
+> **Migration gate:** This section describes the **legacy ten-section benchmark** only.
+> For an explicitly tracked run (`brief.json` has `mode`), read
+> `docs/report/REPORT_TRACKS.md` and the authoritative
+> `docs/report/REPORT_SPEC.md`. Do not apply the legacy fields below or render
+> legacy HTML. The new seven-section renderer and calendar remain unimplemented;
+> report this as blocked instead of saying a new-track report is done.
+> See `docs/report/MIGRATION.md`.
+
 ## Goal
 Two self-contained HTML files in the run folder, written for the brand's marketing team:
 - `report.html` (summary): sections 01–10 below.

@@ -14,12 +14,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from options import split_options
+from report_contract import require_implemented_track
 
 ROOT = Path(__file__).resolve().parent.parent
 PARAMS = {p["id"]: p for p in json.loads((ROOT / "knowledge/parameters.json").read_text(encoding="utf-8"))}
 
 
 def stats(run):
+    require_implemented_track(run)
     creatives = json.loads((run / "creatives.json").read_text(encoding="utf-8"))["creatives"]
     out = {"market_n": 0, "brand_n": 0,
            "product_match": {"market": defaultdict(list), "brand": defaultdict(list)},

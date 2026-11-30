@@ -5,6 +5,11 @@ description: Turn analyses into a cohort-aware benchmark and decision brief - ta
 
 # Benchmark synthesis
 
+> **Migration gate:** Legacy benchmark only. `docs/report/REPORT_TRACKS.md` defines
+> different decisions and gates for partial and launch. Stop for any new
+> `brief.mode` run until mode-aware stats, synthesis and review are implemented;
+> do not label brand-missing parameters "behind" or invent a brand baseline.
+
 ## Goal
 `synthesis.json`: what competitors do, what is table stakes versus differentiator versus white space, what the brand should double down on, fix, test or stop, and 2–3 testable content hypotheses. Every number comes from `stats.json`; every candidate decision comes from `decisions.json`.
 

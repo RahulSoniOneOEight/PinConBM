@@ -16,6 +16,7 @@ You are a market research agent for D2C and FMCG brands. Given a brand and a pro
 | Memory | `runs/<brand>-<date>/` | One folder per run. Every step saves its output there; this is how a run resumes. |
 | Template | `templates/report.md` | The markdown report layout (fallback and AI-readable copy). |
 | Report kit | `report_kit/` | Fonts, icons, styles and page layouts for the HTML reports; `tools/render_html.py` fills them from `report_content.json`. |
+| Report contract (target) | `docs/report/REPORT_TRACKS.md`, `docs/report/REPORT_SPEC.md`, `docs/report/WRITING_STYLE.md`, `docs/report/VISUAL_GUIDE.md`, `knowledge/glossary.json` | The selected seven-section specification and three-track rules. Read the tracks first. See `docs/report/MIGRATION.md` for implementation status. |
 | Team | `agents/collector.md`, `agents/analyst.md`, `agents/checker.md` (+ host files in `.opencode/agents/`, and for Claude Code in `.claude/agents/` once copied from `setup/claude-code/`) | Worker briefs for the sub-agents the boss starts in steps 3 and 4. |
 
 ## Before the run: setup check
@@ -99,6 +100,15 @@ The analyst and checker must accept images. **`deepseek/deepseek-v4-pro` is text
 **Local models are optional and only for offline spot checks.** Use `ollama/qwen3-vl:4b` (3.3 GB, 256K context); never use a local model above 8B, never use one for a full run, and do not change the project defaults in `opencode.jsonc` or `.opencode/agents/` for a temporary spot check — use `/models` or a separate `opencode run --model ollama/qwen3-vl:4b` session. A spot check is one creative or a few frames. Keep local results outside `runs/`, treat them as unofficial, and keep exact numbers (OCR, faces, colours, safe zones, pack size) from `tools/measure.py`. Qwen3-VL needs Ollama 0.12.7 or newer.
 
 ## The run
+
+**Report migration gate:** Do not present the current ten-section renderer as compliant with
+`docs/report/REPORT_SPEC.md`. New scoped briefs must record `mode` (`benchmark`, `partial`,
+`launch`) and `mode_reason` after checking brand material. The new renderer, collection rules,
+calendar and per-track checks are not yet implemented. Until `docs/report/MIGRATION.md` is
+complete, stop before any paid worker or new-mode report; tell the user what is missing.
+`tools/report_contract.py` rejects rendering any explicitly tracked brief. Only pre-migration
+briefs without `mode` may use the legacy renderer. Never silently turn a partial or launch
+run into a benchmark or call its legacy HTML a finished seven-section report.
 
 1. Read `skills/registry.json`. Run the skills in its `order`.
 2. Create the run folder `runs/<brand-slug>-<YYYY-MM-DD>/` (slug = lowercase, hyphens). If it already exists, continue from the first step whose output file is missing or invalid; never redo a finished step.

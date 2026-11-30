@@ -1,0 +1,43 @@
+# Report migration status — draft, not ready for client delivery
+
+The selected source was `REPORT_SPEC (1).md` (not the older `REPORT_SPEC.md`).
+The canonical copies for this repo are `REPORT_SPEC.md`, `REPORT_TRACKS.md`,
+`WRITING_STYLE.md`, and `VISUAL_GUIDE.md` in this directory, plus
+`knowledge/glossary.json`. Corrections are recorded directly in those copies:
+confidence for 15+ creatives / 2 competitors; applicable-parameter denominator;
+source of numbers; OKLab distance scale; glossary proof and word count; metric
+for an ad without a landing URL; and the pack-only track ambiguity.
+
+## Implemented in this branch
+
+- Canonical report documents and valid, bounded glossary.
+- Optional `brief.mode` / `mode_reason` / partial-and-launch plan fields in the
+  brief schema, without breaking old briefs.
+- Deterministic confidence, decision unlock and format-eligible parameter counts
+  in `tools/report_contract.py`, with boundary tests.
+- Legacy tools reject any explicit track **before writing old reports or stats**.
+  Briefs without `mode` still use the old ten-section benchmark path.
+- Agent and skill instructions distinguish the target spec from the legacy path.
+
+## Still required before this PR can be marked ready
+
+1. **[MISSING] Calendar Part 2 spec** referenced by both report documents:
+   workbook sheets/columns, date aggregation, source roster, and tests cannot
+   safely be invented. Obtain it from the owner and implement the XLSX builder.
+2. Extend scope, brand-material discovery and collection: `C0` is optional in
+   partial and absent in launch, and pack/site/draft material must be tagged
+   without being scored as live ads. Test all three tracks and approval gates.
+3. Implement mode-aware stats, decision gates, synthesis, recommendation and
+   schema contracts. Do not call missing brand creatives "behind". Pilot boxes
+   stay locked until evidence thresholds are met.
+4. Implement the seven-section renderer, two HTML outputs
+   (`report_summary.html`, `report_detailed.html`), mode-specific content and
+   appendix, tooltip glossary, and 1280/390 px review in all three palettes.
+   Keep any existing ten-section outputs explicitly legacy.
+5. Add complete sample runs (A/B/C), review validators and end-to-end tests:
+   count provenance, single-variable test cards, proof tags, per-format
+   denominators, draft labels, launch plan, and workbook verification.
+6. Only then replace the migration gates in `AGENTS.md` and the skills.
+
+This branch is deliberately fail-closed: do not merge or call it a completed
+three-track implementation until these items and the visual review pass.

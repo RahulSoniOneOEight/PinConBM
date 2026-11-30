@@ -8,6 +8,20 @@ description: Turn the user's request (brand + product, optional competitors and 
 ## Goal
 A complete `brief.json` in the run folder, so later steps never have to ask the user again.
 
+## Track migration gate
+For a new brief, read `docs/report/REPORT_TRACKS.md` before selecting a mode. Search the
+brand's accounts and ad libraries for product-specific material in the window; do not
+assume the brand has ads. Record `mode` and `mode_reason` in the brief. One paid ad or
+three organic posts in the window qualifies for benchmark. Fewer posts, drafts, a
+recent old ad or a product site page qualifies for partial. A brief with no ads is
+launch; **a pack or logo alone fits both partial and launch in the current specification,
+so ask which report the client wants rather than guessing**. For partial/launch, ask
+for the additional fields listed in the tracks spec, up to eight grouped questions.
+Record unanswered facts as `"not given"`; never invent a promise, proof or price.
+After the brief is validated, **stop**: collection, synthesis, renderer and review for
+explicit tracks are not yet implemented (see `docs/report/MIGRATION.md`). The
+benchmark-only steps below are for old runs without `mode`.
+
 ## Steps
 1. Read the user's request. The only required fields are **brand** and **product** (or category). If either is missing, ask for it in one short question and stop.
 2. Fill the optional fields from the request when given; otherwise use these defaults:
