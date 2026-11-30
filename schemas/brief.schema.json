@@ -12,6 +12,37 @@
    "minLength": 1,
    "description": "The observed brand material and date-window evidence supporting the track."
   },
+  "scope_date": {
+   "type": "string",
+   "format": "date",
+   "description": "Date the product-specific brand material was checked."
+  },
+  "scope_sources": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {"type": "string", "pattern": "^https?://"},
+   "description": "Public pages searched at scope, even if no creatives were found."
+  },
+  "scope_evidence": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "kind": {"enum": ["paid_ad", "organic_post", "old_creative", "draft", "pack_shot", "site_page", "logo"]},
+     "product_match": {"enum": ["this_product", "other_product", "unknown"]},
+     "source_url": {"type": "string", "pattern": "^https?://"},
+     "published": {"type": "string", "format": "date"},
+     "active": {"type": "boolean"}
+    },
+    "required": ["kind", "product_match", "source_url"],
+    "additionalProperties": false
+   }
+  },
+  "mode_selected_by_user": {
+   "type": "boolean",
+   "description": "Client chose partial or launch when pack/logo-only evidence makes both tracks plausible."
+  },
   "price": {
    "type": ["string", "number"],
    "description": "Quoted by the client or observed on the brand's site; 'not given' when unknown."
@@ -220,7 +251,7 @@
  "allOf": [
   {
    "if": {"required": ["mode"]},
-   "then": {"required": ["mode_reason"]}
+   "then": {"required": ["mode_reason", "scope_date", "scope_sources", "scope_evidence"]}
   }
  ]
 }

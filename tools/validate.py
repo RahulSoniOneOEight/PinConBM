@@ -11,6 +11,7 @@ import json, re, sys
 from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 from options import MULTI, combination_errors, split_options
+from report_contract import track_issues
 
 ROOT = Path(__file__).resolve().parent.parent
 PARAMS = {p["id"]: p for p in json.loads((ROOT / "knowledge/parameters.json").read_text(encoding="utf-8"))}
@@ -196,6 +197,8 @@ def check_file(run, rel):
         errs = checks_errors(run, data.get("creative_id", path.stem), fmt_of(run, path.stem))
     elif rel in ("brief.json", "competitors.json", "creatives.json", "synthesis.json", "recommendations.json"):
         errs = schema_errors(data, rel.removesuffix(".json"))
+        if rel == "brief.json":
+            errs += track_issues(data)
     elif re.fullmatch(r"C[0-9]+\.json", Path(rel).name):
         from merge_parts import brand_names, part_problems  # same checks the boss's merge runs
         n = int(Path(rel).stem[1:])
@@ -243,6 +246,8 @@ def main(run):
             elif f.endswith(".json"):
                 data = json.loads(path.read_text(encoding="utf-8"))
                 errs += [f"{f} {e}" for e in schema_errors(data, f.removesuffix(".json"))]
+                if f == "brief.json":
+                    errs += [f"{f} {e}" for e in track_issues(data)]
                 if f == "decisions.json":
                     errs += [f"{f} {e}" for e in decisions_errors(data, run)]
                 if f == "creatives.json":

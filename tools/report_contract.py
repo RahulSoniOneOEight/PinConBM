@@ -7,7 +7,9 @@ client deliverable. Runs without ``brief.mode`` remain legacy-compatible.
 """
 
 import json
+from datetime import date, timedelta
 from pathlib import Path
+from urllib.parse import urlparse
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -66,6 +68,75 @@ def suggested_track(paid_in_window, organic_in_window, other_material, pack_or_l
     if paid_in_window or organic_in_window or other_material:
         return "partial"
     return None if pack_or_logo_only else "launch"
+
+
+def scope_decision(brief):
+    """Choose a track from dated, product-specific brand evidence.
+
+    Returns (mode or None, reason). None means pack/logo-only evidence needs a
+    human choice. This is a classification of *recorded* sources, not a claim
+    that a web search was exhaustive.
+    """
+    as_of = date.fromisoformat(brief["scope_date"])
+    days = brief["time_window_days"]
+    if days < 1:
+        raise ValueError("time_window_days must be positive")
+    if not brief.get("scope_sources"):
+        raise ValueError("record at least one source checked before choosing a track")
+    for source in brief["scope_sources"]:
+        if urlparse(source).scheme not in ("http", "https"):
+            raise ValueError("scope_sources must contain public page URLs")
+    start = as_of - timedelta(days=days - 1)
+    year_start = as_of - timedelta(days=365)
+    paid, organic, partial = set(), set(), set()
+    pack_only = False
+    for item in brief.get("scope_evidence", []):
+        kind = item["kind"]
+        url = item["source_url"]
+        if urlparse(url).scheme not in ("http", "https"):
+            raise ValueError("each material item needs a public source URL")
+        published = date.fromisoformat(item["published"]) if item.get("published") else None
+        if published and published > as_of:
+            raise ValueError(f"future publication date: {url}")
+        match = item["product_match"] == "this_product"
+        if kind in ("pack_shot", "logo"):
+            pack_only = True
+        elif kind in ("draft", "site_page"):
+            partial.add(url)
+        elif kind in ("paid_ad", "organic_post", "old_creative"):
+            if not published and not (kind == "paid_ad" and item.get("active") is True):
+                raise ValueError(f"publication date or verified active ad required: {url}")
+            in_window = published is not None and start <= published <= as_of
+            if kind == "paid_ad" and match and (in_window or item.get("active") is True):
+                paid.add(url)
+            elif kind == "organic_post" and match and in_window:
+                organic.add(url)
+            elif (published and year_start <= published <= as_of) or item.get("active") is True:
+                partial.add(url)
+        else:
+            raise ValueError(f"unknown brand material: {kind!r}")
+    mode = suggested_track(len(paid), len(organic), bool(partial), pack_only)
+    reason = (f"{len(paid)} product paid ads and {len(organic)} product organic posts "
+              f"in the {days}-day window; {len(partial)} other eligible material items. "
+              f"Checked {len(brief['scope_sources'])} source pages on {as_of.isoformat()}.")
+    return mode, reason
+
+
+def track_issues(brief):
+    """Validate a saved track against the recorded evidence, not just its schema."""
+    if "mode" not in brief:
+        return []
+    try:
+        inferred, _ = scope_decision(brief)
+    except (KeyError, ValueError, TypeError) as exc:
+        return [f"track evidence cannot be checked: {exc}"]
+    mode = brief["mode"]
+    if inferred is None:
+        if mode not in ("partial", "launch") or brief.get("mode_selected_by_user") is not True:
+            return ["pack/logo-only evidence requires the client's partial/launch choice"]
+    elif mode != inferred:
+        return [f"saved mode {mode!r} conflicts with sourced evidence ({inferred})"]
+    return []
 
 
 def require_implemented_track(run):

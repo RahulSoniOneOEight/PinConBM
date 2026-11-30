@@ -18,6 +18,16 @@ launch; **a pack or logo alone fits both partial and launch in the current speci
 so ask which report the client wants rather than guessing**. For partial/launch, ask
 for the additional fields listed in the tracks spec, up to eight grouped questions.
 Record unanswered facts as `"not given"`; never invent a promise, proof or price.
+Record `scope_date`, every checked URL in `scope_sources` (including searches with no
+matches), and each item in `scope_evidence` with a public `source_url`,
+`product_match` (`this_product`, `other_product`, `unknown`), and `kind`
+(`paid_ad`, `organic_post`, `old_creative`, `draft`, `site_page`, `pack_shot`,
+`logo`). Dated posts and old creatives need `published` (YYYY-MM-DD).
+A paid ad with no published date must have verified `active: true`.
+Do not count the same URL twice. Preview with `python tools/select_track.py <run>`;
+once checked, use `--apply` to save the track. For pack/logo-only, ask the client
+and pass `--mode partial` or `--mode launch` **only after the answer**.
+Validate with `python tools/validate.py <run> brief.json`.
 After the brief is validated, **stop**: collection, synthesis, renderer and review for
 explicit tracks are not yet implemented (see `docs/report/MIGRATION.md`). The
 benchmark-only steps below are for old runs without `mode`.

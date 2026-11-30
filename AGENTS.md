@@ -109,6 +109,9 @@ complete, stop before any paid worker or new-mode report; tell the user what is 
 `tools/report_contract.py` rejects rendering any explicitly tracked brief. Only pre-migration
 briefs without `mode` may use the legacy renderer. Never silently turn a partial or launch
 run into a benchmark or call its legacy HTML a finished seven-section report.
+For intake, record checked brand URLs, dated material and product match in `brief.json`,
+then use `python tools/select_track.py <run>` to preview and `--apply` only after
+verification. Pack/logo-only material needs the client's explicit track choice.
 
 1. Read `skills/registry.json`. Run the skills in its `order`.
 2. Create the run folder `runs/<brand-slug>-<YYYY-MM-DD>/` (slug = lowercase, hyphens). If it already exists, continue from the first step whose output file is missing or invalid; never redo a finished step.

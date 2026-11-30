@@ -13,6 +13,10 @@ for an ad without a landing URL; and the pack-only track ambiguity.
 - Canonical report documents and valid, bounded glossary.
 - Optional `brief.mode` / `mode_reason` / partial-and-launch plan fields in the
   brief schema, without breaking old briefs.
+- `scope_date`, checked `scope_sources` and dated, product-specific
+  `scope_evidence`. `tools/select_track.py` previews or saves a track from
+  de-duplicated evidence. Validation rejects a mode that conflicts with its
+  evidence, and pack/logo-only requires a recorded human choice.
 - Deterministic confidence, decision unlock and format-eligible parameter counts
   in `tools/report_contract.py`, with boundary tests.
 - Legacy tools reject any explicit track **before writing old reports or stats**.
@@ -24,9 +28,11 @@ for an ad without a landing URL; and the pack-only track ambiguity.
 1. **[MISSING] Calendar Part 2 spec** referenced by both report documents:
    workbook sheets/columns, date aggregation, source roster, and tests cannot
    safely be invented. Obtain it from the owner and implement the XLSX builder.
-2. Extend scope, brand-material discovery and collection: `C0` is optional in
-   partial and absent in launch, and pack/site/draft material must be tagged
-   without being scored as live ads. Test all three tracks and approval gates.
+2. Extend competitor approval, brand-material collection and complete intake
+   questions: `C0` is optional in partial and absent in launch, and
+   pack/site/draft material must be tagged without being scored as live ads.
+   Test all three tracks and approval gates. Track selection records supplied
+   evidence; it does not search accounts or prove a negative by itself.
 3. Implement mode-aware stats, decision gates, synthesis, recommendation and
    schema contracts. Do not call missing brand creatives "behind". Pilot boxes
    stay locked until evidence thresholds are met.
