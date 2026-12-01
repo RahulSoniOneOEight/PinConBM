@@ -24,9 +24,6 @@ def merge(run):
     if not brief.get("mode"):
         raise ValueError("full roster is required only for tracked runs")
     comps = json.loads((run / "competitors.json").read_text(encoding="utf-8"))
-    brands = [c["name"] for c in comps["competitors"]]
-    if brief["mode"] != "launch":
-        brands.append(comps["brand"]["name"])
     activities, problems = [], []
     for n in range(1, len(comps["competitors"]) + 1):
         path = run / "parts" / f"roster-C{n}.json"

@@ -12,7 +12,6 @@ import json
 import re
 import sys
 from collections import Counter
-from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
@@ -162,6 +161,14 @@ class TrackedReport:
                 src = self.thumb(brand_pack[0], 220)
                 if src:
                     collage.insert(0, {"src": src, "alt": f"{brand_pack[0]} {self.brand_name}"})
+        else:
+            for path in self.comps["brand"].get("pack_assets", [])[:1]:
+                if (self.run / path).exists():
+                    collage.insert(0, {"src": kit.image_uri(self.run / path, max_w=220),
+                                       "alt": f"{self.brand_name} pack"})
+                else:
+                    self.need(False, f"brand pack asset not found: {path}")
+                break
         badge = self.content["hero"]["badge"]
         if pilot_mode(self.run):
             badge += " · Pilot"
@@ -223,12 +230,24 @@ class TrackedReport:
         plan = None
         if self.content.get("plan_card"):
             plan = self.content["plan_card"]
+        pack_check = self.content.get("pack_check")
+        if pack_check:
+            rows = []
+            for row in pack_check["rows"]:
+                image = None
+                if row.get("image"):
+                    if (self.run / row["image"]).exists():
+                        image = kit.image_uri(self.run / row["image"], max_w=180)
+                    else:
+                        self.need(False, f"pack image not found: {row['image']}")
+                rows.append({**row, "image_uri": image})
+            pack_check = {**pack_check, "rows": rows}
         return {"paragraphs": [gloss(p) for p in c["paragraphs"]],
                 "comparability": gloss(c.get("comparability", "")),
                 "method_note": gloss(c["method_note"]),
                 "stats": stats, "plan": plan,
                 "brand_material": self.content.get("brand_material"),
-                "pack_check": self.content.get("pack_check")}
+                "pack_check": pack_check}
 
     def annotations(self):
         groups = {}

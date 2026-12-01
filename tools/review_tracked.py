@@ -134,12 +134,21 @@ def check(run):
     analysed = {p.stem for p in (run / "analysis").glob("*.json")}
     for cid in sorted(analysed - ids):
         issues.append(f"{cid} has an analysis but is not ad/organic/draft material")
-    scoring_content = {k: v for k, v in content.items() if k not in ("brand_material", "pack_check")}
+    # These maps contain every material id (including pack/site) by design.
+    excluded = {"brand_material", "pack_check", "logos", "thumbnails", "why_selected", "hooks", "story"}
+    scoring_content = {k: v for k, v in content.items() if k not in excluded}
     seen = set(re.findall(r"\bC\d+-\d+\b", json.dumps(scoring_content)))
     for cid in sorted(seen - set(creatives)):
         issues.append(f"unknown creative id {cid}")
     for cid in sorted((seen & set(creatives)) - ids):
         issues.append(f"{cid} is pack/site material and cannot be cited as a scored ad")
+    for row in content.get("brand_material", {}).get("rows", []):
+        if row["id"] not in creatives:
+            issues.append(f"brand material {row['id']!r} is not in creatives.json")
+    known_brands = {brand, *(c["name"] for c in comps["competitors"])}
+    for row in content.get("pack_check", {}).get("rows", []):
+        if row["name"] not in known_brands:
+            issues.append(f"pack check name {row['name']!r} is not in competitors.json")
 
     if mode == "launch":
         if any(cid.startswith("C0-") for cid in creatives):
@@ -197,11 +206,40 @@ def check(run):
                 brand_group = stats.get("parameters", {}).get(row["parameter"], {}).get("brand", {})
                 if not brand_group.get("of"):
                     issues.append(f"{row['parameter']}: marked behind with no brand material; use not_covered")
-        if not content.get("scorecard"):
-            issues.append("benchmark/partial report has no scorecard")
+        if not content.get("scorecard", {}).get("rows"):
+            issues.append("benchmark/partial report has no scorecard rows")
 
     numbers(content, stats, issues)
     decisions = load(run, "decisions.json") if (run / "decisions.json").exists() else {}
+    if (run / "recommendations.json").exists():
+        recs = load(run, "recommendations.json")
+        if recs.get("mode") != mode:
+            issues.append(f"recommendations.json mode {recs.get('mode')!r} does not match brief {mode!r}")
+        rec_items = recs.get("recommendations", [])
+        report_items = content["ideas"]["items"]
+        if len(rec_items) != len(report_items):
+            issues.append(f"report has {len(report_items)} ideas but recommendations.json has {len(rec_items)}")
+        for i, (rec, rep) in enumerate(zip(rec_items, report_items), 1):
+            if rec.get("title") != rep.get("title"):
+                issues.append(f"idea {i}: report title {rep.get('title')!r} does not match recommendations {rec.get('title')!r}")
+    else:
+        issues.append("recommendations.json missing")
+    if (run / "synthesis.json").exists():
+        syn = load(run, "synthesis.json")
+        if syn.get("mode") != mode:
+            issues.append(f"synthesis.json mode {syn.get('mode')!r} does not match brief {mode!r}")
+        if syn.get("confidence") != stats.get("confidence"):
+            issues.append("synthesis confidence does not match stats.json")
+        source_tests = syn.get("test_candidates", [])
+        report_tests = content.get("actions", {}).get("tests", [])
+        if len(source_tests) != len(report_tests):
+            issues.append(f"report has {len(report_tests)} tests but synthesis.json has {len(source_tests)}")
+        for i, (source, copied) in enumerate(zip(source_tests, report_tests), 1):
+            for key in ("class", "hypothesis"):
+                if copied.get(key) != source.get(key):
+                    issues.append(f"test {i}: {key} differs from synthesis.json")
+    else:
+        issues.append("synthesis.json missing")
     from tracked_run import pilot_mode
     if pilot_mode(run) and any(b["items"] for b in content["actions"]["boxes"]):
         issues.append("pilot run has decision items; locked boxes must be empty until the threshold")
@@ -239,11 +277,16 @@ def check(run):
         issues.append("launch plan needs the first-8-weeks strip")
 
     # Drafts and material kinds must be visible, not presented as live ads
-    if mode == "partial":
-        detailed = (run / "report_detailed.html").read_text(encoding="utf-8") if (run / "report_detailed.html").exists() else ""
+    if mode == "partial" and (run / "report_detailed.html").exists():
+        detailed = (run / "report_detailed.html").read_text(encoding="utf-8")
         for cid, c in creatives.items():
-            if c.get("kind") == "draft" and "Draft, not yet live" not in detailed:
-                issues.append(f"{cid}: draft is not labelled in report_detailed.html")
+            if c.get("kind") != "draft":
+                continue
+            start = detailed.find(f'id="c-{cid}"')
+            end = detailed.find('id="c-', start + 1) if start >= 0 else -1
+            section = detailed[start:end if end >= 0 else len(detailed)] if start >= 0 else ""
+            if "Draft, not yet live" not in section:
+                issues.append(f"{cid}: draft is not labelled in its detailed report note")
 
     # Outputs, freshness and calendar
     required = ["report_summary.html", "report_detailed.html", "report_content.json", "activity_calendar.xlsx"]
@@ -298,9 +341,22 @@ def main():
     if len(sys.argv) == 3 and sys.argv[2] == "--write":
         if issues:
             sys.exit("review.json not written: fix the issues first")
+        manual_path = run / "review_manual.json"
+        if not manual_path.exists():
+            sys.exit("review.json not written: add review_manual.json with the manual checks")
+        try:
+            manual = json.loads(manual_path.read_text(encoding="utf-8-sig"))
+        except json.JSONDecodeError as exc:
+            sys.exit(f"review.json not written: review_manual.json is not valid JSON ({exc})")
+        if not isinstance(manual, list) or not manual:
+            sys.exit("review.json not written: review_manual.json must list the checks")
+        open_checks = [m for m in manual if m.get("result") == "open"]
+        if open_checks:
+            sys.exit("review.json not written: manual checks are still open: "
+                     + ", ".join(m.get("check", "?") for m in open_checks))
         from datetime import datetime
         review = {"passed": True, "checked_at": datetime.now().isoformat(timespec="minutes"),
-                  "auto_issues": [], "manual_checks": []}
+                  "auto_issues": [], "manual_checks": manual}
         (run / "review.json").write_text(json.dumps(review, indent=1) + "\n", encoding="utf-8")
         print("review.json written")
     sys.exit(1 if issues else 0)

@@ -131,8 +131,8 @@ abbr[title]{text-decoration:underline dotted;text-underline-offset:3px;cursor:he
     {% if pack_check %}
     <h3 class="rk-sub">Pack check <span class="rk-chart-sub">Not an ad score</span></h3>
     <div class="rk-table-wrap"><table class="rk-table">
-      <thead><tr><th>Brand</th><th>Logo legibility</th><th>Name legibility</th><th>Shelf stand-out</th><th>Brand cues</th><th>Proof on pack</th><th>Result</th></tr></thead>
-      <tbody>{% for r in pack_check.rows %}<tr><td>{{ r.name }}</td><td>{{ r.logo_legibility }}</td><td>{{ r.name_legibility }}</td><td>{{ r.shelf_standout }}</td><td>{{ r.brand_cues }}</td><td>{{ r.proof_on_pack }}</td><td class="rk-status">{{ r.result }}</td></tr>{% endfor %}</tbody>
+      <thead><tr><th>Brand</th><th>Pack</th><th>Logo legibility</th><th>Name legibility</th><th>Shelf stand-out</th><th>Brand cues</th><th>Proof on pack</th><th>Result</th></tr></thead>
+      <tbody>{% for r in pack_check.rows %}<tr><td>{{ r.name }}</td><td>{% if r.image_uri %}<img src="{{ r.image_uri }}" alt="{{ r.name }} pack" style="width:56px;height:56px;object-fit:cover;border-radius:6px">{% endif %}</td><td>{{ r.logo_legibility }}</td><td>{{ r.name_legibility }}</td><td>{{ r.shelf_standout }}</td><td>{{ r.brand_cues }}</td><td>{{ r.proof_on_pack }}</td><td class="rk-status">{{ r.result }}</td></tr>{% endfor %}</tbody>
     </table></div>
     {% endif %}
     {% if brand_material %}

@@ -172,8 +172,8 @@
           "items": {
             "type": "object",
             "properties": {
-              "id": {"type": "string"},
-              "kind": {"type": "string"},
+              "id": {"type": "string", "pattern": "^C\\d+-\\d+$"},
+              "kind": {"enum": ["ad", "organic", "pack_shot", "site_page", "draft"]},
               "date": {"type": "string"},
               "scored_on": {"type": "string"}
             },
@@ -330,6 +330,7 @@
             "type": "object",
             "properties": {
               "name": {"type": "string"},
+              "image": {"type": "string", "description": "Run-relative pack image for the strip"},
               "logo_legibility": {"type": "string"},
               "name_legibility": {"type": "string"},
               "shelf_standout": {"type": "string"},

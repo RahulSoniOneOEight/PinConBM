@@ -76,7 +76,10 @@ def tracked_issues(run):
     if len(ids) != len(creatives):
         issues.append("creatives.json has duplicate ids")
     brand = comp["brand"]["name"]
+    approved = {brand, *(x["name"] for x in comp.get("competitors", []))}
     for c in creatives:
+        if c.get("competitor") not in approved:
+            issues.append(f"{c.get('id')}: competitor {c.get('competitor')!r} is not approved")
         if not c.get("kind"):
             issues.append(f"{c.get('id')}: missing kind")
         if mode == "launch" and c.get("id", "").startswith("C0-"):

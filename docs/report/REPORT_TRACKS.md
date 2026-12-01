@@ -19,6 +19,12 @@ The track is chosen once, at scope (step 1), written to `brief.json` → `mode`,
 hero badge. Every later step reads it. The track never changes mid-run; if new material arrives,
 start a new run.
 
+**One subject per run.** A run covers one product, one product line, or one product group.
+If a supplied website contains several groups, ask which group the report is for; never average
+groups into one benchmark. The client can ask for one run per group. `product_scope` has
+`model` and `range`; use `range` for the selected group/page when it contains several models,
+and keep the exact chosen group in `product`.
+
 ---
 
 ## 2. Choosing the track (step 1, scope)

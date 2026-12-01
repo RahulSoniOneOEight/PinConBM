@@ -234,6 +234,8 @@ def roster_part_errors(run, data, n):
     item_schema = schema["properties"]["activities"]["items"]
     validator = Draft202012Validator(item_schema, format_checker=FormatChecker())
     comp = json.loads((Path(run) / "competitors.json").read_text(encoding="utf-8"))
+    if n < 0 or n > len(comp["competitors"]):
+        return [f"roster part C{n} has no matching competitor"]
     expected = comp["brand"]["name"] if n == 0 else comp["competitors"][n - 1]["name"]
     errs = []
     for i, item in enumerate(data.get("activities", []), 1):

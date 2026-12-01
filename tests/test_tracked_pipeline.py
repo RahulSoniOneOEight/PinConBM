@@ -271,6 +271,7 @@ def prepare(folder, mode):
                               "source_url": "https://example.com/C1-1"}]}
     (folder / "roster.json").write_text(json.dumps(roster), encoding="utf-8")
     build_calendar(folder)
+    write_synthesis_and_checks(folder, mode)
     return folder
 
 
@@ -340,6 +341,28 @@ def test_tracked_run_validates_whole(tmp_path, mode):
     assert validate_run(run) == 0
 
 
+def test_pack_material_is_not_mistaken_for_a_scored_ad(tmp_path):
+    run = prepare(tmp_path / "partial", "partial")
+    pack_path = run / "media" / "C0-3" / "pack.png"
+    pack_path.parent.mkdir(parents=True)
+    Image.new("RGB", (320, 400), "#ffffff").save(pack_path)
+    creatives = json.loads((run / "creatives.json").read_text())
+    creatives["creatives"].append({
+        "id": "C0-3", "competitor": "Our Brand", "link": "https://example.com/pack",
+        "platform": "Meta", "placement": "Own site", "format": "Image",
+        "product_shown": "serum", "product_match": "Exact product", "kind": "pack_shot",
+        "paid_or_organic": "Not an ad", "date_seen": "2026-11-30",
+        "media": ["media/C0-3/pack.png"], "selection_reason": "Pack supplied"})
+    (run / "creatives.json").write_text(json.dumps(creatives), encoding="utf-8")
+    data = json.loads((run / "report_content.json").read_text())
+    data["thumbnails"]["C0-3"] = "media/C0-3/pack.png"
+    data["brand_material"]["rows"].append(
+        {"id": "C0-3", "kind": "pack_shot", "date": "2026-11-30", "scored_on": "Pack check only"})
+    (run / "report_content.json").write_text(json.dumps(data), encoding="utf-8")
+    assert render_tracked(run) == []
+    assert review_tracked(run) == []
+
+
 def test_tracked_review_catches_track_regressions(tmp_path):
     run = prepare(tmp_path / "launch", "launch")
     assert render_tracked(run) == []
@@ -347,9 +370,13 @@ def test_tracked_review_catches_track_regressions(tmp_path):
     data["hero"]["badge"] = "Brand is behind"
     data["ideas"]["items"][0]["proof"] = "An invented award"
     (run / "report_content.json").write_text(json.dumps(data), encoding="utf-8")
+    recs = json.loads((run / "recommendations.json").read_text())
+    recs["recommendations"][0]["title"] = "A different title"
+    (run / "recommendations.json").write_text(json.dumps(recs), encoding="utf-8")
     issues = review_tracked(run)
     assert any("brand-score words" in i for i in issues)
     assert any("proof not in plan.proof" in i for i in issues)
+    assert any("idea 1" in i for i in issues)
 
     partial = prepare(tmp_path / "partial", "partial")
     assert render_tracked(partial) == []

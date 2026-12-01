@@ -33,9 +33,11 @@ Read `brief.json` → `mode`.
    If the full roster was not collected, the calendar limitation is
    stated, never hidden.
 
-Only then write `review.json` with `passed: true`, `checked_at`, the
-automatic issues list (empty) and each manual check recorded. The user
-hears "done" only after this.
+Only then write `review_manual.json` (the checks above, each with
+`check`, `result` and `note`) and run
+`python tools/review_tracked.py <run> --write`. It refuses to write
+`review.json` while a manual check is `open` or the file is missing.
+The user hears "done" only after this.
 
 ## Legacy goal (brief without `mode`)
 `review.json` with `"passed": true`, after fixing every issue found. The user hears "done" only after this step.
