@@ -15,10 +15,9 @@ FIELDS = ["name", "version", "order", "depends_on", "inputs", "outputs", "schema
           "knowledge", "tools", "permissions", "human_approval"]
 ALLOWED_PERMISSIONS = {"internet_read", "file_write_run"}
 TRACK_MIGRATION = (
-    "Explicit brief.mode runs may complete sourced scope and competitor approval "
-    "(steps 1-2) only. Stop before paid workers/step 3; steps 3-8 and their "
-    "listed outputs are legacy-only until docs/report/MIGRATION.md is complete. "
-    "Never remove mode to run legacy tools."
+    "Explicit brief.mode runs follow the three-track path: kind-aware collection, "
+    "full roster, tracked stats/decisions, seven-section report and tracked review. "
+    "Legacy tools remain for briefs without mode."
 )
 
 
@@ -44,8 +43,8 @@ def collect():
             err("folder name, SKILL.md name and skill.json name must match")
         if not fm.get("description"):
             err("SKILL.md needs a description")
-        if m.get("track_status") != ("scope" if m.get("order") in (1, 2) else "blocked"):
-            err("track_status must be scope for steps 1-2 and blocked for steps 3-8")
+        if m.get("track_status") != ("scope" if m.get("order") in (1, 2) else "ready"):
+            err("track_status must be scope for steps 1-2 and ready for steps 3-8")
         for s in m.get("schemas", []):
             if not (ROOT / "schemas" / s).exists():
                 err(f"schema not found: {s}")
@@ -93,7 +92,7 @@ def main(args):
     elif cmd == "list":
         for s in skills:
             gate = "  [approval]" if s.get("human_approval") else ""
-            track = "  [tracked: scope only]" if s["track_status"] == "scope" else "  [legacy only; tracked: blocked]"
+            track = f"  [tracked: {s['track_status']}]"
             if s.get("conditional_approval"):
                 gate += "  [conditional approval]"
             print(f"{s['order']}. {s['name']} v{s['version']} -> {', '.join(s['outputs'])}{gate}{track}")

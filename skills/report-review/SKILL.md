@@ -1,32 +1,41 @@
 ---
 name: report-review
-description: Legacy-only: review ten-section reports. Track-aware validation, roster review and 1280/390 visual checks are not implemented; never pass a tracked run. Step 8.
+description: Run tracked review checks, manual 1280/390 visual checks and calendar inspection, fix failures and record review.json before handover. Step 8.
 ---
 
 # Report review
 
-> **Read `brief.json` → `mode` first.** The checks below are for
-> pre-migration briefs without `mode` only. For **any** explicit mode,
-> `docs/report/REPORT_TRACKS.md` §10, `REPORT_SPEC.md` §7,
-> `WRITING_STYLE.md` §9 and `VISUAL_GUIDE.md` are the target.
-> `tools/review.py` does **not** implement them. Do not produce a
-> passing `review.json`, call a tracked run complete or hand off the
-> legacy ten-section HTML as if it conformed. Never remove `mode`.
-> See `docs/report/MIGRATION.md`.
+## Which reviewer
+Read `brief.json` → `mode`.
+- **Tracked:** run `python tools/review_tracked.py <run>` (add
+  `--write` only after it prints 0 issues). It checks schemas, counts,
+  links, track rules, drafts, the calendar and render freshness.
+- **Legacy:** the ten-section procedure at the end uses
+  `tools/review.py`.
 
-## Track review requirements (pending implementation)
-All: verify sourced links/quotes and denominators, confidence and
-unlock thresholds, seven sections and appendices, all three palettes
-at 1280/390 px, and a spreadsheet-rendered calendar from a reviewed
-**full** roster (not just selected creatives). B: only score material
-that supports the parameter, mark absent material "Not covered",
-label every draft and include "Before you advertise". C: no brand
-score words, no fabricated C0, every Ownable space/idea backed by
-brief proof or a clearly stated proof need, a labelled hollow
-"Planned" dot and 4–6 make-order ideas. Calendar quiet/busy
-weeks mean *recorded starts*, not a recommendation or proof of
-inactivity. Block delivery until the actual validators, renderer
-and visual reviews exist.
+## Tracked manual checks
+1. Open `report_summary.html` and `report_detailed.html` at 1280 px and
+   390 px. Check the hero, a finding, both tables, the ideas and one
+   appendix note. Confirm all three palettes if the palette switch is
+   present; never pass an unreadable table on a phone.
+2. Re-open 3 cited creatives and confirm their finding quotes are in
+   the original or saved measures. Confirm every count in a finding
+   matches `stats.json`; the automatic check covers declared `stats`.
+3. **B:** every draft says "Draft, not yet live"; pack/site pages are
+   material, not ads; "Before you advertise" names what to make.
+4. **C:** no Ahead/Behind/Parity/"your ad"/brand score; every Ownable
+   space and idea names a proof or a proof need; launch plan has 4–6
+   items in make-order and the first-8-weeks strip.
+5. Calendar: open `activity_calendar.xlsx` in a spreadsheet application.
+   Check source links, frozen headers, week placement and always-on
+   band. Missing activity is "not recorded", not proof of inactivity.
+6. Coverage: every `SKIPPED:`/`GAP:` line is in the report appendix.
+   If the full roster was not collected, the calendar limitation is
+   stated, never hidden.
+
+Only then write `review.json` with `passed: true`, `checked_at`, the
+automatic issues list (empty) and each manual check recorded. The user
+hears "done" only after this.
 
 ## Legacy goal (brief without `mode`)
 `review.json` with `"passed": true`, after fixing every issue found. The user hears "done" only after this step.

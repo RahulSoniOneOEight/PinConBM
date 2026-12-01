@@ -5,7 +5,7 @@
  "properties": {
   "mode": {
    "enum": ["benchmark", "partial", "launch"],
-   "description": "Chosen once at scope. New-track report rendering is blocked until the seven-section implementation is ready."
+   "description": "Chosen once at scope. Tracked runs use the three-track collection, stats, report and review path; legacy briefs omit it."
   },
   "mode_reason": {
    "type": "string",

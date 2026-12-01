@@ -11,7 +11,7 @@ Each run delivers three files:
 
 | File | What it is | Who builds it |
 |---|---|---|
-| `report_summary.html` | Sections 01–07: the answer, the evidence, the plan | `render_html.py` from `report_content.json` |
+| `report_summary.html` | Sections 01–07: the answer, the evidence, the plan | `tools/render_tracked.py` from `report_content.json` |
 | `report_detailed.html` | Sections 01–07 plus Appendix A and B | same |
 | `activity_calendar.xlsx` | Competitor activity calendar ([calendar contract](CALENDAR_SPEC.md), based on the supplied workbook reference) | `tools/calendar_build.py` from a validated, sourced `roster.json` |
 
@@ -29,7 +29,7 @@ thumbnails, colours and links are made by the tools. Never write HTML.
    and `decisions.json`; creative facts come from `creatives.json`; brief facts such as price and
    launch date come from `brief.json`; measured facts such as contrast come from the saved measures.
    Never count by hand, round differently, or carry a number from memory or another run.
-   When you state an option count, add a `stats` entry so `review.py` can check it.
+   When you state an option count, add a `stats` entry so `review_tracked.py` can check it.
 2. **One fact, one value.** If a number appears twice (e.g. in a finding and in the scorecard), it
    must be the same number with the same base ("2 of 3", not "2 of 3" and "67%").
 3. **Name the creative.** Every claim about an ad cites its id in brackets, e.g. "(C0-1)". The tools
@@ -72,7 +72,8 @@ merge or drop sections. If a section has nothing to show, it still appears with 
 
 ## 3. Section by section
 
-Lengths are targets. `review.py` warns at +20% and fails at +50%.
+Lengths are targets. `review_tracked.py` checks sentence length and the
+review skill checks the guide lengths; a field far over its guide is shortened.
 
 ### Hero (`hero`)
 
@@ -268,17 +269,23 @@ its confidence badge does not imply the benchmark decision gate.
 
 ## 6. Schema changes this format needs
 
-Add to `schemas/report_content.schema.json`: `hero{title, subtitle}`, `glance{learned[], actions[],
-confidence}`, `brief.comparability`, `annotations[]`, `swatches[]`, `scorecard[]` (replaces
-`business_table` and `style_table`; adds `theme` and `not_covered`/`different` statuses),
-`decisions.tests[].note`, `method{picked, scored}`. Add to `decisions.schema.json`: `pilot`,
-`empty_reasons`, `unlock{needed, have}`. New file: `knowledge/glossary.json`.
+The tracked schemas implement the contract as `tracked_report.schema.json`,
+`tracked_synthesis.schema.json`, `tracked_recommendations.schema.json`,
+`tracked_decisions.schema.json` and `roster.schema.json`. They carry the
+track `mode`, `hero{title, subtitle, badge}`, `glance`, `actions` (decision
+boxes and test cards), `brief{paragraphs, comparability, method_note}`,
+`annotations[]`, `swatches[]`, `scorecard[]` (A/B, including
+`not_covered`/`different`) or `market_standards[]` (C), `pack_check`,
+`brand_material`, `plan_card`, `positioning_map`, `competitor_notes`,
+`ideas` (4–6, with launch weeks), gallery, hooks/story and
+`appendix{method, coverage}`. The glossary is `knowledge/glossary.json`.
 
 ---
 
 ## 7. Before you hand over: checklist
 
-Run `python tools/review.py <run> --screens`, then check by eye:
+Run `python tools/review_tracked.py <run>`, then check by eye at 1280 and
+390 px in all three palettes:
 
 - [ ] Every count matches `stats.json`; no count appears with two values.
 - [ ] Each 05 gap or strength uses the option its title names.

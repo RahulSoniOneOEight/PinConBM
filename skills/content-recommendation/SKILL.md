@@ -1,29 +1,30 @@
 ---
 name: content-recommendation
-description: Legacy-only: write five benchmark recommendations and markdown files. Mode-aware launch/partial recommendation schemas and rendering are not implemented. Step 6.
+description: Write 4-6 grounded content ideas for the track, including Before-you-advertise actions for partial and a make-order launch plan with proof tags. Step 6.
 ---
 
 # Content recommendation and report
 
-## Track boundary and target
-Read `brief.json` → `mode` first. For an explicit `benchmark`, `partial`
-or `launch`, use `docs/report/REPORT_SPEC.md` §3,
-`REPORT_TRACKS.md` §§5–7 and `WRITING_STYLE.md` as the **target**
-contract, but **stop before writing recommendations or running
-`tools/render_report.py`**: tracked synthesis, recommendation schemas
-and renderer are not ready (`docs/report/MIGRATION.md`). Do not present
-legacy `report.md` as the seven-section report.
-
-When implemented: A uses grounded competitor patterns and actual brand
-comparison; B adds "Before you advertise" actions and names missing
-inputs without calling them weak performance; C has **no brand
-baseline** and plans 4–6 launch creatives in make-order by funnel stage,
-each tied to a Must-have or Ownable space and a proof from `plan.proof`
-(or names the proof to obtain). Launch tests change one variable at a
-time and use a first-party metric and guardrail. A calendar's recorded
-quiet/busy weeks are not evidence of total market inactivity or festival
-timing. Client prose uses counts, plain words and confidence from the
-shared docs. Do not invent results, proof or competitor performance.
+## Tracked recommendations
+Read `brief.json` → `mode` first. If present, write
+`recommendations.json` against `schemas/tracked_recommendations.schema.json`
+(4–6 ideas), then build the seven-section report through
+`report-document`. Do not call `tools/render_report.py`.
+- **Benchmark:** start from `synthesis.brand_baseline`; mix proven
+  patterns, gaps and at least one different funnel stage or format.
+- **Partial:** add "Before you advertise" items for missing material,
+  each naming what to make. Never call missing material weak
+  performance. Drafts stay labelled.
+- **Launch:** no brand baseline. Plan 4–6 creatives in make-order by
+  funnel stage, each tied to a Must-have or Ownable space and to a
+  proof from `brief.plan.proof`. If no proof exists, write
+  "Proof needed: …" — never invent one. Add the first 8 weeks strip
+  (awareness, consideration, action) adjusted to the recorded calendar;
+  recorded quiet weeks do not prove the market is inactive or set
+  festival timing.
+- Tests change one variable (`variant_a` vs `variant_b`), use a
+  first-party metric and a guardrail. Client prose follows
+  `WRITING_STYLE.md`, counts, and confidence.
 
 ## Legacy goal (brief without `mode`)
 `recommendations.json` (5 ideas by default), the final `report.md` (summary) and `creative_notes.md` (each creative's notes, the appendix).

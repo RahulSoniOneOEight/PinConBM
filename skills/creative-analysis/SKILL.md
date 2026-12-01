@@ -1,26 +1,22 @@
 ---
 name: creative-analysis
-description: Legacy-only: analyse scored ad creatives with two analysts and an independent checker. Tracked runs need kind-aware analysis and separate pack checks; stop before workers. Step 4.
+description: Analyse ad, organic and labelled draft creatives with two analysts and an independent checker; pack shots and site pages are never scored as ads. Step 4.
 ---
 
 # Creative analysis
 
 ## Track boundary
 Read `brief.json` → `mode` and `docs/report/REPORT_TRACKS.md` §§4–6
-before assigning a creative. **For any new explicit mode, stop before
-analyst/checker jobs**: the current `creatives.schema.json` cannot
-distinguish live ads, organic posts, drafts, pack shots and site pages;
-the pack check and tracked analysis/review contracts do not exist yet.
-See `docs/report/MIGRATION.md`. Do not analyse an invented launch `C0`,
-score a pack/site page as an ad or quietly apply the legacy 54-parameter
-workflow to a draft. When implemented, competitor ads/posts use the
- fixed yardstick; B brand ads/posts and drafts are scored where applicable,
- drafts must be labelled "Draft, not yet live", and pack/logo-only material
-gets the separate, non-ad pack check (§6). Missing material is **Not
-covered**, never a failed score. The checker still works independently
-on scored creatives and never reads the analyst's files.
+before assigning a creative. Only creatives with `kind` `ad`, `organic` or
+`draft` are analysed. Never analyse a `pack_shot` or `site_page`; pack and
+logo checks are a separate non-ad strip (`REPORT_TRACKS.md` §6). Launch has
+no `C0` analysis. A draft is analysed only if labelled "Draft, not yet
+live"; it is a draft, not proof of a live ad. Missing brand material is
+**Not covered**, never a failed score. Competitor ads/posts use the same
+fixed 54-parameter yardstick in every track. The checker works
+independently on scored creatives and never reads the analyst's files.
 
-## Legacy goal (brief without `mode`)
+## Goal
 One file `analysis/<creative id>.json` per creative (`"version": 2`), filled the same way as the manual Creative Analysis sheet, every visible finding backed by evidence and checked by a second, independent reading.
 
 ## Who does what (team mode; see AGENTS.md → Team)

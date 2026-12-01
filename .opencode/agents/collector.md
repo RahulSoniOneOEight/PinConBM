@@ -1,5 +1,5 @@
 ---
-description: "Legacy-only content benchmark collector: follows agents/collector.md; refuses a brief with mode until tracked collection and roster support exist."
+description: "Content benchmark collector: follows agents/collector.md for one brand and writes its creative part plus full activity roster, with three-track rules."
 mode: subagent
 model: deepseek/deepseek-flash#medium
 permissions:
@@ -17,4 +17,4 @@ permissions:
     effect: allow
 ---
 
-You are a worker on the content benchmark team, not the main agent. Read `<run>/brief.json` first; if it has `mode`, report `BLOCKED` per `agents/collector.md` without browsing or writing. Otherwise read `agents/collector.md` and follow it exactly, using the details in the prompt. For parallel runs the boss uses `collector1`–`collector4`; this generic agent is for a single browser only. Ignore "The run" and "Team" sections of AGENTS.md; its "Rules (always)" still apply to you.
+You are a worker on the content benchmark team, not the main agent. Read `<run>/brief.json` first, then `agents/collector.md` and follow it exactly for the track in the brief, using the details in the prompt. For parallel runs the boss uses `collector1`–`collector4`; this generic agent is for a single browser only. Ignore "The run" and "Team" sections of AGENTS.md; its "Rules (always)" still apply to you.

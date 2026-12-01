@@ -240,7 +240,7 @@ All `WRITING_STYLE.md` rules apply to every track.
 
 ---
 
-## 9. Schema and tool changes
+## 9. Schema and tool changes (implemented)
 
 | File | Change |
 |---|---|
@@ -248,11 +248,10 @@ All `WRITING_STYLE.md` rules apply to every track.
 | `schemas/creatives.schema.json` | `kind` (ad / organic / pack_shot / site_page / draft) |
 | `schemas/report_content.schema.json` | `plan_card`, `pack_check[]`, `before_you_advertise[]`, `learn_from`, `avoid_example`, `launch_plan{items[], weeks[]}`, test `variant_a`/`variant_b`; section titles chosen by mode |
 | `schemas/decisions.schema.json` | `mode`; boxes `must_haves`, `ownable`, `launch_tests`, `avoid` for C; `before_you_advertise` for B |
-| `tools/stats.py` | C: market-only stats, `commonness` (standard / common / rare); B: brand stats only over scoreable kinds |
-| `tools/decide.py` | gates per mode (§5); C unlock threshold 9 creatives, 3 brands |
-| `tools/pack_check.py` (new) | the checks in §6, from `measure` output |
-| `tools/render_html.py` | titles, boxes, scorecard columns, hollow "Planned" dot, plan card, launch plan by mode |
-| `tools/review.py` | per-mode checks (§10) |
+| `tools/tracked_stats.py` | C: market-only stats, market-standard/common/rare; B: brand stats only over scoreable kinds |
+| `tools/tracked_decide.py` | gates per mode (§5); C unlock threshold 9 creatives, 3 brands |
+| `tools/render_tracked.py` | seven sections, scale/different statuses, scorecard or market standards, planned hollow dot, plan card, launch plan by mode |
+| `tools/review_tracked.py` | per-mode checks (§10) |
 | `skills/*` | each skill reads `mode` first; `report-document` and `benchmark-synthesis` link to this file |
 
 ---

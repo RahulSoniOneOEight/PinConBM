@@ -40,6 +40,13 @@
       ],
       "description": "Run-relative path of the product's pack photo (media/products/C<n>.<ext>), used by measure.py --pack"
      },
+     "pack_assets": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Run-relative logo or pack images for the pack check (optional)"
+     },
      "website": {
       "type": [
        "string",
@@ -119,6 +126,13 @@
       "null"
      ],
      "description": "Run-relative path of the product's pack photo (media/products/C<n>.<ext>), used by measure.py --pack"
+    },
+    "pack_assets": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Run-relative logo or pack images for the pack check (optional)"
     },
     "website": {
      "type": [

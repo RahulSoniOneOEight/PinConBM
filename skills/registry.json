@@ -1,6 +1,6 @@
 {
  "agent": "content-benchmark",
- "track_migration": "Explicit brief.mode runs may complete sourced scope and competitor approval (steps 1-2) only. Stop before paid workers/step 3; steps 3-8 and their listed outputs are legacy-only until docs/report/MIGRATION.md is complete. Never remove mode to run legacy tools.",
+ "track_migration": "Explicit brief.mode runs follow the three-track path: kind-aware collection, full roster, tracked stats/decisions, seven-section report and tracked review. Legacy tools remain for briefs without mode.",
  "order": [
   "brief-intake",
   "competitor-discovery",
@@ -34,7 +34,7 @@
    "human_approval": false,
    "conditional_approval": "Pack/logo-only evidence needs the client's partial/launch choice before --apply.",
    "track_status": "scope",
-   "description": "Scope the brand/product, record dated brand evidence, choose benchmark/partial/launch (ask on pack/logo-only), and write brief.json. Stop after competitor approval on a tracked run. Step 1.",
+   "description": "Scope the brand/product, record dated brand evidence, choose benchmark/partial/launch (ask on pack/logo-only), and write brief.json. Step 1.",
    "path": "skills/brief-intake/SKILL.md"
   },
   {
@@ -65,7 +65,7 @@
    ],
    "human_approval": true,
    "track_status": "scope",
-   "description": "Find and seek approval for relevant competitors and product links. For launch require 3-5 or ask about adding brands; stop tracked runs after this approval. Step 2.",
+   "description": "Find and seek approval for relevant competitors and product links. For launch require 3-5 or ask about adding brands. Step 2.",
    "path": "skills/competitor-discovery/SKILL.md"
   },
   {
@@ -81,6 +81,7 @@
    ],
    "outputs": [
     "creatives.json",
+    "roster.json",
     "media/"
    ],
    "schemas": [
@@ -104,10 +105,10 @@
     "file_write_run"
    ],
    "human_approval": false,
-   "track_status": "blocked",
+   "track_status": "ready",
    "parallel": "per competitor",
    "worker": "agents/collector.md",
-   "description": "Legacy-only: collect ads/posts for competitors and C0 into creatives.json and media/. Tracked runs need material kinds and a reviewed full roster; stop before workers. Step 3.",
+   "description": "Collect scored creatives by kind for approved competitors and the brand where the track allows it, plus each brand's full sourced activity roster. Step 3.",
    "path": "skills/creative-collection/SKILL.md"
   },
   {
@@ -149,13 +150,13 @@
     "file_write_run"
    ],
    "human_approval": false,
-   "track_status": "blocked",
+   "track_status": "ready",
    "parallel": "per creative: 2 analysts (B, S) + 1 checker, then a resolver",
    "worker": [
     "agents/analyst.md",
     "agents/checker.md"
    ],
-   "description": "Legacy-only: analyse scored ad creatives with two analysts and an independent checker. Tracked runs need kind-aware analysis and separate pack checks; stop before workers. Step 4.",
+   "description": "Analyse ad, organic and labelled draft creatives with two analysts and an independent checker; pack shots and site pages are never scored as ads. Step 4.",
    "path": "skills/creative-analysis/SKILL.md"
   },
   {
@@ -192,8 +193,8 @@
     "file_write_run"
    ],
    "human_approval": false,
-   "track_status": "blocked",
-   "description": "Legacy-only: build stats, decisions and synthesis for pre-migration benchmark briefs. Mode-aware cohorts, unlock gates and launch/partial decisions are not implemented. Step 5.",
+   "track_status": "ready",
+   "description": "Build mode-aware stats, decision candidates and synthesis: brand comparison for benchmark/partial, market-only Must-haves/Ownable spaces for launch, with unlock gates. Step 5.",
    "path": "skills/benchmark-synthesis/SKILL.md"
   },
   {
@@ -209,9 +210,7 @@
     "analysis/"
    ],
    "outputs": [
-    "recommendations.json",
-    "report.md",
-    "creative_notes.md"
+    "recommendations.json"
    ],
    "schemas": [
     "recommendations.schema.json"
@@ -227,8 +226,8 @@
     "file_write_run"
    ],
    "human_approval": false,
-   "track_status": "blocked",
-   "description": "Legacy-only: write five benchmark recommendations and markdown files. Mode-aware launch/partial recommendation schemas and rendering are not implemented. Step 6.",
+   "track_status": "ready",
+   "description": "Write 4-6 grounded content ideas for the track, including Before-you-advertise actions for partial and a make-order launch plan with proof tags. Step 6.",
    "path": "skills/content-recommendation/SKILL.md"
   },
   {
@@ -252,8 +251,9 @@
    "outputs": [
     "report_content.json",
     "media/logos/",
-    "report.html",
-    "report_detailed.html"
+    "report_summary.html",
+    "report_detailed.html",
+    "activity_calendar.xlsx"
    ],
    "schemas": [
     "report_content.schema.json"
@@ -273,8 +273,8 @@
     "file_write_run"
    ],
    "human_approval": false,
-   "track_status": "blocked",
-   "description": "Legacy-only: render ten-section report.html and report_detailed.html. Seven-section tracked HTML and calendar integration are not implemented. Step 7.",
+   "track_status": "ready",
+   "description": "Write report_content.json and render the seven-section summary and detailed HTML for the track, with appendices and the activity calendar. Step 7.",
    "path": "skills/report-document/SKILL.md"
   },
   {
@@ -311,8 +311,8 @@
     "file_write_run"
    ],
    "human_approval": false,
-   "track_status": "blocked",
-   "description": "Legacy-only: review ten-section reports. Track-aware validation, roster review and 1280/390 visual checks are not implemented; never pass a tracked run. Step 8.",
+   "track_status": "ready",
+   "description": "Run tracked review checks, manual 1280/390 visual checks and calendar inspection, fix failures and record review.json before handover. Step 8.",
    "path": "skills/report-review/SKILL.md"
   }
  ]

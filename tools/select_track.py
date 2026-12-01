@@ -6,7 +6,7 @@
 
 The brief must record scope_date, scope_sources and scope_evidence. --apply
 updates only mode, mode_reason and (when ambiguous) mode_selected_by_user.
-Collection and rendering of new tracks remain blocked pending migration.
+The saved mode drives the tracked collection, stats, report and review path.
 """
 
 import json

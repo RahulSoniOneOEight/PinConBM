@@ -6,7 +6,7 @@ benchmark report look deliberate and stay readable, in any category. The Blue To
 
 ## 1. Palettes (tokens, not hex in templates)
 
-Templates and `render_html.py` use only CSS variables. A palette is a block of variables on
+Templates and `render_tracked.py` use only CSS variables. A palette is a block of variables on
 `[data-theme="…"]`; the reader switches palettes in the sidebar (choice kept in localStorage, wrapped
 in try/catch). Ship three:
 
@@ -115,7 +115,7 @@ proof tiles, status distribution bar and heat strip, profile banners and pictogr
 >   colours identical across sections, status never shown by colour alone, print preview shows full
 >   bars and numbers.
 
-**`tools/review.py`** — add automatic checks: every `fill=`/`stroke=` hex inside report SVG is a
+**`tools/review_tracked.py`** - add automatic checks: every `fill=`/`stroke=` hex inside report SVG is a
 violation (must be a variable); the brand palette passes `validate_palette.js` for each theme; each
 annotation pin lies inside 0-1 on both axes; no two pins closer than 6% of the frame.
 

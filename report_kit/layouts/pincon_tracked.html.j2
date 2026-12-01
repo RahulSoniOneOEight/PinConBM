@@ -1,0 +1,330 @@
+{% extends "base.html.j2" %}
+{% from "components.html.j2" import section_head, stat_strip, finding_card, chip, logo, table, idea_card, tile %}
+{% block main %}
+<script>document.documentElement.classList.add("rk-no-anim");</script>
+<style>
+body[data-theme="monsoon"]{--paper:#F2F3F8;--card:#FFFFFF;--sunken:#E6E8F2;--rule:#CBD0E0;--ink:#141A2E;--ink-2:#3B4361;--ink-3:#5B6382;--forest:#283A8F;--forest-tint:#DDE2F6;--ochre:#D98612;--ochre-text:#6B4306;--ochre-tint:#FAE8C8;--slate:#3E5C76;--plum:#6B4A5E;--brick:#A23E2A}
+body[data-theme="espresso"]{--paper:#15110E;--card:#201915;--sunken:#2A211C;--rule:#3B2F28;--ink:#F4ECE3;--ink-2:#CFC2B5;--ink-3:#A39689;--forest:#E2B57B;--forest-tint:#3A2C20;--ochre:#7CC9B9;--ochre-text:#CDEFE8;--ochre-tint:#243B37;--slate:#8FAEC9;--plum:#C79BB4;--brick:#E08A74}
+.rk-palette{display:inline-flex;gap:4px;background:var(--card);border:1px solid var(--rule);border-radius:999px;padding:4px;margin-top:14px}
+.rk-palette button{border:0;background:transparent;color:var(--ink-2);font:600 11px var(--sans);padding:5px 8px;border-radius:999px;cursor:pointer}
+.rk-palette button[aria-pressed="true"]{background:var(--sunken);color:var(--ink)}
+.rk-mode-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--sunken);font-size:12px;font-weight:600}
+.rk-hero-collage{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.rk-hero-collage img{width:104px;height:132px;object-fit:cover;border-radius:10px;border:1px solid var(--rule)}
+.rk-action-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.rk-action{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:16px}
+.rk-action h3{margin:0 0 4px;font-size:16px}
+.rk-action .rk-hint{color:var(--ink-3);font-size:12px;margin:0 0 10px}
+.rk-action ul{margin:0;padding-left:18px}
+.rk-action li{margin:0 0 8px}
+.rk-action .rk-proof{display:block;font-size:12px;color:var(--ink-3);margin-top:2px}
+.rk-plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0}
+.rk-plan div{background:var(--sunken);border-radius:10px;padding:10px 12px}
+.rk-plan span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3)}
+.rk-plan b{display:block;margin-top:3px;font-size:14px}
+.rk-score{display:flex;gap:2px;flex-wrap:wrap;margin:0 0 10px}
+.rk-score i{width:14px;height:14px;border-radius:3px;display:block}
+.rk-status{font-size:12px;font-weight:600;text-transform:capitalize}
+.rk-week{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--rule)}
+.rk-calendar-note{margin-top:12px}
+.rk-draft{display:inline-block;padding:2px 7px;border-radius:999px;background:#FBE9D0;color:#7A4300;font-size:11px;font-weight:600}
+.rk-glossary dt{font-weight:600;margin-top:8px}
+.rk-glossary dd{margin:0 0 4px;color:var(--ink-2)}
+.rk-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.rk-annot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-bottom:20px}
+.rk-annot{margin:0;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:14px}
+.rk-annot-img{position:relative;display:inline-block;max-width:100%}
+.rk-annot-img img{border-radius:8px}
+.rk-pin{position:absolute;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 12px var(--sans);color:#fff;transform:translate(-50%,-50%);box-shadow:0 1px 4px #0006}
+.rk-pin-problem{background:#B33A2B}.rk-pin-note{background:#526979}
+.rk-annot figcaption{margin-top:8px;color:var(--ink-2);font-size:13px}
+.rk-pin-list{padding-left:0;list-style:none;margin:8px 0 0;font-size:13px}
+.rk-contrasts{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.rk-contrast{display:grid;gap:3px;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:10px;min-width:150px}
+.rk-contrast span{display:flex;align-items:center;justify-content:center;height:56px;border-radius:6px;font:600 24px var(--serif)}
+.rk-contrast small{color:var(--ink-3)}
+.rk-frames{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.rk-frames img{width:120px;height:150px;object-fit:cover;border-radius:8px;border:1px solid var(--rule)}
+.rk-story{font-size:13px;color:var(--ink-2);margin:6px 0}
+.rk-story b{color:var(--ink)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+</style>
+<header class="rk-cover">
+  <p class="rk-eyebrow">PinCon Benchmark</p>
+  <h1 class="rk-title">{{ cover.title }}</h1>
+  {% if cover.subtitle %}<p class="rk-eyebrow">{{ cover.subtitle }}</p>{% endif %}
+  <p class="rk-dek">{{ cover.dek }}</p>
+  <div class="rk-meta">
+    <span class="rk-mode-badge">{{ cover.badge }}</span>
+    {% for m in cover.meta %}<span>{{ icon(m.icon) }}{{ m.text }}</span>{% endfor %}
+  </div>
+  {% if cover.collage %}
+  <div class="rk-hero-collage">{% for c in cover.collage %}<img src="{{ c.src }}" alt="{{ c.alt }}" title="{{ c.alt }}">{% endfor %}</div>
+  {% endif %}
+  {% if cover.collage_note %}<p class="rk-chart-sub">{{ cover.collage_note }}</p>{% endif %}
+  <div class="rk-palette" aria-label="Colour palette">
+    <button type="button" data-palette="estate" aria-pressed="true">Estate</button>
+    <button type="button" data-palette="monsoon" aria-pressed="false">Monsoon</button>
+    <button type="button" data-palette="espresso" aria-pressed="false">Espresso</button>
+  </div>
+</header>
+
+<section class="rk-section" id="{{ S.glance.id }}">
+  {{ section_head(S.glance, glance.lede) }}
+  <div class="rk-body">
+    <div class="rk-note">{{ icon("info") }}<span>{{ glance.confidence }}</span></div>
+    <div class="rk-action-grid">
+      {% for it in glance["items"] %}
+      <article class="rk-action">
+        <h3>{{ icon(it.icon or "target") }} {{ it.label }}</h3>
+        <p>{{ it.text }}</p>
+        {% if it.chips %}<div class="rk-chips">{% for c in it.chips %}{{ chip(c) }}{% endfor %}</div>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="rk-section" id="{{ S.decisions.id }}">
+  {{ section_head(S.decisions, actions.lede) }}
+  <div class="rk-body">
+    <div class="rk-action-grid">
+      {% for b in actions.boxes %}
+      <article class="rk-action">
+        <h3>{{ b.title }}</h3>
+        <p class="rk-hint">{{ b.meaning }}</p>
+        {% if actions.locked %}
+        <p class="rk-empty">Locked in this pilot: {{ actions.unlock }}</p>
+        {% elif b["items"] %}
+        <ul>{% for i in b["items"] %}<li>{{ i.text }}{% if i.make %}<span class="rk-proof">Make: {{ i.make }}</span>{% endif %}{% if i.proof %}<span class="rk-proof">Proof: {{ i.proof }}</span>{% endif %}{% if i.chips %}<span class="rk-chips" style="margin-top:6px">{% for c in i.chips %}{{ chip(c) }}{% endfor %}</span>{% endif %}</li>{% endfor %}</ul>
+        {% else %}<p class="rk-empty">None recorded in this sample.</p>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    {% if actions.tests %}
+    <h3 class="rk-sub">Tests to run</h3>
+    <div class="rk-cards">
+      {% for t in actions.tests %}
+      <article class="rk-card">
+        <h4><span class="rk-tag rk-tag-format">{{ t.class }}</span>{% if t.heart %}<span class="rk-tag rk-tag-organic">{{ t.heart|replace('_',' ') }}</span>{% endif %}</h4>
+        <h3>{{ t.hypothesis }}</h3>
+        {% if t.tension %}<p><b>Tension:</b> {{ t.tension }}</p>{% endif %}
+        {% if t.job %}<p><b>Job:</b> {{ t.job }}</p>{% endif %}
+        <p><b>Variant A:</b> {{ t.variant_a }}<br><b>Variant B:</b> {{ t.variant_b }}<br><b>Metric:</b> {{ t.metric }}<br><b>Guardrail:</b> {{ t.guardrail }}</p>
+        {% if t.chips %}<div class="rk-chips">{% for c in t.chips %}{{ chip(c) }}{% endfor %}</div>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="rk-section" id="{{ S.brief.id }}">
+  {{ section_head(S.brief) }}
+  <div class="rk-body">
+    <div class="rk-prose">{% for p in brief.paragraphs %}<p>{{ p }}</p>{% endfor %}</div>
+    {% if comparability %}<div class="rk-note">{{ icon("info") }}<span>{{ comparability }}</span></div>{% endif %}
+    {% if plan %}
+    <h3 class="rk-sub">{{ plan.title }}</h3>
+    <div class="rk-plan">{% for r in plan.rows %}<div><span>{{ r.label }}</span><b>{{ r.value }}</b></div>{% endfor %}</div>
+    {% endif %}
+    {% if pack_check %}
+    <h3 class="rk-sub">Pack check <span class="rk-chart-sub">Not an ad score</span></h3>
+    <div class="rk-table-wrap"><table class="rk-table">
+      <thead><tr><th>Brand</th><th>Logo legibility</th><th>Name legibility</th><th>Shelf stand-out</th><th>Brand cues</th><th>Proof on pack</th><th>Result</th></tr></thead>
+      <tbody>{% for r in pack_check.rows %}<tr><td>{{ r.name }}</td><td>{{ r.logo_legibility }}</td><td>{{ r.name_legibility }}</td><td>{{ r.shelf_standout }}</td><td>{{ r.brand_cues }}</td><td>{{ r.proof_on_pack }}</td><td class="rk-status">{{ r.result }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% endif %}
+    {% if brand_material %}
+    <h3 class="rk-sub">Brand material</h3>
+    <div class="rk-table-wrap"><table class="rk-table">
+      <thead><tr><th>Item</th><th>Kind</th><th>Date</th><th>What it could be scored on</th></tr></thead>
+      <tbody>{% for r in brand_material.rows %}<tr><td>{{ r.id }}</td><td>{{ r.kind }}{% if r.kind == 'draft' %} <span class="rk-draft">Draft, not yet live</span>{% endif %}</td><td>{{ r.date }}</td><td>{{ r.scored_on }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% endif %}
+    {{ stat_strip(brief.stats) }}
+    <div class="rk-note">{{ icon("info") }}<span>{{ brief.method_note }}</span></div>
+    <h3 class="rk-sub">Sample creatives</h3>
+    <p class="rk-chart-sub">{{ gallery.lede }}</p>
+    <div class="rk-gallery">{% for t in gallery.tiles %}{{ tile(t) }}{% endfor %}</div>
+    {% if calendar_note %}<div class="rk-note rk-calendar-note">{{ icon("calendar-blank") }}<span>{{ calendar_note }}</span></div>{% endif %}
+  </div>
+</section>
+
+<section class="rk-section" id="{{ S.findings.id }}">
+  {{ section_head(S.findings, findings.lede) }}
+  <div class="rk-body">
+    {% if annotations %}
+    <h3 class="rk-sub">Annotated creative</h3>
+    <div class="rk-annot-grid">
+      {% for a in annotations %}
+      <figure class="rk-annot">
+        <div class="rk-annot-img">{% if a.thumb %}<img src="{{ a.thumb }}" alt="{{ a.id }} annotated">{% endif %}
+          {% for p in a.pins %}<span class="rk-pin rk-pin-{{ p.kind }}" style="left:{{ p.left }}%;top:{{ p.top }}%" title="{{ p.title }}">{{ p.n }}</span>{% endfor %}
+        </div>
+        <figcaption><b>{{ a.id }}</b> · {{ a.brand.name }}</figcaption>
+        <ul class="rk-pin-list">{% for p in a.pins %}<li><b>{{ p.n }}. {{ p.title }}</b> {{ p.text }}</li>{% endfor %}</ul>
+      </figure>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if swatches %}
+    <h3 class="rk-sub">Contrast checks</h3>
+    <div class="rk-contrasts">{% for s in swatches %}
+      <div class="rk-contrast"><span style="background:{{ s.fg }};color:{{ s.bg }}">Aa</span><b>{{ s.ratio }}:1</b><small>{{ s.label }} · {{ s.threshold }}:1 minimum</small></div>
+    {% endfor %}</div>
+    {% endif %}
+    <div class="rk-findings">{% for f in findings["items"] %}{{ finding_card(f) }}{% endfor %}</div>
+  </div>
+</section>
+
+<section class="rk-section" id="{{ S.vs.id }}">
+  {{ section_head(S.vs, " ") }}
+  <div class="rk-body">
+    {% if scorecard %}
+    <div class="rk-chart"><p class="rk-chart-title">Status distribution</p>
+      <div class="rk-score">{% for s in scorecard.distribution %}<i title="{{ s.label }}: {{ s.n }}" style="background:{{ s.color }}"></i>{% endfor %}</div>
+      <div class="rk-legend">{% for s in scorecard.distribution %}<span><i style="background:{{ s.color }}"></i>{{ s.label }} ({{ s.n }})</span>{% endfor %}</div>
+    </div>
+    <div class="rk-prose"><p>{{ scorecard.lede }}</p></div>
+    <div class="rk-table-wrap"><table class="rk-table">
+      <thead><tr><th>Parameter</th><th>Status</th><th>Market</th><th>Brand</th><th>What it means</th><th>Evidence</th></tr></thead>
+      <tbody>{% for r in scorecard.rows %}<tr>
+        <td><b>{{ r.parameter }}</b><br><small>{{ r.name }}</small></td>
+        <td><span class="rk-status">{{ r.status_label }}</span></td>
+        <td>{{ r.market }}</td><td>{{ r.brand }}</td><td>{{ r.meaning }}</td>
+        <td>{% for c in r.chips %}{{ chip(c) }}{% endfor %}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+    {% endif %}
+    {% if standards %}
+    <div class="rk-prose"><p>{{ standards.lede }}</p></div>
+    <div class="rk-table-wrap"><table class="rk-table">
+      <thead><tr><th>Parameter</th><th>What competitors do</th><th>How common</th><th>Plan fit</th><th>What it means</th><th>Evidence</th></tr></thead>
+      <tbody>{% for r in standards.rows %}<tr>
+        <td><b>{{ r.parameter }}</b><br><small>{{ r.name }}</small></td>
+        <td>{{ r.option }}</td>
+        <td><span class="rk-status">{{ r.class|replace('_',' ') }}</span><br><small>{{ r.stats_text }}</small></td>
+        <td>{{ r.plan_fit|replace('_',' ') }}</td><td>{{ r.meaning }}</td>
+        <td>{% for c in r.chips %}{{ chip(c) }}{% endfor %}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+    {% endif %}
+    {% if house.market.promise or house.market.pillars %}
+    <h3 class="rk-sub">Message house <span class="rk-chart-sub">Observed in this sample, not the brand's approved strategy</span></h3>
+    <div class="rk-plan">
+      <div><span>Market promise</span><b>{{ house.market.promise or "Not clear" }}</b></div>
+      <div><span>Support</span><b>{{ house.market.pillars|join(" · ") if house.market.pillars else "None repeated" }}</b></div>
+      <div><span>Proof</span><b>{{ house.market.proofs|join(" · ") if house.market.proofs else "No proof repeated" }}</b></div>
+      {% if house.brand %}<div><span>Brand promise</span><b>{{ house.brand.promise or "Not covered" }}</b></div>{% endif %}
+    </div>
+    {% endif %}
+    {% if positioning_map %}
+    <h3 class="rk-sub">Positioning map</h3>
+    <div class="rk-chart">{{ positioning_map }}<p class="rk-chart-sub">{{ positioning_reason }}</p></div>
+    {% endif %}
+    <h3 class="rk-sub">Competitors and why they were chosen</h3>
+    <div class="rk-note">{{ icon("crosshair") }}<span>{{ competitors.selection_rule }}</span></div>
+    {% call table(["Brand", "Why it was chosen", "Matched product", "Where its content lives", "Creatives"]) %}
+      {% for r in competitors.rows %}
+      <tr>
+        <td><span class="rk-brandname">{{ logo(r.brand) }}{{ r.brand.name }}</span>{% if r.is_brand %}<br><span class="rk-tag rk-tag-paid">Brand</span>{% endif %}</td>
+        <td>{{ r.why }}</td>
+        <td>{% if r.product_page %}<a href="{{ r.product_page }}" target="_blank" rel="noopener">{{ r.product }}</a>{% else %}{{ r.product }}{% endif %}</td>
+        <td><div class="rk-links">{% for l in r.links %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ icon(l.icon) }}{{ l.label }}</a>{% endfor %}</div></td>
+        <td style="white-space:nowrap">{{ r.scored }} scored{% if r.unscored %}<br>{{ r.unscored }} material{% endif %}</td>
+      </tr>
+      {% endfor %}
+    {% endcall %}
+    <p class="rk-chart-sub">{{ competitors.creative_rule }}</p>
+    {% if competitors.gaps %}
+    <h3 class="rk-sub">Coverage</h3>
+    <ul class="rk-not">{% for g in competitors.gaps %}<li>{{ icon("warning-circle") }}<span>{{ g }}</span></li>{% endfor %}</ul>
+    {% endif %}
+  </div>
+</section>
+
+<section class="rk-section" id="{{ S.notes.id }}">
+  {{ section_head(S.notes, competitor_notes.summary) }}
+  <div class="rk-body">
+    <div class="rk-cards">
+      {% for b in competitor_notes.brands %}
+      <article class="rk-card">
+        <h3>{{ b.brand.name }}</h3>
+        <p>{{ b.strategy }}</p>
+        {% if b.repeats %}<p><b>Repeats:</b> {{ b.repeats|join('; ') }}</p>{% endif %}
+        <p><b>Standout:</b> {{ b.standout.creative }} — {{ b.standout.why }}</p>
+        {% if b.does_not %}<p><b>Does not:</b> {{ b.does_not|join('; ') }}</p>{% endif %}
+        {% if b.take %}<p><b>What to take:</b> {{ b.take }}</p>{% endif %}
+        {% if b.avoid %}<p><b>What to avoid:</b> {{ b.avoid }}</p>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="rk-section" id="{{ S.ideas.id }}">
+  {{ section_head(S.ideas, ideas.lede) }}
+  <div class="rk-body">
+    {% if ideas.weeks %}
+    <h3 class="rk-sub">First 8 weeks</h3>
+    <div class="rk-chart">{% for w in ideas.weeks %}<div class="rk-week"><b>{{ w.label }}</b><span>{{ w.text }}</span></div>{% endfor %}</div>
+    {% endif %}
+    <div class="rk-cards">{% for i in ideas["items"] %}{{ idea_card(i) }}{% endfor %}</div>
+  </div>
+</section>
+
+{% if detailed %}
+<section class="rk-section" id="{{ S.creatives.id }}">
+  {{ section_head(S.creatives, creatives_lede) }}
+  <div class="rk-body">
+    {% if draft_note %}<div class="rk-note">{{ icon("pencil-simple") }}<span>{{ draft_note }}</span></div>{% endif %}
+    {% for c in creatives %}
+    <article class="rk-notes" id="c-{{ c.id }}">
+      <h3>{{ logo(c.brand) }} {{ c.id }} · {{ c.brand.name }} {% if c.draft %}<span class="rk-draft">Draft, not yet live</span>{% endif %}</h3>
+      <div class="rk-note">{{ icon("info") }}<span>{{ c.facts|join(' · ') }}</span></div>
+      {% if c.hook %}<p><b>Hook:</b> {{ c.hook }}</p>{% endif %}
+      {% if c.frames %}<div class="rk-frames">{% for f in c.frames %}<img src="{{ f }}" alt="frame from {{ c.id }}">{% endfor %}</div>{% endif %}
+      {% if c.story %}<div class="rk-story">{% for s in c.story %}<div><b>{{ s.beat }}</b> · {{ s.span }} — {{ s.what }}</div>{% endfor %}</div>{% endif %}
+      {% for t in c.tables %}
+      <h4 class="rk-sub">{{ t.title }}</h4>
+      <div class="rk-table-wrap"><table class="rk-table"><thead><tr><th>ID</th><th>Parameter</th><th>Finding</th><th>Option</th></tr></thead>
+        <tbody>{% for r in t.rows %}<tr><td><b>{{ r.id }}</b></td><td>{{ r.name }}</td><td>{{ r.finding }}</td><td>{{ r.options|join(' + ') if r.options else 'Not visible' }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% endfor %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="rk-section" id="{{ S.appendix.id }}">
+  {{ section_head(S.appendix) }}
+  <div class="rk-body">
+    <div class="rk-prose">{% for p in appendix.method %}<p>{{ p }}</p>{% endfor %}</div>
+    {% if appendix.coverage %}
+    <h3 class="rk-sub">What this run could not cover</h3>
+    <ul class="rk-not">{% for g in appendix.coverage %}<li>{{ icon("warning-circle") }}<span>{{ g }}</span></li>{% endfor %}</ul>
+    {% endif %}
+    <h3 class="rk-sub">How to read the labels</h3>
+    <dl class="rk-glossary">{% for label, meaning in appendix.legend %}<dt>{{ label }}</dt><dd>{{ meaning }}</dd>{% endfor %}</dl>
+    {% if glossary %}
+    <h3 class="rk-sub">Glossary</h3>
+    <dl class="rk-glossary">{% for g in glossary %}<dt>{{ g.term }}</dt><dd>{{ g.meaning }}</dd>{% endfor %}</dl>
+    {% endif %}
+  </div>
+</section>
+<script>
+(function () {
+  var buttons = document.querySelectorAll(".rk-palette button");
+  function setTheme(name) {
+    if (name === "estate") { document.body.removeAttribute("data-theme"); }
+    else { document.body.setAttribute("data-theme", name); }
+    buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.palette === name)); });
+    try { localStorage.setItem("pincon-palette", name); } catch (e) {}
+  }
+  buttons.forEach(function (b) { b.addEventListener("click", function () { setTheme(b.dataset.palette); }); });
+  try { setTheme(localStorage.getItem("pincon-palette") || "estate"); } catch (e) {}
+})();
+</script>
+{% endblock %}

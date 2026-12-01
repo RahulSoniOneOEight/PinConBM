@@ -1,6 +1,6 @@
 ---
 name: competitor-discovery
-description: Find and seek approval for relevant competitors and product links. For launch require 3-5 or ask about adding brands; stop tracked runs after this approval. Step 2.
+description: Find and seek approval for relevant competitors and product links. For launch require 3-5 or ask about adding brands. Step 2.
 ---
 
 # Competitor discovery
@@ -16,9 +16,9 @@ supplies fewer than 3 for launch, **ask** whether to find more; do not add
 brands against their instruction or proceed as if the launch cohort meets
 the minimum. A partial brand may have only pack/site/draft material; a launch
 brand has no C0 ad baseline. The `brand` record still identifies the client,
-and an absent product image stays `null`. Step 2 can write/approve the
-competitor list; **stop before step 3 on a new `brief.mode` run**, as collection,
-full roster and report integration remain unimplemented (`MIGRATION.md`).
+and an absent product image stays `null`. After approval, continue to
+collection; the launch cohort must meet the 3–5 competitor minimum before the
+run can unlock decisions.
 
 ## Steps
 1. Read `brief.json`.

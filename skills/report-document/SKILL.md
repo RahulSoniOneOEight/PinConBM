@@ -1,33 +1,55 @@
 ---
 name: report-document
-description: Legacy-only: render ten-section report.html and report_detailed.html. Seven-section tracked HTML and calendar integration are not implemented. Step 7.
+description: Write report_content.json and render the seven-section summary and detailed HTML for the track, with appendices and the activity calendar. Step 7.
 ---
 
 # Report document
 
-> **Migration gate:** This section describes the **legacy ten-section benchmark** only.
-> Read `brief.json` → `mode` first. For **any** explicit mode (including
-> `benchmark`), read `docs/report/REPORT_TRACKS.md`, authoritative
-> `docs/report/REPORT_SPEC.md` (selected `REPORT_SPEC (1).md`),
-> `WRITING_STYLE.md` and `VISUAL_GUIDE.md`. Do **not** write legacy
-> `report_content.json` or call `tools/render_html.py` to produce a
-> tracked report. It only builds ten sections. The seven-section
-> renderer and report integration are missing. The standalone calendar
-> builder needs an approved full roster; it does not complete a report.
-> Report the deliverable as **blocked**, not done. Never remove `mode`.
-> See `docs/report/MIGRATION.md`.
+## Which report path
+Read `brief.json` → `mode`.
+- **Tracked** (`benchmark`, `partial`, `launch`): write
+  `report_content.json` against `schemas/tracked_report.schema.json` and
+  run `python tools/render_tracked.py <run>`. It writes
+  `report_summary.html` and `report_detailed.html` with sections 01–07,
+  Appendix A (detailed only) and Appendix B.
+- **Legacy** (no `mode`): the ten-section procedure at the end builds
+  `report.html` and `report_detailed.html` with `render_html.py`.
+Never mix the two.
 
-## Tracked report target (not implemented)
-Sections 01–07, Appendix A/B and the activity calendar are specified
-in `REPORT_SPEC.md` §§2–3, with partial/launch substitutions in
-`REPORT_TRACKS.md` §7. The *planned* HTML names are
-`report_summary.html` and `report_detailed.html` (not the legacy
-`report.html` and `report_detailed.html`). Show track and confidence
-in the hero; launch has market-only findings and no brand scores.
-Partial groups missing-material rows as "Needs material" and labels
-drafts. Use sourced counts, applicable-parameter denominators, a
-glossary and the three palettes; validate at 1280 and 390 px. These
-outputs and fields **do not yet exist** in the renderer or schemas.
+## Tracked report
+1. Read `brief.json`, `stats.json`, `decisions.json`, `synthesis.json`,
+   `recommendations.json`, `roster.json`, `log.md`, the analyses and
+   `docs/report/REPORT_SPEC.md` §§2–3 with `REPORT_TRACKS.md` §7.
+2. Use the fixed section numbers/titles for the track:
+   01 At a glance · 02 What to do next · 03 What we compared ·
+   04 Key findings · 05 ([Brand] vs the market for A/B;
+   "The market and your plan" for C) · 06 Competitor profiles ·
+   07 Content ideas. Detailed adds A Creative-by-creative notes and
+   B Method and glossary.
+3. Build `report_content.json`: `hero` title/badge (track and
+   confidence), 3–6 `glance` items, `actions` boxes and test cards,
+   `brief` paragraphs and plan card (B/C), brand material (B), pack
+   check (B/C when supplied), 3–7 `findings`, scorecard (A/B) or
+   market standards (C), competitor notes, 4–6 `ideas` with launch
+   weeks (C), gallery, hooks/story, appendix method/coverage.
+   For A/B add a `scorecard`; for C add `market_standards`.
+4. Every count carries `stats` copied from `stats.json`; every
+   creative id must exist and be a scored kind. A/B use statuses
+   ahead/parity/different/behind/not_covered; missing brand material
+   is **not_covered**, never behind. C uses plan-fit
+   planned/not_decided/conflicts and has no brand score.
+5. Label drafts "Draft, not yet live" wherever they appear. A pack
+   shot or site page is material, not an ad, and never enters the
+   gallery as a scored creative.
+6. Build the calendar: after the boss merges and reviews the roster,
+   run `python tools/calendar_build.py <run>` (the merger is
+   `tools/merge_roster.py`). If the full roster was not collected,
+   say so in `appendix.coverage`; do not invent weeks.
+7. Render `python tools/render_tracked.py <run>` until it prints
+   `0 problems`. Open both files at 1280 px and 390 px; check the hero,
+   one finding, both tables, the ideas and one appendix note. The
+   palette is in `VISUAL_GUIDE.md`; the report uses the kit tokens.
+8. Continue to `report-review`.
 
 ## Legacy goal (brief without `mode`)
 Two self-contained HTML files in the run folder, written for the brand's marketing team:

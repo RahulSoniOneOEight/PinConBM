@@ -11,6 +11,7 @@
  ],
  "outputs": [
   "creatives.json",
+  "roster.json",
   "media/"
  ],
  "schemas": [
@@ -34,7 +35,7 @@
   "file_write_run"
  ],
   "human_approval": false,
-  "track_status": "blocked",
+  "track_status": "ready",
  "parallel": "per competitor",
  "worker": "agents/collector.md"
 }

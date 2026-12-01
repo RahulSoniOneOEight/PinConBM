@@ -1,6 +1,6 @@
 ---
 name: brief-intake
-description: Scope the brand/product, record dated brand evidence, choose benchmark/partial/launch (ask on pack/logo-only), and write brief.json. Stop after competitor approval on a tracked run. Step 1.
+description: Scope the brand/product, record dated brand evidence, choose benchmark/partial/launch (ask on pack/logo-only), and write brief.json. Step 1.
 ---
 
 # Brief intake
@@ -41,12 +41,12 @@ before creating a new brief. A new brief **must** record a mode; absence of
    a saved track mid-run. Validate with
    `python tools/validate.py <run> brief.json`; explain the track and its
    evidence to the client in one sentence.
-5. Continue **only** to the read-only competitor discovery and its approval
-   gate. Stop before step 3/any paid worker: track-aware collection, roster
-   capture and the seven-section report are still missing. Do not strip
-   `mode` to run legacy tools. See `docs/report/MIGRATION.md`.
+5. Continue to competitor discovery and its approval gate. After approval,
+   steps 3–8 run the three-track pipeline: collection with `kind`, full
+   roster merge, tracked stats/decisions, seven-section report and tracked
+   review. Do not strip `mode` to run the legacy renderer.
 
-## Base intake steps (legacy defaults; also fill these before new track selection)
+## Base intake steps (fill these before track selection)
 1. Read the user's request. The only required fields are **brand** and **product** (or category). If either is missing, ask for it in one short question and stop.
 2. Fill the optional fields from the request when given; otherwise use these defaults:
    - `market`: "India"
@@ -71,8 +71,8 @@ before creating a new brief. A new brief **must** record a mode; absence of
  7. Show the user the brief in 3–4 lines (brand, product and scope, competitors given or "to be found", platforms, window). For a new scope, do the track selection above before continuing to step 2.
 
 ## Output
-Pre-migration `brief.json` example **only**; new briefs also require the
-sourced scope and a selected `mode`/`mode_reason`:
+Base `brief.json` example; new briefs also require the sourced scope and a
+selected `mode`/`mode_reason` (and, for partial/launch, the plan fields):
 ```json
 {"brand": "Mamaearth", "product": "Vitamin C face wash", "product_type": "face wash", "product_scope": "model", "brand_links": [],
  "competitors_given": [], "market": "India", "platforms": ["Instagram", "Facebook", "YouTube"],

@@ -1,5 +1,5 @@
 ---
-description: "Legacy-only independent checker: follows agents/checker.md and refuses briefs with mode until tracked checking exists."
+description: "Independent checker: follows agents/checker.md for ad/organic/draft material without reading the analysis."
 mode: subagent
 model: openai/gpt-6.1-terra#high
 permissions:
@@ -26,4 +26,4 @@ permissions:
     effect: allow
 ---
 
-You are a worker on the content benchmark team, not the main agent. Read `<run>/brief.json` first; if it has `mode`, report `BLOCKED` per `agents/checker.md` without opening media or writing. Otherwise follow `agents/checker.md` exactly; never read `analysis/`. Ignore the "The run" and "Team" sections of AGENTS.md; its "Rules (always)" still apply to you.
+You are a worker on the content benchmark team, not the main agent. Read `<run>/brief.json` first, then `agents/checker.md`, and follow that brief exactly for the track; never read `analysis/`. Ignore the "The run" and "Team" sections of AGENTS.md; its "Rules (always)" still apply to you.

@@ -1,33 +1,47 @@
 ---
 name: benchmark-synthesis
-description: Legacy-only: build stats, decisions and synthesis for pre-migration benchmark briefs. Mode-aware cohorts, unlock gates and launch/partial decisions are not implemented. Step 5.
+description: Build mode-aware stats, decision candidates and synthesis: brand comparison for benchmark/partial, market-only Must-haves/Ownable spaces for launch, with unlock gates. Step 5.
 ---
 
 # Benchmark synthesis
 
-> **Read `brief.json` → `mode` first.** The procedure below is legacy-only.
-> Stop before running `tools/stats.py` or `tools/decide.py` for **any**
-> explicitly tracked brief, including `benchmark`: the schemas and tools
-> do not yet implement the new report contract. Never delete `mode` to
-> bypass the gate. See `docs/report/MIGRATION.md`.
+## Which tool to run
+Read `brief.json` → `mode`. If `mode` is present, this is a tracked run:
+run `python tools/tracked_stats.py <run>` and
+`python tools/tracked_decide.py <run>` (not `stats.py`/`decide.py`), then
+write `synthesis.json` against `schemas/tracked_synthesis.schema.json`.
+If `mode` is absent, the legacy procedure at the end still applies.
 
-## Three-track synthesis contract (planned, not executable)
-- `REPORT_SPEC.md` §§3–4 and `REPORT_TRACKS.md` §5 govern counts and
-  decisions. Count only **competitor** creatives for confidence:
-  high ≥15 across ≥3 competitors; medium ≥5 across ≥2; else low/pilot.
-  Unlock decision boxes at ≥5/≥2 for benchmark and partial, ≥9/≥3
-  for launch. Below threshold, label as pilot and keep boxes locked.
-  Never treat days running/views/likes as sales, reach or performance.
-- A compares observed brand ads to the market on applicable parameters.
-  B compares only where brand material supports it; "Not covered" means
-  missing material, not "Behind". Group missing production needs under
-  "Before you advertise". Drafts remain labelled, not proof of live ads.
-- C is **market-only**: Must-haves (positive market standards ≥60%),
-  Ownable spaces (rare <20%, positive and backed by brief proof),
-  Launch tests and Avoid (observed risks). Show Plan fit from the brief,
-  not a brand score. If proof is absent, say what is needed; do not
-  invent it. Counts use format-eligible denominators, sourced IDs and
-  the observed roster, not fabricated brand creatives.
+## Tracked synthesis
+1. Read `stats.json` (`mode`, `confidence`, `parameters`, `cohort`,
+   `unscored_material`) and `decisions.json` (`parameter_decisions`,
+   `claim_proof_pairs`, `risk_candidates`, `message_house`).
+2. **Benchmark/partial:** `market_patterns` use classes `table_stakes`
+   (≥60%), `differentiator` (20–59%), `white_space` (<20%) and
+   `insufficient` (<5 answers or <2 competitors). `brand_baseline` compares
+   only parameters the brand material supports; absent material is
+   "Not covered", never "behind". Partial groups missing production needs
+   in `decision_summary.before_you_advertise`, each with what to make.
+   Drafts stay labelled as drafts in every note.
+3. **Launch:** no brand baseline (`brand_baseline: null`). Use
+   `market_standard` (≥60%), `common` (20–59%), `rare` (<20%) and
+   `insufficient`. Decision boxes are `must_haves` (positive market
+   standards), `ownable` (rare, positive, and backed by a proof in
+   `brief.plan.proof` or a clearly stated proof need), `launch_tests` and
+   `avoid` (observed `risk_candidates`, not invented traps). Every
+   ownable item names its proof; no brand score words anywhere.
+4. Confidence counts **competitor creatives only** (`stats.confidence`).
+   Below the unlock threshold (5 creatives/2 brands for A/B; 9/3 for C),
+   mark the run pilot in `coverage` and keep decision boxes locked.
+5. `test_candidates`: 1–3. Each has a single changed variable
+   (`variant_a` vs `variant_b`), a first-party `metric` laddered to the
+   brief's success metric where given, a `guardrail`, and a `heart`
+   dimension. Launch cards are A/B launch variants, not brand control
+   comparisons. Public views/likes/days-running are never metrics.
+6. Copy every number from `stats.json` with its denominator and source
+   IDs. No spend, reach or sales claims. `headline_findings`: 3–5 plain
+   sentences for a manager. `competitor_notes`: one per competitor.
+7. Validate `synthesis.json`; do not write `recommendations.json` yet.
 
 ## Legacy goal (brief without `mode`)
 `synthesis.json`: what competitors do, what is table stakes versus differentiator versus white space, what the brand should double down on, fix, test or stop, and 2–3 testable content hypotheses. Every number comes from `stats.json`; every candidate decision comes from `decisions.json`.

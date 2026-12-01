@@ -113,7 +113,8 @@ optional. Never blame the reader's team.
 
 ## 9. Self-check before handing over
 
-`review.py` runs these on every client-facing field; fix every FAIL.
+`review_tracked.py` and the manual checks in `report-review` run these on
+every client-facing field; fix every FAIL.
 
 | Check | Rule |
 |---|---|

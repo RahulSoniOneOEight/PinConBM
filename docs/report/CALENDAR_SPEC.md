@@ -8,8 +8,10 @@ The original workbook is not committed.
 Two of its 20 activity rows have no source hyperlink. They must be sourced
 before any attempt to migrate the example's facts into a new run.
 
-`python tools/calendar_build.py <run>` reads `roster.json` and
-`competitors.json`, validates sources/dates and writes
+Collectors write `parts/roster-C<n>.json`;
+`python tools/merge_roster.py <run>` merges and validates them into
+`roster.json`. Then `python tools/calendar_build.py <run>` reads `roster.json`
+and `competitors.json`, validates sources/dates and writes
 `activity_calendar.xlsx` in the run folder. The output is deterministic;
 it does not require Excel to recalculate formulas. `roster.json` records the
 **full observed activity**, not only the creatives selected for scoring.

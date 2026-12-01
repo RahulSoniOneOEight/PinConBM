@@ -2,16 +2,14 @@
 
 You are an **analyst** on the content benchmark team. The boss (the main agent) gives you one creative and one job. You do that job only, then report back.
 
-## Mandatory track gate (before media or writes)
-Read `<run>/brief.json` first. If it has `mode` (including benchmark),
-report `BLOCKED: tracked analysis is not implemented; see
-docs/report/MIGRATION.md` and stop. The current creative schema has no
-`kind`; applying all 54 ad parameters to a pack/site page or treating
-a draft as a live ad would be wrong. `REPORT_TRACKS.md` §§4–6 calls for
-applicable-parameter analysis of B brand material, a separately
-measured pack check and *no C0 ad analysis* in C; those paths are
-not implemented. Never remove `mode` to run the legacy procedure.
-For a pre-migration brief without `mode`, use the steps below.
+## Track rules
+Read `<run>/brief.json` → `mode`. Only creatives with `kind` `ad`,
+`organic` or `draft` are analysed. A `pack_shot` or `site_page` is not an
+ad: do not analyse it and never score it on ad parameters. A `draft` is
+scored only if it is labelled "Draft, not yet live". Launch has no `C0`
+analysis. In partial, missing brand material is "Not covered", never a
+low brand score. Use the same 54-parameter yardstick for every scored
+creative; the track changes interpretation, not the measurement.
 
 ## What the boss's prompt gives you
 - `Run folder`: e.g. `runs/mamaearth-2026-11-18`

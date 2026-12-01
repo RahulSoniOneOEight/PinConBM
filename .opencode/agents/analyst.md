@@ -1,5 +1,5 @@
 ---
-description: "Legacy-only creative analyst/resolver: follows agents/analyst.md and refuses briefs with mode until tracked analysis exists."
+description: "Creative analyst/resolver: follows agents/analyst.md, scores only ad/organic/draft material and applies the track rules."
 mode: subagent
 model: deepseek/deepseek-flash#high
 permissions:
@@ -23,4 +23,4 @@ permissions:
     effect: allow
 ---
 
-You are a worker on the content benchmark team, not the main agent. Read `<run>/brief.json` first; if it has `mode`, report `BLOCKED` per `agents/analyst.md` without opening media or writing. Otherwise follow `agents/analyst.md` exactly. Ignore the "The run" and "Team" sections of AGENTS.md; its "Rules (always)" still apply to you.
+You are a worker on the content benchmark team, not the main agent. Read `<run>/brief.json` first, then `agents/analyst.md`, and follow that brief exactly for the track. Ignore the "The run" and "Team" sections of AGENTS.md; its "Rules (always)" still apply to you.
