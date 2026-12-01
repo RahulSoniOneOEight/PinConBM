@@ -26,13 +26,19 @@ Never mix the two.
    "The market and your plan" for C) · 06 Competitor profiles ·
    07 Content ideas. Detailed adds A Creative-by-creative notes and
    B Method and glossary.
-3. Build `report_content.json`: `hero` title/badge (track and
+3. Build `report_content.json`: `hero` title/subtitle/badge (track and
    confidence), 3–6 `glance` items, `actions` boxes and test cards,
-   `brief` paragraphs and plan card (B/C), brand material (B), pack
-   check (B/C when supplied), 3–7 `findings`, scorecard (A/B) or
-   market standards (C), competitor notes, 4–6 `ideas` with launch
-   weeks (C), gallery, hooks/story, appendix method/coverage.
-   For A/B add a `scorecard`; for C add `market_standards`.
+   `brief` paragraphs/comparability and plan card (B/C), brand material
+   (B), pack check (B/C when supplied), annotations/swatches for the
+   annotated creative, 3–7 `findings`, scorecard (A/B) or market
+   standards (C), message-house context, positioning map, competitor
+   notes, 4–6 `ideas` with launch weeks (C), gallery, hooks/story,
+   appendix method/coverage. For A/B add a `scorecard`; for C add
+   `market_standards`. Box keys are `double_down/fix/test/stop` for A/B,
+   plus `before_you_advertise` for B, and
+   `must_have/ownable/launch_test/avoid` for C. Each action item names
+   its `parameter`, its `evidence` creative ids, and (for Ownable/ideas)
+   the brief `proof` or "Proof needed: …".
 4. Every count carries `stats` copied from `stats.json`; every
    creative id must exist and be a scored kind. A/B use statuses
    ahead/parity/different/behind/not_covered; missing brand material
