@@ -101,6 +101,8 @@ def report_test_issues(content, syn):
 
 
 def check(run, links):
+    from report_contract import require_implemented_track
+    require_implemented_track(run)
     issues = []
     brief, comp, cr = load(run, "brief.json"), load(run, "competitors.json"), load(run, "creatives.json")["creatives"]
     syn, rec = load(run, "synthesis.json"), load(run, "recommendations.json")["recommendations"]

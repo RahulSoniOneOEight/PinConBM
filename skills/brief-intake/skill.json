@@ -17,5 +17,7 @@
  "permissions": [
   "file_write_run"
  ],
- "human_approval": false
+  "human_approval": false,
+  "conditional_approval": "Pack/logo-only evidence needs the client's partial/launch choice before --apply.",
+  "track_status": "scope"
 }

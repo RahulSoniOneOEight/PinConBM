@@ -73,7 +73,7 @@
 <article class="rk-idea" data-anim>
   <div class="rk-idea-top"><span class="rk-idea-no">{{ i.no }}</span><span class="rk-tag rk-tag-{{ i.type_class }}">{{ i.type }}</span>{% if i.role %}<span class="rk-tag rk-tag-format">{{ i.role }}</span>{% endif %}{% if i.stage %}<span class="rk-tag rk-tag-organic">{{ i.stage }}</span>{% endif %}</div>
   <h3>{{ i.title }}</h3>
-  <p>{{ i.idea }}</p>
+  {% if i.idea %}<p>{{ i.idea }}</p>{% endif %}
   <dl class="rk-fields">
     {% for f in i.fields %}<div><dt>{{ icon(f.icon) }}{{ f.label }}</dt><dd>{{ f.text }}</dd></div>{% endfor %}
   </dl>
@@ -90,6 +90,7 @@
     <div class="rk-tile-tags">
       <span class="rk-tag rk-tag-{{ 'paid' if t.paid else 'organic' }}">{{ 'Paid' if t.paid else 'Organic' }}</span>
       <span class="rk-tag rk-tag-format">{{ t.format }}</span>
+      {% if t.draft %}<span class="rk-tag rk-tag-format">Draft, not yet live</span>{% endif %}
       <span class="rk-tag rk-tag-{{ t.match_class }}">{{ t.match }}</span>
     </div>
     <div>{{ t.placement }}{% if t.signal %} · {{ t.signal }}{% endif %}</div>

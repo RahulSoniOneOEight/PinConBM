@@ -1,7 +1,7 @@
 (function () {
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var root = document.documentElement;
-  if (!reduce && "IntersectionObserver" in window) root.classList.add("rk-anim");
+  if (!reduce && !root.classList.contains("rk-no-anim") && "IntersectionObserver" in window) root.classList.add("rk-anim");
 
   function countUp(el) {
     var end = parseFloat(el.getAttribute("data-count"));

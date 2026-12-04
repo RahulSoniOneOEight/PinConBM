@@ -1,5 +1,6 @@
 {
  "agent": "content-benchmark",
+ "track_migration": "Explicit brief.mode runs follow the three-track path: kind-aware collection, full roster, tracked stats/decisions, seven-section report and tracked review. Legacy tools remain for briefs without mode.",
  "order": [
   "brief-intake",
   "competitor-discovery",
@@ -31,7 +32,9 @@
     "file_write_run"
    ],
    "human_approval": false,
-   "description": "Turn the user's request (brand + product, optional competitors and settings) into a complete research brief. Step 1 of the content benchmark run.",
+   "conditional_approval": "Pack/logo-only evidence needs the client's partial/launch choice before --apply.",
+   "track_status": "scope",
+   "description": "Scope the brand/product, record dated brand evidence, choose benchmark/partial/launch (ask on pack/logo-only), and write brief.json. Step 1.",
    "path": "skills/brief-intake/SKILL.md"
   },
   {
@@ -61,7 +64,8 @@
     "file_write_run"
    ],
    "human_approval": true,
-   "description": "Find (or check) the brand's competitors and every link where their content lives - website, Instagram, Facebook page, YouTube channel, Meta Ad Library and Google Ads Transparency pages. Step 2; needs user approval.",
+   "track_status": "scope",
+   "description": "Find and seek approval for relevant competitors and product links. For launch require 3-5 or ask about adding brands. Step 2.",
    "path": "skills/competitor-discovery/SKILL.md"
   },
   {
@@ -77,6 +81,7 @@
    ],
    "outputs": [
     "creatives.json",
+    "roster.json",
     "media/"
    ],
    "schemas": [
@@ -100,9 +105,10 @@
     "file_write_run"
    ],
    "human_approval": false,
+   "track_status": "ready",
    "parallel": "per competitor",
    "worker": "agents/collector.md",
-   "description": "Collect the strongest recent creatives (paid ads and organic posts, photo and video) for each approved competitor plus the brand's own as a baseline, with selection evidence, media, 1-2 fps video frames, cut times and transcripts. Step 3.",
+   "description": "Collect scored creatives by kind for approved competitors and the brand where the track allows it, plus each brand's full sourced activity roster. Step 3.",
    "path": "skills/creative-collection/SKILL.md"
   },
   {
@@ -144,12 +150,13 @@
     "file_write_run"
    ],
    "human_approval": false,
+   "track_status": "ready",
    "parallel": "per creative: 2 analysts (B, S) + 1 checker, then a resolver",
    "worker": [
     "agents/analyst.md",
     "agents/checker.md"
    ],
-   "description": "Analyse one creative on the 54 benchmark parameters - evidence first, measured facts before eye judgement - for each the evidence, finding, option and where it sits (shot for video, layer, assets); a Business analyst and a Style analyst split the work and an independent checker re-reads it. Step 4; run per creative.",
+   "description": "Analyse ad, organic and labelled draft creatives with two analysts and an independent checker; pack shots and site pages are never scored as ads. Step 4.",
    "path": "skills/creative-analysis/SKILL.md"
   },
   {
@@ -186,7 +193,8 @@
     "file_write_run"
    ],
    "human_approval": false,
-   "description": "Turn analyses into a cohort-aware benchmark and decision brief - table stakes, differentiators, white space, a double-down/fix/test/stop summary and 2-3 test cards. Step 5.",
+   "track_status": "ready",
+   "description": "Build mode-aware stats, decision candidates and synthesis: brand comparison for benchmark/partial, market-only Must-haves/Ownable spaces for launch, with unlock gates. Step 5.",
    "path": "skills/benchmark-synthesis/SKILL.md"
   },
   {
@@ -202,9 +210,7 @@
     "analysis/"
    ],
    "outputs": [
-    "recommendations.json",
-    "report.md",
-    "creative_notes.md"
+    "recommendations.json"
    ],
    "schemas": [
     "recommendations.schema.json"
@@ -220,7 +226,8 @@
     "file_write_run"
    ],
    "human_approval": false,
-   "description": "Recommend content ideas for the brand on the same benchmark parameters, based on competitor patterns and gaps, and write the final benchmark report. Step 6.",
+   "track_status": "ready",
+   "description": "Write 4-6 grounded content ideas for the track, including Before-you-advertise actions for partial and a make-order launch plan with proof tags. Step 6.",
    "path": "skills/content-recommendation/SKILL.md"
   },
   {
@@ -244,8 +251,9 @@
    "outputs": [
     "report_content.json",
     "media/logos/",
-    "report.html",
-    "report_detailed.html"
+    "report_summary.html",
+    "report_detailed.html",
+    "activity_calendar.xlsx"
    ],
    "schemas": [
     "report_content.schema.json"
@@ -265,7 +273,8 @@
     "file_write_run"
    ],
    "human_approval": false,
-   "description": "Turn the finished analysis into two client-ready HTML reports - a summary report and a detailed report with every creative's 54 findings - by writing report_content.json and rendering it with the report kit. Step 7.",
+   "track_status": "ready",
+   "description": "Write report_content.json and render the seven-section summary and detailed HTML for the track, with appendices and the activity calendar. Step 7.",
    "path": "skills/report-document/SKILL.md"
   },
   {
@@ -302,7 +311,8 @@
     "file_write_run"
    ],
    "human_approval": false,
-   "description": "Check the finished run before calling it done - ids, counts and evidence agree across files, every recommendation is grounded, links open, nothing is guessed - fix what fails and record the review. Step 8.",
+   "track_status": "ready",
+   "description": "Run tracked review checks, manual 1280/390 visual checks and calendar inspection, fix failures and record review.json before handover. Step 8.",
    "path": "skills/report-review/SKILL.md"
   }
  ]

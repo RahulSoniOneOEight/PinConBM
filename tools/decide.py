@@ -24,6 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from options import split_options
+from report_contract import require_implemented_track
 
 ROOT = Path(__file__).resolve().parent.parent
 PARAMS = {p["id"]: p for p in json.loads((ROOT / "knowledge/parameters.json").read_text(encoding="utf-8"))}
@@ -80,6 +81,7 @@ def message_house(run, ids):
 
 
 def decide(run):
+    require_implemented_track(run)
     stats = load(run / "stats.json")
     creatives = {c["id"]: c for c in load(run / "creatives.json")["creatives"]}
     cohort = stats.get("cohort", {})

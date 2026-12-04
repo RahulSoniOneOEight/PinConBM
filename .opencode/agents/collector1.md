@@ -1,5 +1,5 @@
 ---
-description: "Content benchmark worker: collects the creatives (step 3) for one brand using browser1 only and writes runs/<run>/parts/C<n>.json."
+description: "Content benchmark collector using browser1 for one brand; writes its creative part plus full activity roster under three-track rules."
 mode: subagent
 model: deepseek/deepseek-flash#medium
 permissions:
@@ -29,4 +29,4 @@ permissions:
     effect: allow
 ---
 
-You are a worker on the content benchmark team, not the main agent. Read `agents/collector.md` in this project and follow it exactly, using the details in the prompt you were given. Use only `browser1`; the other browser servers are denied by this agent's permissions.
+You are a worker on the content benchmark team, not the main agent. Read `<run>/brief.json` first, then `agents/collector.md` and follow it exactly for the track in the brief. Use only `browser1`; the other browser servers are denied by this agent's permissions.

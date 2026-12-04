@@ -1,0 +1,457 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tracked report content",
+  "description": "What report-document writes for an explicit benchmark/partial/launch run; tools/render_tracked.py renders report_summary.html and report_detailed.html.",
+  "type": "object",
+  "$defs": {
+    "ids": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^C\\d+-\\d+$"},
+      "minItems": 1
+    },
+    "stat": {
+      "type": "object",
+      "properties": {
+        "option": {"type": "string"},
+        "n": {"type": "integer", "minimum": 0},
+        "of": {"type": "integer", "minimum": 1},
+        "group": {"enum": ["market", "brand"]}
+      },
+      "required": ["option", "n", "of", "group"],
+      "additionalProperties": false
+    },
+    "finding": {
+      "type": "object",
+      "properties": {
+        "headline": {"type": "string", "maxLength": 90},
+        "stat": {
+          "type": "object",
+          "properties": {
+            "value": {"type": "string"},
+            "of": {"type": ["integer", "null"]},
+            "suffix": {"type": "string"},
+            "label": {"type": "string"}
+          },
+          "required": ["value", "label"],
+          "additionalProperties": false
+        },
+        "key_line": {"type": "string"},
+        "highlight": {"type": "string"},
+        "detail": {"type": "string"},
+        "creatives": {"$ref": "#/$defs/ids"},
+        "icon": {"type": "string"}
+      },
+      "required": ["headline", "stat", "key_line", "highlight", "detail", "creatives", "icon"],
+      "additionalProperties": false
+    },
+    "action_item": {
+      "type": "object",
+      "properties": {
+        "text": {"type": "string", "minLength": 1},
+        "evidence": {"type": "array", "items": {"type": "string"}},
+        "parameter": {"type": "string", "pattern": "^[BS][0-9]{2}$"},
+        "proof": {"type": "string"},
+        "make": {"type": "string"}
+      },
+      "required": ["text"],
+      "additionalProperties": false
+    },
+    "action_box": {
+      "type": "object",
+      "properties": {
+        "key": {"enum": ["double_down", "fix", "test", "stop", "must_have", "ownable", "launch_test", "avoid", "before_you_advertise"]},
+        "title": {"type": "string"},
+        "meaning": {"type": "string"},
+        "items": {"type": "array", "items": {"$ref": "#/$defs/action_item"}}
+      },
+      "required": ["key", "title", "meaning", "items"],
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "version": {"const": 3},
+    "mode": {"enum": ["benchmark", "partial", "launch"]},
+    "hero": {
+      "type": "object",
+      "properties": {
+        "title": {"type": "string"},
+        "subtitle": {"type": "string"},
+        "badge": {"type": "string"},
+        "collage_note": {"type": "string"}
+      },
+      "required": ["title", "badge"],
+      "additionalProperties": false
+    },
+    "glance": {
+      "type": "object",
+      "properties": {
+        "lede": {"type": "string"},
+        "confidence": {"type": "string"},
+        "items": {
+          "type": "array", "minItems": 3, "maxItems": 6,
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {"type": "string"},
+              "text": {"type": "string"},
+              "icon": {"type": "string"},
+              "creatives": {"type": "array", "items": {"type": "string"}}
+            },
+            "required": ["label", "text"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["lede", "confidence", "items"],
+      "additionalProperties": false
+    },
+    "actions": {
+      "type": "object",
+      "properties": {
+        "lede": {"type": "string"},
+        "boxes": {"type": "array", "items": {"$ref": "#/$defs/action_box"}},
+        "tests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "class": {"enum": ["proven", "adjacent", "experimental"]},
+              "priority": {"type": "string"},
+              "hypothesis": {"type": "string"},
+              "tension": {"type": "string"},
+              "job": {"type": "string"},
+              "heart": {"type": "string"},
+              "control": {"type": "string"},
+              "variant_a": {"type": "string"},
+              "variant_b": {"type": "string"},
+              "metric": {"type": "string"},
+              "guardrail": {"type": "string"},
+              "evidence": {"type": "array", "items": {"type": "string"}}
+            },
+            "required": ["class", "hypothesis", "tension", "variant_a", "variant_b", "metric", "guardrail"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["lede", "boxes"],
+      "additionalProperties": false
+    },
+    "brief": {
+      "type": "object",
+      "properties": {
+        "paragraphs": {"type": "array", "items": {"type": "string"}},
+        "comparability": {"type": "string"},
+        "method_note": {"type": "string"}
+      },
+      "required": ["paragraphs", "method_note"],
+      "additionalProperties": false
+    },
+    "plan_card": {
+      "type": "object",
+      "properties": {
+        "title": {"type": "string"},
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {"label": {"type": "string"}, "value": {"type": "string"}},
+            "required": ["label", "value"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["title", "rows"],
+      "additionalProperties": false
+    },
+    "brand_material": {
+      "type": "object",
+      "properties": {
+        "lede": {"type": "string"},
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {"type": "string", "pattern": "^C\\d+-\\d+$"},
+              "kind": {"enum": ["ad", "organic", "pack_shot", "site_page", "draft"]},
+              "date": {"type": "string"},
+              "scored_on": {"type": "string"}
+            },
+            "required": ["id", "kind", "date", "scored_on"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["lede", "rows"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "creative": {"type": "string"},
+          "n": {"type": "integer", "minimum": 1, "maximum": 6},
+          "x": {"type": "number", "minimum": 0, "maximum": 1},
+          "y": {"type": "number", "minimum": 0, "maximum": 1},
+          "kind": {"enum": ["problem", "note"]},
+          "title": {"type": "string"},
+          "text": {"type": "string"}
+        },
+        "required": ["creative", "n", "x", "y", "kind", "title", "text"],
+        "additionalProperties": false
+      }
+    },
+    "swatches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {"type": "string"},
+          "fg": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+          "bg": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+          "ratio": {"type": "number", "minimum": 1},
+          "threshold": {"enum": [3, 4.5]}
+        },
+        "required": ["label", "fg", "bg", "ratio", "threshold"],
+        "additionalProperties": false
+      }
+    },
+    "findings": {
+      "type": "object",
+      "properties": {
+        "lede": {"type": "string"},
+        "items": {"type": "array", "minItems": 3, "maxItems": 7, "items": {"$ref": "#/$defs/finding"}}
+      },
+      "required": ["lede", "items"],
+      "additionalProperties": false
+    },
+    "competitors": {
+      "type": "object",
+      "properties": {
+        "lede": {"type": "string"},
+        "selection_rule": {"type": "string"},
+        "creative_rule": {"type": "string"},
+        "gaps": {"type": "array", "items": {"type": "string"}}
+      },
+      "required": ["lede", "selection_rule", "creative_rule"],
+      "additionalProperties": false
+    },
+    "scorecard": {
+      "type": "object",
+      "properties": {
+        "lede": {"type": "string"},
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "parameter": {"type": "string", "pattern": "^[BS][0-9]{2}$"},
+              "status": {"enum": ["ahead", "parity", "different", "behind", "not_covered"]},
+              "market": {"type": "string"},
+              "brand": {"type": "string"},
+              "meaning": {"type": "string"},
+              "stats": {"type": "array", "items": {"$ref": "#/$defs/stat"}},
+              "creatives": {"type": "array", "items": {"type": "string"}}
+            },
+            "required": ["parameter", "status", "market", "brand", "meaning", "stats", "creatives"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["lede", "rows"],
+      "additionalProperties": false
+    },
+    "market_standards": {
+      "type": "object",
+      "properties": {
+        "lede": {"type": "string"},
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "parameter": {"type": "string", "pattern": "^[BS][0-9]{2}$"},
+              "option": {"type": "string"},
+              "class": {"enum": ["market_standard", "common", "rare", "insufficient"]},
+              "plan_fit": {"enum": ["planned", "not_decided", "conflicts"]},
+              "meaning": {"type": "string"},
+              "stats": {"type": "array", "items": {"$ref": "#/$defs/stat"}},
+              "creatives": {"type": "array", "items": {"type": "string"}}
+            },
+            "required": ["parameter", "option", "class", "plan_fit", "meaning", "stats", "creatives"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["lede", "rows"],
+      "additionalProperties": false
+    },
+    "positioning_map": {
+      "type": "object",
+      "properties": {
+        "reason": {"type": "string"},
+        "x": {
+          "type": "object",
+          "properties": {"label": {"type": "string"}, "low": {"type": "string"}, "high": {"type": "string"}},
+          "required": ["label", "low", "high"], "additionalProperties": false
+        },
+        "y": {
+          "type": "object",
+          "properties": {"label": {"type": "string"}, "low": {"type": "string"}, "high": {"type": "string"}},
+          "required": ["label", "low", "high"], "additionalProperties": false
+        },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "properties": {
+              "brand": {"type": "string"},
+              "x": {"type": "number", "minimum": 0, "maximum": 1},
+              "y": {"type": "number", "minimum": 0, "maximum": 1},
+              "planned": {"type": "boolean"}
+            },
+            "required": ["brand", "x", "y"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["reason", "x", "y", "points"],
+      "additionalProperties": false
+    },
+    "pack_check": {
+      "type": "object",
+      "properties": {
+        "lede": {"type": "string"},
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {"type": "string"},
+              "image": {"type": "string", "description": "Run-relative pack image for the strip"},
+              "logo_legibility": {"type": "string"},
+              "name_legibility": {"type": "string"},
+              "shelf_standout": {"type": "string"},
+              "brand_cues": {"type": "string"},
+              "proof_on_pack": {"type": "string"},
+              "result": {"enum": ["pass", "check", "not_visible"]}
+            },
+            "required": ["name", "logo_legibility", "name_legibility", "shelf_standout", "brand_cues", "proof_on_pack", "result"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["lede", "rows"],
+      "additionalProperties": false
+    },
+    "competitor_notes": {
+      "type": "object",
+      "properties": {
+        "summary": {"type": "string"},
+        "brands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {"type": "string"},
+              "strategy": {"type": "string"},
+              "repeats": {"type": "array", "items": {"type": "string"}},
+              "standout": {
+                "type": "object",
+                "properties": {"creative": {"type": "string"}, "why": {"type": "string"}},
+                "required": ["creative", "why"],
+                "additionalProperties": false
+              },
+              "does_not": {"type": "array", "items": {"type": "string"}},
+              "take": {"type": "string"},
+              "avoid": {"type": "string"}
+            },
+            "required": ["name", "strategy", "repeats", "standout", "does_not"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["summary", "brands"],
+      "additionalProperties": false
+    },
+    "ideas": {
+      "type": "object",
+      "properties": {
+        "lede": {"type": "string"},
+        "items": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {"type": "string"},
+              "title": {"type": "string"},
+              "summary": {"type": "string"},
+              "why": {"type": "string"},
+              "stage": {"type": "string"},
+              "format": {"type": "string"},
+              "hook": {"type": "string"},
+              "proof": {"type": "string"},
+              "serves": {"type": "string"},
+              "test": {"type": "string"},
+              "creatives": {"type": "array", "items": {"type": "string"}}
+            },
+            "required": ["type", "title", "why", "stage", "format", "hook"],
+            "additionalProperties": false
+          }
+        },
+        "weeks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {"type": "string"},
+              "text": {"type": "string"}
+            },
+            "required": ["label", "text"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["lede", "items"],
+      "additionalProperties": false
+    },
+    "gallery_lede": {"type": "string"},
+    "why_selected": {"type": "object", "additionalProperties": {"type": "string"}},
+    "creatives_lede": {"type": "string"},
+    "hooks": {"type": "object", "additionalProperties": {"type": "string"}},
+    "story": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "beat": {"type": "string"},
+            "from": {"type": "number"},
+            "to": {"type": "number"},
+            "what": {"type": "string"}
+          },
+          "required": ["beat", "from", "to", "what"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "appendix": {
+      "type": "object",
+      "properties": {
+        "method": {"type": "array", "items": {"type": "string"}},
+        "coverage": {"type": "array", "items": {"type": "string"}}
+      },
+      "required": ["method", "coverage"],
+      "additionalProperties": false
+    },
+    "thumbnails": {"type": "object", "additionalProperties": {"type": "string"}},
+    "logos": {"type": "object", "additionalProperties": {"type": ["string", "null"]}}
+  },
+  "required": ["version", "mode", "hero", "glance", "actions", "brief", "findings", "competitors", "competitor_notes", "ideas", "gallery_lede", "creatives_lede", "appendix"],
+  "additionalProperties": false
+}

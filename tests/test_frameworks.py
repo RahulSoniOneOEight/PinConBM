@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
-from review import coverage_issues, decision_gate_issues, test_card_issues  # noqa: E402
+from review import coverage_issues, decision_gate_issues, test_card_issues as _test_card_issues  # noqa: E402
 from validate import schema_errors  # noqa: E402
 import decision_view as dv  # noqa: E402
 
@@ -84,17 +84,17 @@ class TestCardTests(unittest.TestCase):
     def test_public_signal_metric_is_rejected(self):
         brief = dict(BRIEF, success_metric="Add-to-cart rate")
         syn = dict(SYN, test_candidates=[dict(CARD, metric="Instagram views")])
-        self.assertTrue(any("public signal" in i for i in test_card_issues(syn, brief)))
+        self.assertTrue(any("public signal" in i for i in _test_card_issues(syn, brief)))
 
     def test_three_proven_cards_are_rejected(self):
         brief = dict(BRIEF, success_metric="Add-to-cart rate")
         cards = [dict(CARD, **{"class": "proven"}) for _ in range(3)]
         syn = dict(SYN, test_candidates=cards)
-        self.assertTrue(any("all proven" in i for i in test_card_issues(syn, brief)))
+        self.assertTrue(any("all proven" in i for i in _test_card_issues(syn, brief)))
 
     def test_job_must_be_named_when_brief_has_jobs(self):
         brief = dict(BRIEF, success_metric="Add-to-cart rate", jobs=["Clear acne"])
-        self.assertTrue(any("no job" in i for i in test_card_issues(SYN, brief)))
+        self.assertTrue(any("no job" in i for i in _test_card_issues(SYN, brief)))
 
 
 class CoverageTests(unittest.TestCase):

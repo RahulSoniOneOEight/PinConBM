@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "competitor activity roster",
+  "description": "Human-reviewed full activity roster; do not synthesize dates or sources from a creative ID.",
+  "type": "object",
+  "properties": {
+    "period_start": {"type": "string", "format": "date"},
+    "period_end": {"type": "string", "format": "date"},
+    "activities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "brand": {"type": "string", "minLength": 1},
+          "activity": {"type": "string", "minLength": 1},
+          "type": {"type": "string", "minLength": 1},
+          "channel": {"type": "string", "minLength": 1},
+          "paid_or_organic": {"enum": ["Paid", "Organic", "Own site"]},
+          "signal": {"type": "string"},
+          "creative_ids": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"type": "string", "pattern": "^C[0-9]+-[0-9]+$"}
+          },
+          "date_precision": {"enum": ["day", "month", "unknown"]},
+          "start_date": {"type": ["string", "null"], "format": "date"},
+          "end_date": {"type": ["string", "null"], "format": "date"},
+          "ongoing": {"type": "boolean"},
+          "date_basis": {"type": "string", "minLength": 1},
+          "source_url": {"type": "string", "pattern": "^https?://"},
+          "note": {"type": "string"}
+        },
+        "required": [
+          "brand", "activity", "type", "channel", "paid_or_organic",
+          "date_precision", "start_date", "end_date", "ongoing", "date_basis",
+          "source_url"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["period_start", "period_end", "activities"],
+  "additionalProperties": false
+}

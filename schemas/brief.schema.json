@@ -3,6 +3,70 @@
  "title": "brief",
  "type": "object",
  "properties": {
+  "mode": {
+   "enum": ["benchmark", "partial", "launch"],
+   "description": "Chosen once at scope. Tracked runs use the three-track collection, stats, report and review path; legacy briefs omit it."
+  },
+  "mode_reason": {
+   "type": "string",
+   "minLength": 1,
+   "description": "The observed brand material and date-window evidence supporting the track."
+  },
+  "scope_date": {
+   "type": "string",
+   "format": "date",
+   "description": "Date the product-specific brand material was checked."
+  },
+  "scope_sources": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {"type": "string", "pattern": "^https?://"},
+   "description": "Public pages searched at scope, even if no creatives were found."
+  },
+  "scope_evidence": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "kind": {"enum": ["paid_ad", "organic_post", "old_creative", "draft", "pack_shot", "site_page", "logo"]},
+     "product_match": {"enum": ["this_product", "other_product", "unknown"]},
+     "source_url": {"type": "string", "pattern": "^https?://"},
+     "published": {"type": "string", "format": "date"},
+     "active": {"type": "boolean"}
+    },
+    "required": ["kind", "product_match", "source_url"],
+    "additionalProperties": false
+   }
+  },
+  "mode_selected_by_user": {
+   "type": "boolean",
+   "description": "Client chose partial or launch when pack/logo-only evidence makes both tracks plausible."
+  },
+  "price": {
+   "type": ["string", "number"],
+   "description": "Quoted by the client or observed on the brand's site; 'not given' when unknown."
+  },
+  "where_sold": {
+   "type": "string"
+  },
+  "audience": {
+   "type": "string"
+  },
+  "plan": {
+   "type": "object",
+   "properties": {
+    "promise": {"type": "string"},
+    "proof": {"type": "array", "items": {"type": "string"}},
+    "assets": {"type": "array", "items": {"type": "string"}},
+    "channels": {"type": "array", "items": {"type": "string"}},
+    "budget_level": {"enum": ["organic", "small paid", "full launch", "not given"]},
+    "launch_window": {"type": "string"},
+    "tone": {"type": "string"},
+    "no_go": {"type": "array", "items": {"type": "string"}}
+   },
+   "additionalProperties": false
+  },
   "brand": {
    "type": "string"
   },
@@ -75,7 +139,7 @@
   },
   "brand_creatives": {
    "type": "integer",
-   "minimum": 1,
+   "minimum": 0,
    "maximum": 10,
    "description": "The brand's own creatives collected as the baseline (default 5)"
   },
@@ -183,5 +247,11 @@
   "time_window_days",
   "creatives_per_competitor"
  ],
- "additionalProperties": false
+ "additionalProperties": false,
+ "allOf": [
+  {
+   "if": {"required": ["mode"]},
+   "then": {"required": ["mode_reason", "scope_date", "scope_sources", "scope_evidence"]}
+  }
+ ]
 }

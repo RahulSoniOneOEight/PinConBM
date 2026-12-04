@@ -1,9 +1,20 @@
 ---
 name: creative-analysis
-description: Analyse one creative on the 54 benchmark parameters - evidence first, measured facts before eye judgement - for each the evidence, finding, option and where it sits (shot for video, layer, assets); a Business analyst and a Style analyst split the work and an independent checker re-reads it. Step 4; run per creative.
+description: Analyse ad, organic and labelled draft creatives with two analysts and an independent checker; pack shots and site pages are never scored as ads. Step 4.
 ---
 
 # Creative analysis
+
+## Track boundary
+Read `brief.json` → `mode` and `docs/report/REPORT_TRACKS.md` §§4–6
+before assigning a creative. Only creatives with `kind` `ad`, `organic` or
+`draft` are analysed. Never analyse a `pack_shot` or `site_page`; pack and
+logo checks are a separate non-ad strip (`REPORT_TRACKS.md` §6). Launch has
+no `C0` analysis. A draft is analysed only if labelled "Draft, not yet
+live"; it is a draft, not proof of a live ad. Missing brand material is
+**Not covered**, never a failed score. Competitor ads/posts use the same
+fixed 54-parameter yardstick in every track. The checker works
+independently on scored creatives and never reads the analyst's files.
 
 ## Goal
 One file `analysis/<creative id>.json` per creative (`"version": 2`), filled the same way as the manual Creative Analysis sheet, every visible finding backed by evidence and checked by a second, independent reading.
@@ -67,4 +78,4 @@ Read `knowledge/parameters.md` (or `parameters.json`), `knowledge/breakdown.json
 - Judge only what is in the creative, its copy and its measures; no outside assumptions about the brand.
 - Measured facts beat eye judgement. If the frames clearly contradict a measure (e.g. OCR misread a word), say so in the finding and quote what the frame shows.
 - Without a transcript, audio cannot be judged: for S24 and audio lines write only what is visible (captions, a music sticker) or set `visible: false`.
-- Brand creatives (`C0-…`) are analysed exactly like competitor creatives.
+- In legacy runs only, brand creatives (`C0-…`) are analysed exactly like competitor creatives.

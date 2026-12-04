@@ -26,7 +26,17 @@ def part_problems(run, n, names):
     if not part.exists():
         return [f"parts/C{n}.json missing ({names[n]})"], []
     data = json.loads(part.read_text(encoding="utf-8"))
-    problems = [f"parts/C{n}.json {e}" for e in schema_errors(data, "creatives")]
+    try:
+        tracked = bool(json.loads((run / "brief.json").read_text(encoding="utf-8")).get("mode"))
+    except FileNotFoundError:
+        tracked = False
+    problems = []
+    for c in data.get("creatives", []):
+        if "kind" not in c and not tracked:
+            c["kind"] = "ad" if c.get("paid_or_organic") == "Paid" else "organic"
+        if tracked and "kind" not in c:
+            problems.append(f"parts/C{n}.json: {c.get('id', '?')} has no kind")
+    problems += [f"parts/C{n}.json {e}" for e in schema_errors(data, "creatives")]
     for c in data.get("creatives", []):
         cid = c.get("id", "?")
         if not cid.startswith(f"C{n}-"):
@@ -44,7 +54,17 @@ def part_problems(run, n, names):
 def problems_and_creatives(run):
     names = brand_names(run)
     problems, creatives = [], []
+    tracked = (run / "brief.json").exists() and \
+        json.loads((run / "brief.json").read_text(encoding="utf-8")).get("mode")
+    expected = None
+    if tracked:
+        from tracked_run import assembly_plan
+        expected = set(assembly_plan(run))
     for n in sorted(names, key=lambda k: (k == 0, k)):
+        if expected is not None and n not in expected:
+            if (run / "parts" / f"C{n}.json").exists():
+                problems.append(f"parts/C{n}.json is outside this track's scope")
+            continue
         p, c = part_problems(run, n, names)
         problems += p
         creatives += c

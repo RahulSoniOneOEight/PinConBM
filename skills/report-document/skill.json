@@ -19,8 +19,9 @@
  "outputs": [
   "report_content.json",
   "media/logos/",
-  "report.html",
-  "report_detailed.html"
+  "report_summary.html",
+  "report_detailed.html",
+  "activity_calendar.xlsx"
  ],
  "schemas": [
   "report_content.schema.json"
@@ -39,5 +40,6 @@
   "internet_read",
   "file_write_run"
  ],
- "human_approval": false
+  "human_approval": false,
+  "track_status": "ready"
 }

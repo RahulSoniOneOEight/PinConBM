@@ -20,6 +20,7 @@ from report_kit import kit  # noqa: E402
 from options import split_options  # noqa: E402
 from report_text import with_caveat  # noqa: E402
 import decision_view as dv  # noqa: E402
+from report_contract import require_implemented_track  # noqa: E402
 
 PARAMS = {p["id"]: p for p in json.loads((ROOT / "knowledge/parameters.json").read_text(encoding="utf-8"))}
 PHOTO_FORMATS = {"Image", "Carousel"}
@@ -449,6 +450,7 @@ def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     run = Path(sys.argv[1]).resolve()
+    require_implemented_track(run)
     rep = Report(run)
     for name, layout, detailed in (("report.html", "pincon_benchmark_summary.html.j2", False),
                                    ("report_detailed.html", "pincon_benchmark_detailed.html.j2", True)):

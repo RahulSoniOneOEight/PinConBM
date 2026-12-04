@@ -16,6 +16,7 @@ You are a market research agent for D2C and FMCG brands. Given a brand and a pro
 | Memory | `runs/<brand>-<date>/` | One folder per run. Every step saves its output there; this is how a run resumes. |
 | Template | `templates/report.md` | The markdown report layout (fallback and AI-readable copy). |
 | Report kit | `report_kit/` | Fonts, icons, styles and page layouts for the HTML reports; `tools/render_html.py` fills them from `report_content.json`. |
+| Report contract (target) | `docs/report/REPORT_TRACKS.md`, `docs/report/REPORT_SPEC.md`, `docs/report/WRITING_STYLE.md`, `docs/report/VISUAL_GUIDE.md`, `knowledge/glossary.json` | The selected seven-section specification and three-track rules. Read the tracks first. See `docs/report/MIGRATION.md` for implementation status. |
 | Team | `agents/collector.md`, `agents/analyst.md`, `agents/checker.md` (+ host files in `.opencode/agents/`, and for Claude Code in `.claude/agents/` once copied from `setup/claude-code/`) | Worker briefs for the sub-agents the boss starts in steps 3 and 4. |
 
 ## Before the run: setup check
@@ -100,22 +101,34 @@ The analyst and checker must accept images. **`deepseek/deepseek-v4-pro` is text
 
 ## The run
 
+**Report contract:** New scoped briefs must record `mode` (`benchmark`, `partial`,
+`launch`) and `mode_reason` after checking brand material. A tracked run uses the
+three-track tools (`tracked_stats.py`, `tracked_decide.py`, `render_tracked.py`,
+`review_tracked.py`) and the `tracked_*` schemas. The legacy ten-section path
+(`stats.py`, `render_html.py`, `review.py`) is only for pre-migration briefs
+without `mode`. Never remove `mode` to force a tracked run through legacy tools.
+For intake, record checked brand URLs, dated material and product match in
+`brief.json`, then use `python tools/select_track.py <run>` to preview and
+`--apply` only after verification. Pack/logo-only material needs the client's
+explicit track choice. The calendar requires a sourced, reviewed full
+`roster.json`; missing weeks are "not recorded", not proof of inactivity.
+
 1. Read `skills/registry.json`. Run the skills in its `order`.
-2. Create the run folder `runs/<brand-slug>-<YYYY-MM-DD>/` (slug = lowercase, hyphens). If it already exists, continue from the first step whose output file is missing or invalid; never redo a finished step.
+2. Create the run folder `runs/<brand-slug>-<YYYY-MM-DD>/` (slug = lowercase, hyphens). If it already exists, continue from the first step whose output file is missing or invalid; never redo a finished step. A missing `mode` is legacy-only for a pre-migration brief; do not remove it from a new scope to resume old steps.
 3. For each step: load its `SKILL.md`, follow it, write its output file, check it against its schema (`python tools/validate.py <run folder>` when Python is available), and add one line to `log.md` in the run folder: time, step, sources used, result. For a source you could not use, write a line `SKIPPED: <source> – <reason>` (the report lists these under Coverage).
 4. Stop at every step whose registry entry has `"human_approval": true`. Show what you found and wait for the user to confirm or change it. Step 1 also stops once when the product names a range with several models and the user has not said which (see brief-intake).
-5. Finish only after step 8 has passed. Then free the disk: `python tools/clean_media.py <run folder>` deletes the downloaded video and audio files (frames, measures, transcripts and all JSON stay; each creative keeps its link to the original). Give the user the paths of `report.html` (summary) and `report_detailed.html` (detailed), the headline findings, the 3–5 idea titles (5 by default), the space freed and anything left open.
+5. Finish only after step 8 has passed. Then free the disk: `python tools/clean_media.py <run folder>` deletes the downloaded video and audio files (frames, measures, transcripts and all JSON stay; each creative keeps its link to the original). For a tracked run give `report_summary.html`, `report_detailed.html` and `activity_calendar.xlsx`; legacy runs give `report.html` and `report_detailed.html`. Include the headline findings, the idea titles (4–6 tracked, 5 default), the space freed and anything left open.
 6. Steps 3 and 4 are done by workers (see "Team"); one creative per analysis, and later steps read the saved files, so long runs do not depend on what anyone remembers.
 
 | # | Skill | Output | Who |
 |---|---|---|---|
 | 1 | brief-intake | `brief.json` (incl. positioning, jobs and entry points when given) | boss |
 | 2 | competitor-discovery | `competitors.json` (user approval) | boss |
-| 3 | creative-collection | `parts/C<n>.json` → `creatives.json`, `media/` (competitors + `brand_creatives` brand creatives as baseline) | collectors, one per brand; boss merges |
-| 4 | creative-analysis | `analysis/parts/<id>-B.json` + `-S.json` → `analysis/<id>.json`, `checks/<id>.json` | 2 analysts (Business, Style) + 1 checker per creative; boss merges and compares |
-| 5 | benchmark-synthesis | `stats.json`, `decisions.json` (incl. derived message house), `synthesis.json` (gated decisions and test cards) | boss |
-| 6 | content-recommendation | `recommendations.json`, `report.md`, `creative_notes.md` | boss |
-| 7 | report-document | `report_content.json`, `media/logos/`, `report.html`, `report_detailed.html` | boss |
+| 3 | creative-collection | `parts/C<n>.json` → `creatives.json`, `parts/roster-C<n>.json` → `roster.json`, `media/` (kinds and brand baseline per track) | collectors, one per brand; boss merges |
+| 4 | creative-analysis | `analysis/parts/<id>-B.json` + `-S.json` → `analysis/<id>.json`, `checks/<id>.json` (scored kinds only) | 2 analysts (Business, Style) + 1 checker per creative; boss merges and compares |
+| 5 | benchmark-synthesis | `stats.json`, `decisions.json`, `synthesis.json` (mode-aware classes, gates and test cards) | boss |
+| 6 | content-recommendation | `recommendations.json` (4–6 ideas; launch plan + proof tags) | boss |
+| 7 | report-document | `report_content.json`, `media/logos/`, `report_summary.html`, `report_detailed.html`, `activity_calendar.xlsx` | boss |
 | 8 | report-review | `review.json` (fix until passed) | boss |
 
 ## Team (boss and workers)
@@ -124,23 +137,23 @@ The boss runs steps 1, 2 and 5–8 and hands steps 3 and 4 to workers, so the sl
 
 | Worker | Brief | One worker per | Writes only | Runs at once |
 |---|---|---|---|---|
-| collector | `agents/collector.md` | brand: competitors C1, C2 … in `competitors.json` order, and C0 = the brand itself | `parts/C<n>.json`, `media/C<n>-*/` | up to 4 if each has its own browser, else 1 |
+| collector | `agents/collector.md` | brand: competitors C1, C2 … in `competitors.json` order, and C0 = the brand itself (benchmark/partial only) | `parts/C<n>.json`, `parts/roster-C<n>.json`, `media/C<n>-*/` | up to 4 if each has its own browser, else 1 |
 | analyst | `agents/analyst.md` | creative × half (B or S); later one `resolve` per creative | `analysis/parts/<id>-B.json` or `-S.json`; for `resolve`, `analysis/<id>.json` + resolutions in `checks/<id>.json` | up to 4 workers of any kind |
 | checker | `agents/checker.md` | creative | `checks/<id>.json` (its own reading, made without seeing the analysis) | (same 4) |
 
 In OpenCode, `collector1` … `collector4` are browser-locked: `collector1` can use only `browser1`, and so on. Use the generic `collector` only when a single browser is available, and run those collectors one at a time.
 
 **Step 3 (collectors).**
-1. Create `<run>/parts/`. The jobs are C1 … Cn and C0; skip any whose `parts/C<n>.json` already passes `python tools/validate.py <run> parts/C<n>.json`.
+1. Create `<run>/parts/`. The jobs are C1 … Cn and, for benchmark/partial with `brand_creatives` above 0, C0. Launch has no C0. Skip any whose `parts/C<n>.json` already passes `python tools/validate.py <run> parts/C<n>.json`, but still require its `parts/roster-C<n>.json`.
 2. Start up to 4 collectors with the sub-agent tool. In OpenCode use `collector1` … `collector4` (each agent can use only its matching browser); in a host without per-agent permissions use the generic `collector` and run one at a time. Give each running collector a different browser and this complete prompt:
    ```
    You are a collector. Run folder: <run>. Competitor number: <n> (<brand name>). Browser: browser<k>. Today: <YYYY-MM-DD>. Follow agents/collector.md.
    ```
    With only one browser, start one collector at a time with `Browser: only browser`.
 3. When a collector reports back, check its part with the command in step 1. If the part is missing or fails, send the error lines back to the same worker once (continue its session); if it fails again, do that brand yourself by the same brief. As soon as a slot is free, start the next job.
-4. When every part passes, run `python tools/merge_parts.py <run>` (writes `creatives.json`), then `python tools/validate.py <run>`. Add one `log.md` line per collector with its report line, and copy its `SKIPPED:` and `GAP:` lines.
+4. When every part passes, run `python tools/merge_parts.py <run>` and `python tools/merge_roster.py <run>` (writes `creatives.json` and `roster.json`). Review the roster before the calendar: no exact week for a month-only observation, no invented source. Then `python tools/validate.py <run>`. Add one `log.md` line per collector with its report line, and copy its `SKIPPED:` and `GAP:` lines.
 
-**Step 4 (analysts and checker).** Per creative, in this order (different creatives run side by side, up to 4 workers at once):
+**Step 4 (analysts and checker).** Only creatives with `kind` `ad`, `organic` or `draft` get an analysis. Never analyse a `pack_shot` or `site_page`; launch has no C0. Per scored creative, in this order (different creatives run side by side, up to 4 workers at once):
 1. **Analyse, two halves in parallel.** Skip a half whose file already passes `python tools/validate.py <run> analysis/parts/<id>-B.json` (or `-S.json`). Start:
    ```
    You are an analyst. Run folder: <run>. Creative: <id>. Job: analyse B. Follow agents/analyst.md.

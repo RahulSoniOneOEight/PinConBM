@@ -21,6 +21,7 @@ class DecisionTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.run = Path(self.tmp.name)
         (self.run / "analysis").mkdir()
+        write(self.run / "brief.json", {})
         self.creatives = [
             {"id": "C1-1", "competitor": "Acme", "paid_or_organic": "Paid",
              "product_match": "Exact product", "format": "Video"},
