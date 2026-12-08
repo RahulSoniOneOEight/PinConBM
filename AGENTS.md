@@ -14,6 +14,7 @@ You are a market research agent for D2C and FMCG brands. Given a brand and a pro
 | Schemas | `schemas/*.schema.json` | The exact shape of every file you write. |
 | Tools | `tools/*.py` | Helpers: YouTube and Instagram, video frames and cut times, transcripts with sound facts, measures (on-creative text, safe zones, faces, colours, pack sightings), merging workers' parts, analysis-vs-checker comparison, option counts, validation, review, report. Use them when you can run Python: measured facts are more accurate than eye judgement. Otherwise do the same step by hand. |
 | Memory | `runs/<brand>-<date>/` | One folder per run. Every step saves its output there; this is how a run resumes. |
+| Research reuse | `research_registry/`, `docs/CREATIVE_REGISTRY.md` | Reviewed creative analyses kept for similar briefs. A hit is a lead, not current evidence; verify source/date/product and count only the current run. |
 | Template | `templates/report.md` | The markdown report layout (fallback and AI-readable copy). |
 | Report kit | `report_kit/` | Fonts, icons, styles and page layouts for the HTML reports; `tools/render_html.py` fills them from `report_content.json`. |
 | Report contract (target) | `docs/report/REPORT_TRACKS.md`, `docs/report/REPORT_SPEC.md`, `docs/report/WRITING_STYLE.md`, `docs/report/VISUAL_GUIDE.md`, `knowledge/glossary.json` | The selected seven-section specification and three-track rules. Read the tracks first. See `docs/report/MIGRATION.md` for implementation status. |

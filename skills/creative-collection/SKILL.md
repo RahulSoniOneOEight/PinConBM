@@ -52,6 +52,8 @@ observed activity.
 ## Reuse first
 If `media/<id>/` already holds the files for a creative recorded in an earlier pass of this run, keep it and do not fetch it again.
 
+Before a new search, check `python tools/creative_registry.py search --category <category> --product-type <type>`. Registry records are **leads**, not current evidence: open the source, verify the product/format and date, and collect the current-run sample. Only current-run counts may enter the report. See `docs/CREATIVE_REGISTRY.md`.
+
 ## Which creatives to pick (selection rule)
 **Product first.** The brief is about one product, so every slot below is filled in this order of product match, and only then by popularity:
 1. **Exact product**: the competitor's `product_name` (or for the brand, the brief's product). When the brief's `product_scope` is `"range"`, any model of that product line counts (e.g. Airdopes 141 for "Airdopes").
