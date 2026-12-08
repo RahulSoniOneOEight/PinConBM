@@ -17,7 +17,7 @@ import json
 import re
 import sqlite3
 import sys
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
@@ -29,6 +29,10 @@ from validate import applies  # noqa: E402
 PARAMS = {p["id"]: p for p in json.loads((ROOT / "knowledge" / "parameters.json").read_text(encoding="utf-8"))}
 PARAMETERS_HASH = hashlib.sha256((ROOT / "knowledge" / "parameters.json").read_bytes()).hexdigest()
 DEFAULT_REGISTRY = ROOT / "registry" / "registry.sqlite"
+SCHEMA_VERSION = 2
+DEFAULT_FRESH_DAYS = 180
+DEFAULT_RETENTION_DAYS = 730
+DEFAULT_PATTERN_DAYS = 90
 TRACKING = re.compile(r"^(utm_|fbclid$|gclid$|igshid$|ref$|ref_src$|mc_cid$|mc_eid$)", re.I)
 
 SCHEMA = """
@@ -66,6 +70,7 @@ CREATE TABLE IF NOT EXISTS creatives (
   last_verified_at TEXT,
   media_fingerprint TEXT,
   status TEXT NOT NULL DEFAULT 'active',
+  merged_into TEXT,
   created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS run_creatives (
@@ -124,6 +129,32 @@ CREATE TABLE IF NOT EXISTS usage (
   created_at TEXT NOT NULL,
   PRIMARY KEY (run_id, analysis_id, used_for)
 );
+CREATE TABLE IF NOT EXISTS vocabulary (
+  kind TEXT NOT NULL,
+  value TEXT NOT NULL,
+  aliases_json TEXT NOT NULL DEFAULT '[]',
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (kind, value)
+);
+CREATE TABLE IF NOT EXISTS patterns (
+  pattern_id TEXT PRIMARY KEY,
+  category TEXT NOT NULL,
+  product_type TEXT,
+  parameter TEXT NOT NULL,
+  option TEXT NOT NULL,
+  cohort TEXT,
+  n INTEGER NOT NULL,
+  of INTEGER NOT NULL,
+  evidence_class TEXT NOT NULL,
+  run_ids_json TEXT NOT NULL DEFAULT '[]',
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'active'
+);
+CREATE TABLE IF NOT EXISTS registry_meta (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
 CREATE INDEX IF NOT EXISTS idx_creatives_category ON creatives(category);
 CREATE INDEX IF NOT EXISTS idx_creatives_product_type ON creatives(product_type);
 CREATE INDEX IF NOT EXISTS idx_creatives_format ON creatives(format);
@@ -156,6 +187,15 @@ def sha_text(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def migrate(db):
+    columns = [row[1] for row in db.execute("PRAGMA table_info(creatives)")]
+    if "merged_into" not in columns:
+        db.execute("ALTER TABLE creatives ADD COLUMN merged_into TEXT")
+    db.execute("INSERT OR REPLACE INTO registry_meta(key, value) VALUES ('schema_version', ?)",
+               (str(SCHEMA_VERSION),))
+    db.commit()
+
+
 def connect(path):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -164,6 +204,7 @@ def connect(path):
     db.execute("PRAGMA foreign_keys = ON")
     db.execute("PRAGMA journal_mode = WAL")
     db.executescript(SCHEMA)
+    migrate(db)
     return db
 
 
@@ -271,7 +312,46 @@ def normalize_label(value):
     return " ".join(str(value or "").strip().lower().split())
 
 
-def add_run(run, registry, category, tags, legacy=False, dry_run=False, source_status="unverified"):
+def ensure_vocabulary(db, category, tags, allow_new=False):
+    values = [("category", category)] + [("tag", tag) for tag in tags]
+    count = db.execute("SELECT COUNT(*) FROM vocabulary").fetchone()[0]
+    missing = []
+    for kind, value in values:
+        row = db.execute("SELECT 1 FROM vocabulary WHERE kind = ? AND value = ?", (kind, value)).fetchone()
+        if row:
+            continue
+        missing.append(f"{kind}:{value}")
+        if count == 0 or allow_new:
+            db.execute("INSERT OR IGNORE INTO vocabulary(kind, value, created_at) VALUES (?,?,?)",
+                       (kind, value, now()))
+    if missing and count and not allow_new:
+        raise RegistryError("unknown vocabulary; add it with vocab-add or pass --allow-new-vocabulary: "
+                            + ", ".join(missing))
+
+
+def vocab_add(db, kind, value, aliases=()):
+    if kind not in ("category", "tag"):
+        raise RegistryError("kind must be category or tag")
+    value = normalize_label(value)
+    if not value:
+        raise RegistryError("value must not be empty")
+    db.execute("INSERT OR IGNORE INTO vocabulary(kind, value, aliases_json, created_at) VALUES (?,?,?,?)",
+               (kind, value, json.dumps(sorted({normalize_label(a) for a in aliases if normalize_label(a)})), now()))
+    db.commit()
+    print(f"vocabulary {kind}: {value}")
+
+
+def vocab_list(db):
+    rows = db.execute("SELECT kind, value, aliases_json FROM vocabulary ORDER BY kind, value").fetchall()
+    for row in rows:
+        aliases = json.loads(row["aliases_json"])
+        print(f'{row["kind"]}: {row["value"]}' + (f' (aliases: {", ".join(aliases)})' if aliases else ""))
+    print(f"{len(rows)} vocabulary entries")
+    return 0
+
+
+def add_run(run, registry, category, tags, legacy=False, dry_run=False, source_status="unverified",
+            allow_new_vocabulary=False):
     category = normalize_label(category)
     if not category:
         raise RegistryError("category must not be empty")
@@ -305,6 +385,7 @@ def add_run(run, registry, category, tags, legacy=False, dry_run=False, source_s
                 print(f"already imported: {run.name}")
                 return 0
             raise RegistryError("run already imported with a different review hash; use a new run id")
+        ensure_vocabulary(db, category, tags, allow_new=allow_new_vocabulary)
         db.execute(
             "INSERT INTO runs(run_id, category, tags_json, manifest_json, review_hash, reviewed_at, "
             "pipeline_version, analysis_version, parameters_hash, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
@@ -393,6 +474,8 @@ def add_run(run, registry, category, tags, legacy=False, dry_run=False, source_s
         raise
     finally:
         db.close()
+    (run / "run_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n",
+                                           encoding="utf-8")
     print(f"imported {run.name}: {added} new creatives, {linked} linked, {skipped} analyses skipped")
     return 0
 
@@ -454,6 +537,12 @@ def search(db, args):
     sql = base + " WHERE " + " AND ".join(where) + " ORDER BY a.reviewed_at DESC, c.brand, c.product LIMIT ?"
     params.append(args.limit)
     rows = [dict(r) for r in db.execute(sql, params).fetchall()]
+    if not args.all_analyses:
+        latest = {}
+        for row in rows:
+            if row["record_id"] not in latest:
+                latest[row["record_id"]] = row
+        rows = list(latest.values())
     return rows
 
 
@@ -504,6 +593,10 @@ def check(db):
     integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
     if integrity != "ok":
         issues.append(f"SQLite integrity_check: {integrity}")
+    version = db.execute("SELECT value FROM registry_meta WHERE key = 'schema_version'").fetchone()
+    if not version or int(version["value"]) != SCHEMA_VERSION:
+        issues.append(f"registry schema version is {version['value'] if version else 'missing'}, "
+                      f"expected {SCHEMA_VERSION}")
     for row in db.execute("SELECT * FROM runs"):
         try:
             json.loads(row["manifest_json"])
@@ -522,6 +615,20 @@ def check(db):
             warnings.append(f'{row["record_id"]}: live source has no verification date')
         if row["source_status"] == "dead" and row["status"] == "active":
             warnings.append(f'{row["record_id"]}: dead source is still active')
+        if row["last_verified_at"] and row["status"] == "active":
+            try:
+                age = (date.today() - date.fromisoformat(row["last_verified_at"])).days
+                if age > DEFAULT_FRESH_DAYS:
+                    warnings.append(f'{row["record_id"]}: verification is {age} days old')
+            except ValueError:
+                warnings.append(f'{row["record_id"]}: invalid last_verified_at')
+        if row["status"] == "active" and row["created_at"]:
+            try:
+                age = (date.today() - date.fromisoformat(row["created_at"][:10])).days
+                if age > DEFAULT_RETENTION_DAYS:
+                    warnings.append(f'{row["record_id"]}: retention review due ({age} days old)')
+            except ValueError:
+                pass
     for row in db.execute("SELECT * FROM analyses"):
         for key in ("analysis_json", "checker_json"):
             try:
@@ -534,6 +641,15 @@ def check(db):
             issues.append(f'{row["analysis_id"]}: missing review_hash')
         if not db.execute("SELECT 1 FROM findings WHERE analysis_id = ? LIMIT 1", (row["analysis_id"],)).fetchone():
             warnings.append(f'{row["analysis_id"]}: no indexed findings')
+    for row in db.execute("SELECT * FROM patterns"):
+        if row["parameter"] not in PARAMS:
+            issues.append(f'{row["pattern_id"]}: unknown parameter {row["parameter"]}')
+        elif row["option"] not in PARAMS[row["parameter"]]["options"]:
+            issues.append(f'{row["pattern_id"]}: invalid option {row["option"]}')
+        if row["n"] > row["of"] or row["of"] < 1:
+            issues.append(f'{row["pattern_id"]}: invalid count {row["n"]} of {row["of"]}')
+        if row["status"] == "active" and row["expires_at"] < date.today().isoformat():
+            warnings.append(f'{row["pattern_id"]}: expired pattern is still active')
     for row in db.execute("SELECT source_key, COUNT(*) AS n FROM creatives GROUP BY source_key HAVING n > 1"):
         issues.append(f'duplicate source_key: {row["source_key"]} ({row["n"]})')
     for row in db.execute("SELECT media_fingerprint, COUNT(DISTINCT record_id) AS n FROM creatives "
@@ -570,17 +686,143 @@ def retire(db, record, reason):
     print(f"retired {record}: {reason}")
 
 
-def use_record(db, run_id, analysis_id, used_for):
-    row = db.execute("SELECT 1 FROM analyses WHERE analysis_id = ?", (analysis_id,)).fetchone()
+def use_record(db, run_id, analysis_id, used_for, run_folder=None):
+    row = db.execute(
+        "SELECT a.record_id, c.source_status, c.last_verified_at "
+        "FROM analyses a JOIN creatives c ON c.record_id = a.record_id "
+        "WHERE a.analysis_id = ?", (analysis_id,)).fetchone()
     if not row:
         raise RegistryError("analysis not found")
+    if row["source_status"] not in ("live", "login_wall") or not row["last_verified_at"]:
+        raise RegistryError("source must be marked live or login_wall with a verification date before reuse")
     db.execute("INSERT OR REPLACE INTO usage(run_id, analysis_id, used_for, verified_at, created_at) "
-               "VALUES (?,?,?,?,?)", (run_id, analysis_id, used_for, None, now()))
+               "VALUES (?,?,?,?,?)", (run_id, analysis_id, used_for, row["last_verified_at"], now()))
     db.commit()
-    print(f"recorded {analysis_id} as {used_for} for {run_id}")
+    folder = Path(run_folder) if run_folder else ROOT / "runs" / run_id
+    if folder.is_dir():
+        path = folder / "registry_leads.json"
+        data = {"run_id": run_id, "refs": []}
+        if path.is_file():
+            data = json.loads(path.read_text(encoding="utf-8"))
+            data.setdefault("refs", [])
+        ref = {"analysis_id": analysis_id, "record_id": row["record_id"],
+               "used_for": used_for, "source_verified_at": row["last_verified_at"]}
+        if ref not in data["refs"]:
+            data["refs"].append(ref)
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        log = folder / "log.md"
+        line = f"REGISTRY: {analysis_id} used as {used_for}; source verified {row['last_verified_at']}"
+        if log.is_file():
+            text = log.read_text(encoding="utf-8")
+            if line not in text:
+                log.write_text(text.rstrip() + "\n- " + line + "\n", encoding="utf-8")
+        print(f"recorded {analysis_id} as {used_for} for {run_id}; wrote {path}")
+    else:
+        print(f"recorded {analysis_id} as {used_for} for {run_id}; run folder not found")
 
 
-EXPORT_TABLES = ("runs", "creatives", "run_creatives", "analyses", "findings", "events", "usage")
+def merge_records(db, winner, loser):
+    if winner == loser:
+        raise RegistryError("cannot merge a record into itself")
+    for record in (winner, loser):
+        if not db.execute("SELECT 1 FROM creatives WHERE record_id = ?", (record,)).fetchone():
+            raise RegistryError(f"record not found: {record}")
+    for row in db.execute("SELECT run_id, creative_id FROM run_creatives WHERE record_id = ?", (loser,)):
+        db.execute("INSERT OR IGNORE INTO run_creatives(run_id, record_id, creative_id) VALUES (?,?,?)",
+                   (row["run_id"], winner, row["creative_id"]))
+    db.execute("DELETE FROM run_creatives WHERE record_id = ?", (loser,))
+    db.execute("UPDATE analyses SET record_id = ? WHERE record_id = ?", (winner, loser))
+    db.execute("UPDATE creatives SET status = 'retired', merged_into = ? WHERE record_id = ?",
+               (winner, loser))
+    db.execute("INSERT INTO events(action, record_id, status, note, created_at) VALUES (?,?,?,?,?)",
+               ("merge", loser, "merged", winner, now()))
+    db.commit()
+    print(f"merged {loser} into {winner}")
+
+
+def pattern_add(db, category, product_type, parameter, option, cohort, n, of, evidence_class,
+                run_ids=(), expires_at=None):
+    canonical_option(parameter, option)
+    if evidence_class not in ("table_stakes", "differentiator", "white_space", "insufficient"):
+        raise RegistryError("invalid evidence_class")
+    if of < 1 or n < 0 or n > of:
+        raise RegistryError("pattern count must satisfy 0 <= n <= of and of >= 1")
+    category = normalize_label(category)
+    expires = expires_at or (date.today() + timedelta(days=DEFAULT_PATTERN_DAYS)).isoformat()
+    pattern_id = "pt_" + sha_text(f"{category}|{product_type}|{parameter}|{option}|{cohort}")
+    db.execute("INSERT OR REPLACE INTO patterns(pattern_id, category, product_type, parameter, option, cohort, "
+               "n, of, evidence_class, run_ids_json, created_at, expires_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+               (pattern_id, category, normalize_label(product_type), parameter, option, cohort, n, of,
+                evidence_class, json.dumps(sorted(set(run_ids))), now(), expires))
+    db.commit()
+    print(f"pattern {pattern_id}: {parameter}={option} ({n} of {of}), expires {expires}")
+    return pattern_id
+
+
+def pattern_list(db, category=None, parameter=None, include_expired=False):
+    where, params = ["1=1"], []
+    if category:
+        where.append("lower(category) = lower(?)")
+        params.append(normalize_label(category))
+    if parameter:
+        where.append("parameter = ?")
+        params.append(parameter)
+    if not include_expired:
+        where.append("status = 'active' AND date(expires_at) >= date('now')")
+    rows = db.execute("SELECT * FROM patterns WHERE " + " AND ".join(where) +
+                      " ORDER BY category, parameter, option", params).fetchall()
+    for row in rows:
+        print(f'{row["pattern_id"]}  {row["category"]}/{row["product_type"] or "*"}  '
+              f'{row["parameter"]}={row["option"]}  {row["n"]} of {row["of"]}  '
+              f'{row["evidence_class"]}  expires={row["expires_at"]}  {row["status"]}')
+    print(f"{len(rows)} patterns")
+    return 0
+
+
+def pattern_retire(db, pattern_id, reason):
+    row = db.execute("SELECT 1 FROM patterns WHERE pattern_id = ?", (pattern_id,)).fetchone()
+    if not row:
+        raise RegistryError("pattern not found")
+    db.execute("UPDATE patterns SET status = 'retired' WHERE pattern_id = ?", (pattern_id,))
+    db.execute("INSERT INTO events(action, record_id, status, note, created_at) VALUES (?,?,?,?,?)",
+               ("pattern-retire", pattern_id, "retired", reason, now()))
+    db.commit()
+    print(f"retired pattern {pattern_id}: {reason}")
+
+
+EXPORT_TABLES = ("runs", "creatives", "run_creatives", "analyses", "findings", "events", "usage",
+                 "vocabulary", "patterns")
+
+
+def import_db(db, path, replace=False):
+    path = Path(path)
+    if not path.is_file():
+        raise RegistryError(f"{path} missing")
+    existing = db.execute("SELECT COUNT(*) FROM runs").fetchone()[0]
+    if existing and not replace:
+        raise RegistryError("registry is not empty; pass --replace to restore into it")
+    if replace:
+        for table in reversed(EXPORT_TABLES):
+            db.execute(f"DELETE FROM {table}")
+    rows = 0
+    with path.open(encoding="utf-8") as stream:
+        for line in stream:
+            item = json.loads(line)
+            if item.get("type") == "meta":
+                if item.get("registry_version") != 1:
+                    raise RegistryError("unsupported registry export version")
+                continue
+            table = item.get("table")
+            if table not in EXPORT_TABLES:
+                raise RegistryError(f"unknown export table {table!r}")
+            row = item["row"]
+            columns = list(row)
+            db.execute(f"INSERT OR REPLACE INTO {table}({','.join(columns)}) "
+                       f"VALUES ({','.join('?' for _ in columns)})", [row[c] for c in columns])
+            rows += 1
+    db.commit()
+    print(f"imported {path} ({rows} rows)")
+    return 0
 
 
 def export_db(db, path):
@@ -608,6 +850,7 @@ def main(argv):
     p.add_argument("--tag", action="append", default=[])
     p.add_argument("--legacy", action="store_true")
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--allow-new-vocabulary", action="store_true")
     p.add_argument("--source-status", default="unverified",
                    choices=("live", "login_wall", "dead", "changed", "unverified"))
 
@@ -625,6 +868,7 @@ def main(argv):
     p.add_argument("--fresh-days", type=int)
     p.add_argument("--include-legacy", action="store_true")
     p.add_argument("--include-retired", action="store_true")
+    p.add_argument("--all-analyses", action="store_true", help="show every analysis revision, not one per creative")
     p.add_argument("--limit", type=int, default=50)
     p.add_argument("--json", action="store_true")
 
@@ -635,6 +879,43 @@ def main(argv):
 
     p = sub.add_parser("export")
     p.add_argument("path", type=Path)
+
+    p = sub.add_parser("import")
+    p.add_argument("path", type=Path)
+    p.add_argument("--replace", action="store_true")
+
+    p = sub.add_parser("merge")
+    p.add_argument("winner")
+    p.add_argument("loser")
+
+    p = sub.add_parser("vocab-add")
+    p.add_argument("kind", choices=("category", "tag"))
+    p.add_argument("value")
+    p.add_argument("--alias", action="append", default=[])
+
+    p = sub.add_parser("vocab-list")
+
+    p = sub.add_parser("pattern-add")
+    p.add_argument("--category", required=True)
+    p.add_argument("--product-type", default="")
+    p.add_argument("--parameter", required=True)
+    p.add_argument("--option", required=True)
+    p.add_argument("--cohort", default="")
+    p.add_argument("--n", type=int, required=True)
+    p.add_argument("--of", type=int, required=True)
+    p.add_argument("--class", dest="evidence_class", required=True,
+                   choices=("table_stakes", "differentiator", "white_space", "insufficient"))
+    p.add_argument("--run-id", action="append", default=[])
+    p.add_argument("--expires-at", default=None)
+
+    p = sub.add_parser("pattern-list")
+    p.add_argument("--category")
+    p.add_argument("--parameter")
+    p.add_argument("--include-expired", action="store_true")
+
+    p = sub.add_parser("pattern-retire")
+    p.add_argument("pattern_id")
+    p.add_argument("--reason", required=True)
 
     p = sub.add_parser("mark-verified")
     p.add_argument("record")
@@ -651,11 +932,12 @@ def main(argv):
     p.add_argument("run_id")
     p.add_argument("analysis_id")
     p.add_argument("--for", dest="used_for", required=True)
+    p.add_argument("--run-folder", type=Path)
 
     args = parser.parse_args(argv)
     if args.command == "add-run":
         return add_run(args.run, args.registry, args.category, args.tag, args.legacy,
-                       args.dry_run, args.source_status)
+                       args.dry_run, args.source_status, args.allow_new_vocabulary)
     if args.command == "search":
         db = connect(args.registry)
         try:
@@ -672,6 +954,25 @@ def main(argv):
             return check(db)
         if args.command == "export":
             return export_db(db, args.path)
+        if args.command == "import":
+            return import_db(db, args.path, args.replace)
+        if args.command == "merge":
+            merge_records(db, args.winner, args.loser)
+            return 0
+        if args.command == "vocab-add":
+            vocab_add(db, args.kind, args.value, args.alias)
+            return 0
+        if args.command == "vocab-list":
+            return vocab_list(db)
+        if args.command == "pattern-add":
+            pattern_add(db, args.category, args.product_type, args.parameter, args.option,
+                        args.cohort, args.n, args.of, args.evidence_class, args.run_id, args.expires_at)
+            return 0
+        if args.command == "pattern-list":
+            return pattern_list(db, args.category, args.parameter, args.include_expired)
+        if args.command == "pattern-retire":
+            pattern_retire(db, args.pattern_id, args.reason)
+            return 0
         if args.command == "mark-verified":
             mark_verified(db, args.record, args.status, args.method, args.checked_at, args.note)
             return 0
@@ -679,7 +980,7 @@ def main(argv):
             retire(db, args.record, args.reason)
             return 0
         if args.command == "use":
-            use_record(db, args.run_id, args.analysis_id, args.used_for)
+            use_record(db, args.run_id, args.analysis_id, args.used_for, args.run_folder)
             return 0
     finally:
         db.close()

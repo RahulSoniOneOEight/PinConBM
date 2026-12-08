@@ -176,7 +176,7 @@ python tools/preflight.py runs/<run>                approved packs, models/varia
 python tools/preflight.py runs/<run> --stage analysis  verify again before paid analysis
 python tools/pipeline.py runs/<run> <collection|analysis|canary|derive|render|status|verify>  safe deterministic handoffs
 python tools/run_state.py runs/<run> <record|verify|show> [stage]  SHA-256 stage manifest
-python tools/creative_registry.py add-run|search|show|check|mark-verified|retire|use|export  reviewed creative leads
+python tools/creative_registry.py add-run|search|show|check|mark-verified|retire|use|export|import|merge|vocab-*|pattern-*  reviewed creative leads
 python tools/resolver_packet.py runs/<run> <id>     compact unresolved evidence for resolver only
 python tools/check_sampling.py runs/<run>           retrospective experiment, never a production checker
 python tools/registry.py list | search <text> | show <name> | check | build    skill registry

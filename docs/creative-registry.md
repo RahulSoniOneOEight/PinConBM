@@ -8,6 +8,11 @@ the current run.
 The database defaults to `registry/registry.sqlite` and is Git-ignored because it contains
 third-party analysis. Use `--registry <path>` for another database.
 
+Access control is filesystem-level in this CLI: only accounts that can write the registry
+file can import, verify, merge or retire records. Keep it on a controlled volume, use one
+registry per client where needed, and do not expose the SQLite file or JSONL exports as a
+public artifact. The tool has no built-in user authentication.
+
 ## Import a reviewed run
 
 The run must have a passed `review.json` with no open manual checks, plus an analysis and
@@ -51,14 +56,51 @@ python tools/creative_registry.py check
 python tools/creative_registry.py mark-verified <record_id> \
   --status live --method manual --checked-at 2026-12-20 --note "..."
 python tools/creative_registry.py retire <record_id> --reason "..."
-python tools/creative_registry.py use <run_id> <analysis_id> --for "format lead"
+python tools/creative_registry.py use <run_id> <analysis_id> --for "format lead" --run-folder runs/<run>
 python tools/creative_registry.py export backup/registry-2026-12.jsonl
+python tools/creative_registry.py --registry new.sqlite import backup/registry-2026-12.jsonl
 ```
 
-`export` writes every table as JSONL; it does not write media.
+`export` writes every table as JSONL; it does not write media. `import` restores into an
+empty database; `--replace` is required to overwrite one.
 
 `mark-verified` records an audit event. It does not prove the source still matches unless
-the person actually opens and checks it. `retire` is a soft delete.
+the person actually opens and checks it. `retire` is a soft delete. `use` refuses a record
+that has not been verified live or login-walled, writes `registry_leads.json` and a
+`REGISTRY:` line in the run's `log.md`.
+
+## Vocabulary
+
+Category and tag values are controlled after the first import. Add a new value explicitly:
+
+```bash
+python tools/creative_registry.py vocab-add category skincare --alias "skin care"
+python tools/creative_registry.py vocab-add tag serum --alias serums
+python tools/creative_registry.py vocab-list
+```
+
+`add-run` rejects an unknown category or tag after the vocabulary exists. Use
+`--allow-new-vocabulary` only when you intend to extend it.
+
+## Patterns
+
+Patterns are derived hypotheses, not evidence, and expire:
+
+```bash
+python tools/creative_registry.py pattern-add --category skincare --parameter B02 \
+  --option Question --n 1 --of 2 --class insufficient --run-id companyx-2026-12-08
+python tools/creative_registry.py pattern-list
+python tools/creative_registry.py pattern-list --include-expired
+python tools/creative_registry.py pattern-retire <pattern_id> --reason "..."
+```
+
+Patterns default to a 90-day expiry. They are never read by `stats.py`.
+
+## Freshness and retention
+
+Verification older than 180 days warns in `check`; a record older than 730 days gets a
+retention-review warning. Search excludes dead and retired sources by default. These are
+warnings, not silent deletions; `retire` remains a human action.
 
 ## Storage model
 
@@ -71,6 +113,10 @@ The SQLite database keeps:
 - `findings`: normalized parameter/option rows for exact search
 - `events`: verification and retirement audit trail
 - `usage`: which prior analyses informed a later run
+- `vocabulary`: controlled category and tag values
+- `patterns`: derived hypotheses with expiry
+- `registry_meta`: schema version and migration state
+- `creatives.merged_into`: soft-link for merged duplicate records
 
 No media is copied. `media_fingerprint` is a hash of the collected media at import time;
 `measures.json` and transcript text are stored because they are small and useful for review.

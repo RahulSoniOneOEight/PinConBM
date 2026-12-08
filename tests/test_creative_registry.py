@@ -73,6 +73,7 @@ def make_reviewed_run(folder, legacy=False):
         "passed": True, "checked_at": "2026-12-08", "auto_issues": [],
         "manual_checks": [{"check": "test review", "result": "pass"}],
     })
+    (run / "log.md").write_text("# test run\n", encoding="utf-8")
     return run
 
 
@@ -83,6 +84,17 @@ class CreativeRegistryTests(unittest.TestCase):
             code = creative_registry.main([str(a) for a in args])
         return code, output.getvalue()
 
+    def test_schema_version_and_migration_tables(self):
+        with tempfile.TemporaryDirectory() as folder:
+            db = creative_registry.connect(Path(folder) / "registry.sqlite")
+            try:
+                version = db.execute("SELECT value FROM registry_meta WHERE key = 'schema_version'").fetchone()[0]
+                self.assertEqual(version, str(creative_registry.SCHEMA_VERSION))
+                tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+                self.assertTrue({"patterns", "vocabulary", "registry_meta"} <= tables)
+            finally:
+                db.close()
+
     def test_import_search_show_check_and_idempotence(self):
         with tempfile.TemporaryDirectory() as folder:
             run = make_reviewed_run(folder)
@@ -92,6 +104,7 @@ class CreativeRegistryTests(unittest.TestCase):
                                         "--source-status", "live")
             self.assertEqual(code, 0, output)
             self.assertIn("1 new creatives", output)
+            self.assertTrue((run / "run_manifest.json").is_file())
             code, output = self.run_cli("--registry", db, "add-run", run,
                                         "--category", "skincare")
             self.assertEqual(code, 0, output)
@@ -120,6 +133,12 @@ class CreativeRegistryTests(unittest.TestCase):
             self.assertIn('"table": "creatives"', text)
             self.assertNotIn("base64", text)
             self.assertNotIn("data:image", text)
+            restored = Path(folder) / "restored.sqlite"
+            code, output = self.run_cli("--registry", restored, "import", export)
+            self.assertEqual(code, 0, output)
+            code, output = self.run_cli("--registry", restored, "search",
+                                        "--category", "skincare", "--include-legacy", "--json")
+            self.assertEqual(len(json.loads(output)), 1)
 
     def test_import_requires_a_passed_review_with_no_open_checks(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -150,6 +169,79 @@ class CreativeRegistryTests(unittest.TestCase):
             with self.assertRaises(creative_registry.RegistryError):
                 creative_registry.canonical_option("B02", "Not an option")
 
+    def test_pattern_library_expires_and_validates(self):
+        with tempfile.TemporaryDirectory() as folder:
+            run = make_reviewed_run(folder)
+            db = Path(folder) / "registry.sqlite"
+            self.run_cli("--registry", db, "add-run", run, "--category", "skincare")
+            code, output = self.run_cli("--registry", db, "pattern-add", "--category", "skincare",
+                                        "--parameter", "B02", "--option", "Question",
+                                        "--n", "1", "--of", "2", "--class", "insufficient",
+                                        "--expires-at", "2020-01-01")
+            self.assertEqual(code, 0, output)
+            code, output = self.run_cli("--registry", db, "pattern-list")
+            self.assertIn("0 patterns", output)
+            code, output = self.run_cli("--registry", db, "pattern-list", "--include-expired")
+            self.assertIn("1 patterns", output)
+            conn = sqlite3.connect(db)
+            try:
+                with self.assertRaises(creative_registry.RegistryError):
+                    creative_registry.pattern_add(conn, "skincare", "", "B02",
+                                                  "Not an option", "", 1, 2, "insufficient")
+            finally:
+                conn.close()
+
+    def test_vocabulary_can_be_controlled_and_extended(self):
+        with tempfile.TemporaryDirectory() as folder:
+            run = make_reviewed_run(folder)
+            db = Path(folder) / "registry.sqlite"
+            self.run_cli("--registry", db, "add-run", run, "--category", "skincare")
+            second = Path(folder) / "companyx-2"
+            second.mkdir()
+            for name in ("brief.json", "competitors.json", "creatives.json", "review.json", "log.md"):
+                (second / name).write_text((run / name).read_text(encoding="utf-8"), encoding="utf-8")
+            (second / "analysis").mkdir()
+            (second / "checks").mkdir()
+            for name in ("C1-1.json",):
+                (second / "analysis" / name).write_text((run / "analysis" / name).read_text(encoding="utf-8"),
+                                                        encoding="utf-8")
+                (second / "checks" / name).write_text((run / "checks" / name).read_text(encoding="utf-8"),
+                                                      encoding="utf-8")
+            with self.assertRaises(creative_registry.RegistryError):
+                creative_registry.add_run(second, db, "beauty", [])
+            self.assertEqual(creative_registry.add_run(second, db, "beauty", [], allow_new_vocabulary=True), 0)
+
+    def test_duplicate_records_can_be_merged(self):
+        with tempfile.TemporaryDirectory() as folder:
+            first = make_reviewed_run(folder)
+            db = Path(folder) / "registry.sqlite"
+            self.run_cli("--registry", db, "add-run", first, "--category", "skincare")
+            second = Path(folder) / "companyx-2"
+            second.mkdir()
+            for name in ("brief.json", "competitors.json", "review.json", "log.md"):
+                (second / name).write_text((first / name).read_text(encoding="utf-8"), encoding="utf-8")
+            creatives = json.loads((first / "creatives.json").read_text(encoding="utf-8"))
+            creatives["creatives"][0]["link"] = "https://instagram.com/p/def"
+            write_json(second / "creatives.json", creatives)
+            (second / "analysis").mkdir()
+            (second / "checks").mkdir()
+            for name in ("C1-1.json",):
+                (second / "analysis" / name).write_text((first / "analysis" / name).read_text(encoding="utf-8"),
+                                                        encoding="utf-8")
+                (second / "checks" / name).write_text((first / "checks" / name).read_text(encoding="utf-8"),
+                                                      encoding="utf-8")
+            self.run_cli("--registry", db, "add-run", second, "--category", "skincare")
+            code, output = self.run_cli("--registry", db, "search", "--category", "skincare", "--json")
+            rows = json.loads(output)
+            self.assertEqual(len(rows), 2)
+            self.run_cli("--registry", db, "merge", rows[0]["record_id"], rows[1]["record_id"])
+            code, output = self.run_cli("--registry", db, "search", "--category", "skincare", "--json")
+            self.assertEqual(len(json.loads(output)), 1)
+
+    def test_registry_is_not_a_source_for_current_stats_or_reports(self):
+        for name in ("stats.py", "render_html.py", "render_report.py"):
+            self.assertNotIn("creative_registry", (ROOT / "tools" / name).read_text(encoding="utf-8"))
+
     def test_mark_verified_and_retire_are_audited(self):
         with tempfile.TemporaryDirectory() as folder:
             run = make_reviewed_run(folder)
@@ -160,11 +252,25 @@ class CreativeRegistryTests(unittest.TestCase):
             code, output = self.run_cli("--registry", db, "search", "--category", "skincare",
                                         "--fresh-days", "30", "--json")
             self.assertEqual(json.loads(output), [])
+            unverified_analysis = json.loads(self.run_cli(
+                "--registry", db, "search", "--category", "skincare", "--json")[1])[0]["analysis_id"]
+            conn = sqlite3.connect(db)
+            conn.row_factory = sqlite3.Row
+            try:
+                with self.assertRaises(creative_registry.RegistryError):
+                    creative_registry.use_record(conn, run.name, unverified_analysis, "format lead")
+            finally:
+                conn.close()
             self.assertEqual(self.run_cli("--registry", db, "mark-verified", record,
                                           "--status", "live", "--method", "manual")[0], 0)
             code, output = self.run_cli("--registry", db, "search", "--category", "skincare",
                                         "--fresh-days", "30", "--json")
             self.assertEqual(len(json.loads(output)), 1)
+            analysis_id = json.loads(output)[0]["analysis_id"]
+            self.assertEqual(self.run_cli("--registry", db, "use", run.name, analysis_id,
+                                          "--for", "format lead", "--run-folder", run)[0], 0)
+            self.assertTrue((run / "registry_leads.json").is_file())
+            self.assertIn("REGISTRY:", (run / "log.md").read_text(encoding="utf-8"))
             self.assertEqual(self.run_cli("--registry", db, "retire", record,
                                           "--reason", "test retirement")[0], 0)
             conn = sqlite3.connect(db)
