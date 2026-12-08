@@ -1,6 +1,6 @@
 {
  "name": "creative-analysis",
- "version": "2.1.0",
+ "version": "2.2.0",
  "order": 4,
  "depends_on": [
   "creative-collection"
@@ -31,7 +31,11 @@
   "image_view",
   "tools/merge_parts.py",
   "tools/check_compare.py",
-  "tools/validate.py"
+  "tools/validate.py",
+  "tools/pipeline.py",
+  "tools/resolver_packet.py",
+  "tools/check_sampling.py",
+  "tools/preflight.py"
  ],
  "permissions": [
   "file_write_run"

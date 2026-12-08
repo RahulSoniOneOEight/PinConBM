@@ -16,7 +16,10 @@ description: Recommend content ideas for the brand on the same benchmark paramet
    - 1 for a **different funnel stage or format** than the others.
    Filter with the brief: serve a named `job` or `entry_point`, never aim at `negative_persona`, and drop an idea that contradicts `positioning` even if the data likes it.
 3. For each idea fill every field in the parameter language:
+   - `idea_id`: a stable short id such as `idea-01`; the report card reuses it.
    - `idea`: one line.
+   - `destination_type` and `landing_url`: use the verified brief destination. If the brief says `unknown`, do not write a product-page metric.
+   - `claims`: list each proposed factual claim (rating, quote, origin, date, certification, saving, specification) with `status` `observed`, `proposed` or `needs_verification`, and a `source` for every observed claim. The report labels `needs_verification` claims for first-party checking.
    - `role`: `hero` (flagship, at most one), `hub` (recurring series) or `hygiene` (always-on; at least one).
    - `stage`: the B10 stage; the five ideas must cover at least two distinct stages.
    - `format`: the S01 format; at least two distinct formats across the five.
@@ -37,3 +40,5 @@ description: Recommend content ideas for the brand on the same benchmark paramet
 - Ideas are for the product in the brief: the named model, or for a range the whole line (a model may lead an idea only if the user named it). Never switch to a model the brief did not name.
 - No duplicate ideas: five rewrites of one thought fail review. Each idea must differ in stage, format or hook.
 - Do not promise results. Recommendations are hypotheses to test.
+- Mark proposed facts (ratings, review quotes, origin, certification, roast dates, savings and product specifications) as subject to first-party verification. Never write a fabricated quote, rating, date or product claim as if it exists.
+- Distinguish a product-page test from a collection-page test in the idea and metric. `creatives.json` does not record landing URLs, so the saved creative alone cannot prove its destination; ask for a verified link or label the route a hypothesis.

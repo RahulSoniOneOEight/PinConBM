@@ -65,6 +65,50 @@
       "items": {
        "type": "string"
       }
+     },
+     "idea_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "description": "Stable id used to pair the report card with this idea"
+     },
+     "destination_type": {
+      "enum": [
+       "product_page",
+       "collection_page",
+       "unknown"
+      ]
+     },
+     "landing_url": {
+      "type": "string",
+      "pattern": "^https?://"
+     },
+     "claims": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "text": {
+         "type": "string",
+         "minLength": 1
+        },
+        "status": {
+         "enum": [
+          "observed",
+          "proposed",
+          "needs_verification"
+         ]
+        },
+        "source": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "text",
+        "status"
+       ],
+       "additionalProperties": false
+      }
      }
     },
     "required": [

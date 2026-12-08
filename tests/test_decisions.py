@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import decide
 import stats as stats_tool
 from validate import decisions_errors, schema_errors
+from gates import passes
 
 
 def write(path, data):
@@ -96,6 +97,53 @@ class DecisionTests(unittest.TestCase):
         self.assertEqual(out["cohort"]["paid_organic"]["market"]["Paid"], 2)
         self.assertEqual(out["cohort"]["paid_organic"]["market"]["Organic"], 1)
         self.assertEqual(out["cohort"]["competitors"]["Acme"]["creatives"], 2)
+
+    def test_spec_and_comparison_do_not_count_as_proof(self):
+        a = self.run / "analysis" / "C1-2.json"
+        for support in ("Spec / ingredient", "Comparison"):
+            data = json.loads(a.read_text(encoding="utf-8"))
+            data["findings"]["B05"]["option"] = support
+            write(a, data)
+            pair = next(p for p in decide.decide(self.run)["claim_proof_pairs"]
+                        if p["creative"] == "C1-2")
+            self.assertEqual(pair["status"], "unsupported")
+            self.assertEqual(pair["proof"], [])
+
+    def test_pilot_reasons_need_a_nonempty_thin_market(self):
+        write(self.run / "stats.json", {
+            "market_n": 2, "cohort": {"market_n": 2},
+            "parameters": {"B02": {"market": {"of": 2, "confidence": "low",
+                                                "options": {"Problem call-out": ["C1-1"]}},
+                                   "brand": {"of": 1, "options": {}}}},
+        })
+        result = decide.decide(self.run)
+        self.assertTrue(result["pilot"])
+        self.assertIn("5 comparable market creatives", result["empty_reasons"]["fix"])
+        self.assertEqual(schema_errors(result, "decisions"), [])
+        write(self.run / "stats.json", {"market_n": 0, "cohort": {"market_n": 0}, "parameters": {}})
+        empty = decide.decide(self.run)
+        self.assertFalse(empty["pilot"])
+        self.assertNotIn("empty_reasons", empty)
+
+    def test_unbacked_claim_and_badge_need_creative_level_proof(self):
+        stats = json.loads((self.run / "stats.json").read_text(encoding="utf-8"))
+        for pid, option in (("B18", "Numeric claim"), ("S11", "Record / award badge")):
+            stats["parameters"][pid] = {
+                "market": {"of": 2, "confidence": "low", "options": {}},
+                "brand": {"of": 1, "options": {option: ["C0-1"]}},
+            }
+        write(self.run / "stats.json", stats)
+        brand = self.run / "analysis" / "C0-1.json"
+        data = {"findings": {"B05": {"option": "Spec / ingredient"},
+                             "B16": {"visible": True, "option": "None"}}}
+        write(brand, data)
+        rows = decide.decide(self.run)["parameter_decisions"]
+        risks = [r for r in rows if r["parameter"] in ("B18", "S11")]
+        self.assertTrue(all(passes("stop", r) and r["risk_evidence"] == ["C0-1"] for r in risks))
+        data["findings"]["B16"]["option"] = "Certification"
+        write(brand, data)
+        rows = decide.decide(self.run)["parameter_decisions"]
+        self.assertTrue(all(not passes("stop", r) for r in rows if r["parameter"] in ("B18", "S11")))
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@
  "skills": [
   {
    "name": "brief-intake",
-   "version": "1.4.0",
+   "version": "1.5.0",
    "order": 1,
    "depends_on": [],
    "inputs": [
@@ -36,7 +36,7 @@
   },
   {
    "name": "competitor-discovery",
-   "version": "1.4.0",
+   "version": "1.5.0",
    "order": 2,
    "depends_on": [
     "brief-intake"
@@ -54,7 +54,8 @@
    "knowledge": [],
    "tools": [
     "web_search",
-    "web_fetch"
+    "web_fetch",
+    "tools/preflight.py"
    ],
    "permissions": [
     "internet_read",
@@ -66,7 +67,7 @@
   },
   {
    "name": "creative-collection",
-   "version": "1.6.0",
+   "version": "1.7.0",
    "order": 3,
    "depends_on": [
     "competitor-discovery"
@@ -107,7 +108,7 @@
   },
   {
    "name": "creative-analysis",
-   "version": "2.1.0",
+   "version": "2.2.0",
    "order": 4,
    "depends_on": [
     "creative-collection"
@@ -138,7 +139,11 @@
     "image_view",
     "tools/merge_parts.py",
     "tools/check_compare.py",
-    "tools/validate.py"
+    "tools/validate.py",
+    "tools/pipeline.py",
+    "tools/resolver_packet.py",
+    "tools/check_sampling.py",
+    "tools/preflight.py"
    ],
    "permissions": [
     "file_write_run"
@@ -154,7 +159,7 @@
   },
   {
    "name": "benchmark-synthesis",
-   "version": "1.5.0",
+   "version": "1.6.0",
    "order": 5,
    "depends_on": [
     "creative-analysis"
@@ -180,7 +185,8 @@
    ],
    "tools": [
     "tools/stats.py",
-    "tools/decide.py"
+    "tools/decide.py",
+    "tools/pipeline.py"
    ],
    "permissions": [
     "file_write_run"
@@ -191,7 +197,7 @@
   },
   {
    "name": "content-recommendation",
-   "version": "1.5.0",
+   "version": "1.6.0",
    "order": 6,
    "depends_on": [
     "benchmark-synthesis"
@@ -225,7 +231,7 @@
   },
   {
    "name": "report-document",
-   "version": "1.2.0",
+   "version": "1.3.0",
    "order": 7,
    "depends_on": [
     "content-recommendation"
@@ -270,7 +276,7 @@
   },
   {
    "name": "report-review",
-   "version": "1.5.0",
+   "version": "1.7.0",
    "order": 8,
    "depends_on": [
     "report-document"
@@ -295,7 +301,10 @@
     "tools/review.py",
     "tools/render_report.py",
     "tools/render_html.py",
-    "web_fetch"
+    "web_fetch",
+    "tools/pipeline.py",
+    "tools/run_state.py",
+    "tools/creative_registry.py"
    ],
    "permissions": [
     "internet_read",

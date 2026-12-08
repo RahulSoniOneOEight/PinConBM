@@ -1,6 +1,8 @@
 (function () {
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var root = document.documentElement;
+  var printing = false;
+  var printState = [];
   if (!reduce && "IntersectionObserver" in window) root.classList.add("rk-anim");
 
   function countUp(el) {
@@ -9,6 +11,7 @@
     var decimals = (el.getAttribute("data-count").split(".")[1] || "").length;
     var start = null, dur = 900;
     function step(t) {
+      if (printing) { el.textContent = el.getAttribute("data-count"); return; }
       if (start === null) start = t;
       var p = Math.min((t - start) / dur, 1);
       var eased = 1 - Math.pow(1 - p, 3);
@@ -32,6 +35,24 @@
       seen.observe(el);
     });
   }
+  window.addEventListener("beforeprint", function () {
+    printing = true;
+    printState = [];
+    document.querySelectorAll("details.rk-creative").forEach(function (el) {
+      printState.push({ el: el, open: el.open, hidden: el.hidden });
+      el.open = true;
+      el.hidden = false;
+    });
+    document.querySelectorAll("[data-anim]").forEach(function (el) { el.classList.add("is-in"); });
+    document.querySelectorAll("[data-count]").forEach(function (el) {
+      el.textContent = el.getAttribute("data-count");
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    printing = false;
+    printState.forEach(function (state) { state.el.open = state.open; state.el.hidden = state.hidden; });
+    printState = [];
+  });
 
   // Filters: one active value per group ("all" shows everything); items carry data-<group> attributes
   var filterBar = document.querySelector(".rk-filters");
@@ -46,7 +67,8 @@
         it.hidden = !ok;
         if (ok) shown++;
       });
-      if (count) count.textContent = shown + " of " + items.length + " creatives";
+      if (count) count.textContent = shown + " of " + items.length +
+        (items.length === 1 ? " creative" : " creatives");
     }
     filterBar.querySelectorAll(".rk-filter").forEach(function (group) {
       var name = group.getAttribute("data-group");

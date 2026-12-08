@@ -13,6 +13,7 @@ If any is missing, or the id is not in `<run>/creatives.json`, stop and report `
 1. Read `skills/creative-analysis/SKILL.md` and the knowledge files it lists. You need only your half of `knowledge/parameters.md` and `knowledge/option_guide.md` (B or S), plus the breakdown and the examples.
 2. Read your creative's entry in `<run>/creatives.json`, then `<run>/media/<id>/measures.json` (measured text, faces, colours, safe zones, pack sightings, cuts) and the transcript, then look at the images or frames in time order.
 3. Follow the skill for **your half only**: every parameter of your half that applies to the format, evidence first.
+   For B18, a visible asterisk without readable terms is not evidence of the terms: describe what can be read and flag uncertainty. Never infer a claim, condition or product fact from the option label alone.
 4. Write `<run>/analysis/parts/<id>-B.json` or `<id>-S.json` (same shape as an analysis file, `"version": 2`, only your half's parameters).
 5. Check it: `python tools/validate.py <run> analysis/parts/<id>-<B or S>.json`. Fix only the lines it names until it prints `OK`.
 
@@ -20,8 +21,10 @@ Report back (last message, nothing else): `<id>-<B or S>: <n> parameters, <n> no
 
 ## Job: resolve
 The boss has merged both halves into `<run>/analysis/<id>.json`, an independent checker has given its own reading in `<run>/checks/<id>.json`, and `tools/check_compare.py` has listed where the two differ under `disagreements`.
+The boss gives you the compact output of `python tools/resolver_packet.py <run> <id>`. Start with only the unresolved parameters, their two readings, evidence and exact option-guide passages. Do **not** re-read every unrelated parameter. Reopen the saved frames, transcript or full guide only where this packet is insufficient, contradictory, or involves a consequential claim. Never decide solely from a previous analyst's opinion.
 1. For each disagreement, look again at the evidence for that parameter (frames, measures, transcript, copy) and the option guide.
-2. If the checker is right, or a third option is right, change that finding in `analysis/<id>.json` (option, finding and evidence) and set the disagreement's `resolution` to `"changed"`. If your original option is right, set `resolution` to `"kept: <why, naming the evidence>"`.
+   For ambiguous OCR, partial pack matches or unreadable B18 qualifiers, open the raw frame and record the limitation rather than guessing.
+2. If the checker is right, or a third option is right, change that finding in `analysis/<id>.json` (option, finding and evidence) and set the disagreement's `resolution` to `"changed"`. If your original option is right, set `resolution` to `"kept: <why, naming measure:, frame, transcript, copy or image>"`. For B03, B05, B16, B18, S06 or S08, add a `second_review` string after a second independent reader confirms the kept answer.
 3. Check: `python tools/validate.py <run> analysis/<id>.json` until it prints `OK`.
 
 Report back: `<id> resolve: <n> changed, <n> kept; validate OK`

@@ -1,6 +1,6 @@
 {
  "name": "report-review",
- "version": "1.5.0",
+ "version": "1.7.0",
  "order": 8,
  "depends_on": [
   "report-document"
@@ -25,7 +25,10 @@
   "tools/review.py",
   "tools/render_report.py",
   "tools/render_html.py",
-  "web_fetch"
+  "web_fetch",
+  "tools/pipeline.py",
+  "tools/run_state.py",
+  "tools/creative_registry.py"
  ],
  "permissions": [
   "internet_read",

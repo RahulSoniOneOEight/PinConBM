@@ -40,6 +40,74 @@
     ],
     "additionalProperties": false
    }
+  },
+  "artifact_hashes": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "pattern": "^[0-9a-f]{64}$"
+   }
+  },
+  "warnings": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "reviewed_sections": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "counts",
+     "evidence",
+     "recommendations",
+     "decisions",
+     "test_cards",
+     "portfolio",
+     "html_reports",
+     "links"
+    ]
+   }
+  },
+  "link_checks": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "ok",
+       "login_wall",
+       "blocked",
+       "error",
+       "manual"
+      ]
+     },
+     "method": {
+      "enum": [
+       "script",
+       "browser",
+       "manual"
+      ]
+     },
+     "checked_at": {
+      "type": "string"
+     },
+     "note": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "url",
+     "status",
+     "method",
+     "checked_at"
+    ],
+    "additionalProperties": false
+   }
   }
  },
  "required": [

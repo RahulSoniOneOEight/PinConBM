@@ -5,6 +5,9 @@ auth.json
 # run outputs: they contain other brands' creatives
 runs/*/
 
+# creative registry database and exports contain third-party analysis
+registry/
+
 # models downloaded on first use
 tools/models/
 

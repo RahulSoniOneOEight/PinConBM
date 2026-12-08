@@ -10,10 +10,13 @@ If either is missing, or the id is not in `<run>/creatives.json`, stop and repor
 
 ## Steps
 1. **Do not open** anything in `<run>/analysis/` (this creative's analysis included) or other creatives' `checks/` files. Your reading must be your own.
+   Do not read `resolver_packet.py` output either: it contains the analyst's answer. A shared *neutral* media/measure packet is permitted; independently check its claims against raw frames where needed.
 2. Read `knowledge/option_guide.md`, `knowledge/parameters.md` (the options of each parameter) and the "Measured parameters" table in `skills/creative-analysis/SKILL.md`.
 3. Read your creative's entry in `<run>/creatives.json`, `<run>/media/<id>/measures.json` and the transcript, and look at the images or frames in time order.
 4. The parameters you answer are every parameter **with an option list** that applies to the creative's format (for a video, all of them; for an image or carousel, those not marked Video). Get the exact list with `python tools/validate.py --judged Video` (or `Image` for an image or carousel).
+   Full independent checking is the default. `tools/check_sampling.py` is retrospective research only and must never reduce the answers in this file.
 5. For each, choose the option by the option guide, measured facts first. Write `<run>/checks/<id>.json`:
+   Check B18 claims and qualifiers independently against readable text: an asterisk by itself does not establish its terms. If a measure is uncertain or a pack match is partial, check the raw media and state the uncertainty instead of copying a presumed fact.
    ```json
    {"creative_id": "C2-3", "answers": {"B02": {"option": "Problem call-out", "visible": true, "evidence": ["frame 0 s", "measure: text 'Oily skin?' 0 s"]}, "...": {}}}
    ```

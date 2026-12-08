@@ -105,6 +105,34 @@
    "type": "string",
    "description": "The first-party metric the brand would use to judge the content"
   },
+  "pipeline_version": {
+   "type": "integer",
+   "enum": [
+    1,
+    2
+   ],
+   "description": "2 enables the strict destination, strategy and source-plan contract"
+  },
+  "landing_url": {
+   "type": "string",
+   "pattern": "^https?://",
+   "description": "The page an idea should send traffic to; required when destination_type is known"
+  },
+  "destination_type": {
+   "enum": [
+    "product_page",
+    "collection_page",
+    "unknown"
+   ],
+   "description": "The page type the brief can verify; unknown prevents product-page claims"
+  },
+  "strategy_status": {
+   "enum": [
+    "provided",
+    "not_provided"
+   ],
+   "description": "Explicitly records whether the user gave positioning, jobs or entry points"
+  },
   "constraints": {
    "type": "array",
    "items": {

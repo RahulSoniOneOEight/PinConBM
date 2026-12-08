@@ -13,6 +13,7 @@ If any of these is missing, stop and report `BLOCKED: missing <field>`.
 ## Steps
 1. Read `<run>/brief.json`, `<run>/competitors.json`, `skills/creative-collection/SKILL.md` and `knowledge/breakdown.json`.
 2. Follow `skills/creative-collection/SKILL.md` for **your brand only**: the product-first selection rule, the sources in order, and every field. For a competitor collect `creatives_per_competitor` creatives; for the brand (`0`) collect `brand_creatives` (in `brief.json`; 5 if missing).
+   Use the approved `media/products/` reference when it matches the product on screen. For a different SKU in a range, save that SKU's own pack reference with the creative and run `measure.py --pack` against the matching image. A representative range pack is not evidence for a different SKU. If no usable photo exists, log the reason and corroborate the exact-product claim with copy or on-creative text before analysis.
 3. Ids are `C<n>-1`, `C<n>-2` … Save media only into `<run>/media/C<n>-<k>/`.
 4. Write `<run>/parts/C<n>.json` in the same shape as `creatives.json`: `{"creatives": [ … ]}`.
 5. Check it: `python tools/validate.py <run> parts/C<n>.json`. Fix only the lines it names and check again until it prints `OK`. Without Python, check every field against `schemas/creatives.schema.json` by hand.

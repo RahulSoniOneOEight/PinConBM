@@ -7,7 +7,7 @@ For every parameter the checker answered, the two readings disagree when their o
 list into checks/<id>.json -> "disagreements" (a resolution already given for the same pair is kept)
 and prints the agreement rate. The analyst then resolves each one: "changed" or "kept: <why>".
 """
-import json, sys
+import hashlib, json, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -20,6 +20,11 @@ def options(f, pid):
         return ("not visible",)
     opts = PARAMS.get(pid, {}).get("options") or []
     return tuple(sorted(split_options(f.get("option") or "", opts)))
+
+
+def answers_digest(answers):
+    payload = json.dumps(answers, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 def compare(run, cid):
@@ -36,6 +41,7 @@ def compare(run, cid):
             out.append({"parameter": pid, "analyst_option": key[1], "checker_option": key[2],
                         "resolution": before.get(key)})
     c["disagreements"] = out
+    c["compared_answers_sha256"] = answers_digest(c["answers"])
     path.write_text(json.dumps(c, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     n = len(c["answers"])
     if not n:

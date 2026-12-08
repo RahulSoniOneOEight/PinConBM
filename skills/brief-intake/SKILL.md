@@ -18,6 +18,10 @@ A complete `brief.json` in the run folder, so later steps never have to ask the 
    - `brand_creatives`: 5 (the brand's own creatives, the baseline)
    - `competitors_given`: [] (step 2 will find them)
    - `brand_links`: [] (step 2 will find them)
+   - `pipeline_version`: 2 (enables the strict destination, strategy and source-plan contract)
+   - `destination_type`: ask for the page type the content should send people to (`product_page`, `collection_page` or `unknown`). Ask for `landing_url` when the type is known. Never guess a product page from a collection URL.
+   - `success_metric`: ask for the first-party metric; never invent one.
+   - `strategy_status`: `provided` when the user gave positioning, jobs or entry points; otherwise `not_provided`.
 3. Set `product_type` to the generic type of the product, without brand, ingredient or variant (e.g. "Vitamin C face wash" → "face wash", "Onion hair oil" → "hair oil"). Step 3 uses it to keep creatives on the product.
 4. Set `product_scope`: `"model"` when the product is one item (one SKU or one model, e.g. "Vitamin C face wash", "Airdopes 141"), `"range"` when it names a line with several models (e.g. "Airdopes", "Rockerz headphones"). If the product names a line and the user did not say which model, **ask one short question and wait**: "<product> has several models. Benchmark one model (which one?) or the whole range?" Never pick a model yourself. Use the user's answer: a model → put it in `product`, scope `"model"`; the whole range → keep the range name, scope `"range"`.
 5. Put anything else the user said in `notes`, in their words. Then fill the strategy fields **only from what the user said**; never invent them:
@@ -37,7 +41,9 @@ A complete `brief.json` in the run folder, so later steps never have to ask the 
 {"brand": "Mamaearth", "product": "Vitamin C face wash", "product_type": "face wash", "product_scope": "model", "brand_links": [],
  "competitors_given": [], "market": "India", "platforms": ["Instagram", "Facebook", "YouTube"],
  "time_window_days": 90, "creatives_per_competitor": 5, "brand_creatives": 5, "notes": "",
+ "pipeline_version": 2, "destination_type": "product_page",
+ "landing_url": "https://example.com/products/vitamin-c-face-wash",
  "brand_positioning": "", "campaign_goal": "", "target_audience": "", "must_keep_assets": [],
- "success_metric": "", "constraints": [],
+ "success_metric": "", "strategy_status": "not_provided", "constraints": [],
  "jobs": [], "entry_points": [], "negative_persona": "", "insight": ""}
 ```

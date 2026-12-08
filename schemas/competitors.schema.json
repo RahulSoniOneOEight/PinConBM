@@ -40,6 +40,11 @@
       ],
       "description": "Run-relative path of the product's pack photo (media/products/C<n>.<ext>), used by measure.py --pack"
      },
+     "product_image_reason": {
+      "type": "string",
+      "minLength": 5,
+      "description": "Required by preflight only when no usable product/pack reference exists"
+     },
      "website": {
       "type": [
        "string",
@@ -83,6 +88,51 @@
        "pattern": "^https?://"
       },
       "minItems": 1
+     },
+     "source_plan": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "platform": {
+         "enum": [
+          "Instagram",
+          "Facebook",
+          "YouTube",
+          "Google",
+          "Website"
+         ]
+        },
+        "url": {
+         "type": "string",
+         "pattern": "^https?://"
+        },
+        "access": {
+         "enum": [
+          "public",
+          "login",
+          "api"
+         ]
+        },
+        "status": {
+         "enum": [
+          "planned",
+          "collected",
+          "skipped",
+          "blocked"
+         ]
+        },
+        "reason": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "platform",
+        "url",
+        "status"
+       ],
+       "additionalProperties": false
+      }
      }
     },
     "required": [
@@ -120,6 +170,11 @@
      ],
      "description": "Run-relative path of the product's pack photo (media/products/C<n>.<ext>), used by measure.py --pack"
     },
+    "product_image_reason": {
+     "type": "string",
+     "minLength": 5,
+     "description": "Required by preflight only when no usable product/pack reference exists"
+    },
     "website": {
      "type": [
       "string",
@@ -155,6 +210,51 @@
       "string",
       "null"
      ]
+    },
+    "source_plan": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "platform": {
+        "enum": [
+         "Instagram",
+         "Facebook",
+         "YouTube",
+         "Google",
+         "Website"
+        ]
+       },
+       "url": {
+        "type": "string",
+        "pattern": "^https?://"
+       },
+       "access": {
+        "enum": [
+         "public",
+         "login",
+         "api"
+        ]
+       },
+       "status": {
+        "enum": [
+         "planned",
+         "collected",
+         "skipped",
+         "blocked"
+        ]
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "platform",
+       "url",
+       "status"
+      ],
+      "additionalProperties": false
+     }
     }
    },
    "required": [

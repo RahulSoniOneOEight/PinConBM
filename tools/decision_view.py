@@ -9,6 +9,7 @@ only finds the row that supports a decision that was already written.
 """
 import re
 from collections import Counter, OrderedDict
+from gates import passes, rows_for_sentence
 
 PARAM_ID = re.compile(r"\b([BS][0-9]{2})\b")
 CLASS_LABEL = {"table_stakes": "Table stake", "differentiator": "Differentiator",
@@ -30,16 +31,10 @@ def evidence(text, kind, decisions):
     test = white space/differentiator, stop = brand does it.
     """
     rows = _rows(decisions)
-    pred = {
-        "double_down": lambda r: r["brand"]["n"] > 0 and r["evidence_class"] in ("table_stakes", "differentiator"),
-        "fix": lambda r: r["evidence_class"] == "table_stakes" and r["brand_gap"] > 0,
-        "test": lambda r: r["evidence_class"] in ("white_space", "differentiator"),
-        "stop": lambda r: r["brand"]["n"] > 0,
-    }.get(kind)
-    if not pred:
+    if kind not in ("double_down", "fix", "test", "stop"):
         return None
-    for pid in PARAM_ID.findall(text):
-        cands = [r for r in rows if r["parameter"] == pid and pred(r)]
+    for pid, group in rows_for_sentence(text, rows):
+        cands = [r for r in group if passes(kind, r)]
         if cands:
             r = max(cands, key=lambda x: (x["market"]["n"], x["brand"]["n"]))
             return {"parameter": pid, "option": r["option"], "class": r["evidence_class"],
@@ -116,10 +111,11 @@ def matrix(decisions, syn, limit=14):
     for r in ordered[:limit]:
         m = r["market"]
         points.append({"label": r["parameter"], "x": round(m["n"] / m["of"], 3),
-                       "y": 1 if r["brand"]["n"] > 0 else 0,
-                       "color": CLASS_COLOR[r["evidence_class"]],
-                       "n": m["n"], "of": m["of"], "class": r["evidence_class"],
-                       "class_label": CLASS_LABEL[r["evidence_class"]]})
+                        "y": 1 if r["brand"]["n"] > 0 else 0,
+                        "color": CLASS_COLOR[r["evidence_class"]],
+                        "n": m["n"], "of": m["of"], "class": r["evidence_class"],
+                        "class_label": CLASS_LABEL[r["evidence_class"]],
+                        "confidence": r["confidence"]})
     return {"points": points, "named": sorted(named), "total": len(by_param)}
 
 

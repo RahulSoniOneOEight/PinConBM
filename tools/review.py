@@ -1,15 +1,19 @@
 """Automatic checks on a finished run, before it is reported as done.
 
-  python tools/review.py runs/<brand>-<date> [--links]
+  python tools/review.py runs/<brand>-<date> [--links] [--screens]
 
 Checks that ids, names and counts across the files agree, that every recommendation and
 pattern points to real evidence, and that report.md and the HTML reports are current
 (report_content.json complete, no long text far over its writing guide). --links also opens every
-link (social sites often block scripts: their failures are listed to check by hand).
-Prints one issue per line and "0 issues" when clean. Exit 1 if there are issues.
+ link (social sites often block scripts: their failures are listed to check by hand).
+ --screens checks both HTML reports at 1280 and 390 px in a browser, when available.
+ Prints issues and separate manual-review warnings. Exit 1 only for issues.
 """
 import json, re, sys
 from pathlib import Path
+from gates import PARAM_ID, passes, rows_for_sentence
+import run_state
+import stage_gates
 
 ROOT = Path(__file__).resolve().parent.parent
 PARAM_IDS = {p["id"] for p in json.loads((ROOT / "knowledge/parameters.json").read_text(encoding="utf-8"))}
@@ -25,10 +29,9 @@ def text_of(x):
 
 
 VANITY = re.compile(r"\b(views?|likes?|followers?|reach|impressions?|engagement rate|days running|versions)\b", re.I)
-PARAM_ID = re.compile(r"\b([BS][0-9]{2})\b")
 
 
-def test_card_issues(syn, brief):
+def test_card_issues(syn, brief, decisions=None):
     """70/20/10, first-party metrics and a named job for every test card."""
     issues, tests = [], syn.get("test_candidates", [])
     if len(tests) >= 3 and all(t.get("class") == "proven" for t in tests):
@@ -40,25 +43,30 @@ def test_card_issues(syn, brief):
                           "a public signal, not a first-party metric")
         if brief.get("jobs") and not t.get("job"):
             issues.append(f"test card {i}: no job named, but the brief has jobs")
+        if t.get("metric_type") not in (None, "first_party"):
+            issues.append(f"test card {i}: metric_type must be first_party")
+        if t.get("guardrail_direction") in stage_gates.DIRECTIONS:
+            problem = stage_gates._direction_issue(t)
+            if problem:
+                issues.append(f"test card {i}: {problem}")
+        if t.get("class") == "proven" and decisions is not None:
+            ids = set(t.get("evidence", []))
+            supporting = [r for r in decisions.get("parameter_decisions", [])
+                          if ids.intersection(r.get("evidence", []))]
+            if not supporting or all(r.get("evidence_class") == "insufficient" for r in supporting):
+                issues.append(f"test card {i}: proven has no adequate market evidence in decisions.json")
     return issues
 
 
 def decision_gate_issues(syn, decisions):
     """Every decision must name a parameter that actually passes its gate in decisions.json."""
     ds, rows = syn.get("decision_summary", {}), decisions.get("parameter_decisions", [])
-    gates = {
-        "double_down": lambda r: r.get("brand", {}).get("n", 0) > 0
-        and r.get("evidence_class") in ("table_stakes", "differentiator"),
-        "fix": lambda r: r.get("evidence_class") == "table_stakes" and r.get("brand_gap", 0) > 0,
-        "test": lambda r: r.get("evidence_class") in ("white_space", "differentiator"),
-        "stop": lambda r: r.get("brand", {}).get("n", 0) > 0,
-    }
     issues = []
-    for key, pred in gates.items():
+    for key in ("double_down", "fix", "test", "stop"):
         for line in ds.get(key, []):
-            pids = PARAM_ID.findall(line)
-            passed = any(pred(r) for p in pids for r in rows if r.get("parameter") == p)
-            if not pids:
+            candidates = list(rows_for_sentence(line, rows))
+            passed = any(passes(key, r) for _, group in candidates for r in group)
+            if not candidates:
                 issues.append(f"{key}: decision names no parameter id - {line[:70]!r}")
             elif not passed:
                 issues.append(f"{key}: no named parameter passes the {key} gate - {line[:70]!r}")
@@ -88,20 +96,134 @@ def coverage_issues(rec):
 
 def report_test_issues(content, syn):
     """report_content.json must copy the test cards from synthesis.json, not reword them."""
+    return stage_gates.report_test_issues(content, syn)
+
+
+def report_decision_issues(content, syn):
+    """Authored decision lists must be the same lists the synthesis approved."""
+    return stage_gates.report_decision_issues(content, syn)
+
+
+def report_idea_issues(content, rec):
+    """The report cards and recommendations are paired by index or stable idea_id."""
+    return stage_gates.idea_issues(content, rec)[0]
+
+
+def editorial_warnings(content, syn, rec):
+    """Prose and semantic direction need a human; never infer a hard failure."""
+    warnings = []
+    for key in ("business_table", "style_table"):
+        for row in content.get(key, {}).get("rows", []):
+            stats = row.get("stats", [])
+            pairs = {(s.get("n"), s.get("of")) for s in stats}
+            for field in ("market", "brand", "gap"):
+                for n, of in re.findall(r"\b(\d+)\s+of\s+(\d+)\b", row.get(field, ""), re.I):
+                    if (int(n), int(of)) not in pairs:
+                        warnings.append(f"{key} {row.get('parameter')} {field}: "
+                                        f"prose count {n} of {of} not in row stats; verify by hand")
+            market = [s for s in stats if s.get("group") == "market"]
+            brand = [s for s in stats if s.get("group") == "brand"]
+            if len(market) == len(brand) == 1:
+                m, b = market[0], brand[0]
+                # Multiple options or thin samples cannot establish the row's editorial status.
+                if (m.get("option") == b.get("option") and m.get("of", 0) >= 5
+                        and b.get("of", 0) >= 2):
+                    delta = b["n"] / b["of"] - m["n"] / m["of"]
+                    status = row.get("status")
+                    if ((status == "gap" and delta >= 0) or (status == "lead" and delta <= 0)
+                            or (status == "parity" and abs(delta) > 0.2)):
+                        warnings.append(f"{key} {row.get('parameter')}: {status} status "
+                                        f"may conflict with {m['option']!r} shares; verify by hand")
+    for i, card in enumerate(syn.get("test_candidates", []), 1):
+        guardrail = card.get("guardrail", "")
+        for clause in re.split(r",\s+and\b|;", guardrail, flags=re.I):
+            cost = re.search(r"\b(cost|cpa|spend|price)\b", clause, re.I)
+            falling = re.search(r"\b(must not|should not|cannot)\s+(fall|decrease|drop)\b", clause, re.I)
+            rising = re.search(r"\b(must not|should not|cannot)\s+(rise|increase|go up)\b", clause, re.I)
+            if cost and falling and not (rising and rising.start() < falling.start()):
+                warnings.append(f"test card {i}: cost guardrail says 'must not fall'; check direction by hand")
+                break
+    for i, (card, idea) in enumerate(zip(content.get("ideas", {}).get("items", []), rec), 1):
+        words = lambda text: {w for w in re.findall(r"[a-z0-9]+", text.lower())
+                              if len(w) > 3 and w not in {"with", "from", "that", "this", "your", "their"}}
+        if words(card.get("title", "")) and not words(card["title"]) & words(idea.get("idea", "")):
+            warnings.append(f"report idea {i}: title shares no key words with source idea; verify by hand")
+    return warnings
+
+
+def screen_issues(run, warnings):
+    """Optional browser QA; no screenshot files or changes to authored reports."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        warnings.append("screen QA unavailable: install Playwright Python and Chrome; check both widths by hand")
+        return []
     issues = []
-    copied, source = content.get("decisions", {}).get("tests", []), syn.get("test_candidates", [])
-    if len(copied) != len(source):
-        issues.append(f"report decisions.tests: {len(copied)} cards for {len(source)} in synthesis.json")
-        return issues
-    for i, (a, b) in enumerate(zip(copied, source), 1):
-        for key in ("class", "priority", "heart"):
-            if a.get(key) != b.get(key):
-                issues.append(f"report test {i}: {key}={a.get(key)!r}, synthesis.json says {b.get(key)!r}")
+    try:
+        with sync_playwright() as playwright:
+            try:
+                browser = playwright.chromium.launch(channel="chrome", headless=True)
+            except Exception as exc:
+                warnings.append(f"screen QA unavailable: Chrome could not start ({type(exc).__name__}); "
+                                "check both widths by hand")
+                return []
+            try:
+                for name in ("report.html", "report_detailed.html"):
+                    path = run / name
+                    if not path.exists():
+                        continue  # html_issues already names the missing output
+                    for width in (1280, 390):
+                        page = browser.new_page(viewport={"width": width, "height": 900})
+                        errors = []
+                        page.on("pageerror", lambda e: errors.append(str(e)))
+                        try:
+                            page.goto(path.resolve().as_uri(), wait_until="load")
+                            result = page.evaluate("""async () => {
+                              await document.fonts.ready;
+                              return {
+                                overflow: document.documentElement.scrollWidth - innerWidth,
+                                broken: [...document.images].filter(
+                                  img => !img.complete || img.naturalWidth === 0).length,
+                                main: !!document.querySelector('main')
+                              };
+                            }""")
+                            if result["overflow"] > 1:
+                                issues.append(f"{name} at {width}px: horizontal overflow "
+                                              f"({result['overflow']}px)")
+                            if result["broken"]:
+                                issues.append(f"{name} at {width}px: {result['broken']} broken images")
+                            if not result["main"]:
+                                issues.append(f"{name} at {width}px: main content missing")
+                            if errors:
+                                issues.append(f"{name} at {width}px: browser error: {errors[0][:120]}")
+                        except Exception as exc:
+                            issues.append(f"{name} at {width}px: screen QA failed ({type(exc).__name__}: {exc})")
+                        finally:
+                            page.close()
+            finally:
+                browser.close()
+    except Exception as exc:
+        warnings.append(f"screen QA unavailable ({type(exc).__name__}); check both widths by hand")
     return issues
 
 
-def check(run, links):
+def check(run, links, warnings=None, screens=False):
     issues = []
+    if warnings is None:
+        warnings = []
+    sys.path.insert(0, str(ROOT / "tools"))
+    from validate import stale_errors
+    analyses = [str(p.relative_to(run)) for p in (run / "analysis").glob("*.json")]
+    for target, sources in (
+        ("stats.json", ["creatives.json", *analyses]),
+        ("decisions.json", ["stats.json"]),
+        ("synthesis.json", ["stats.json", "decisions.json"]),
+        ("recommendations.json", ["synthesis.json", "decisions.json"]),
+        ("report_content.json", ["stats.json", "decisions.json", "synthesis.json", "recommendations.json"]),
+        ("report.html", ["report_content.json", "stats.json", "decisions.json", *analyses]),
+        ("report_detailed.html", ["report_content.json", "stats.json", "decisions.json", *analyses]),
+    ):
+        issues.extend(stale_errors(run, target, sources))
     brief, comp, cr = load(run, "brief.json"), load(run, "competitors.json"), load(run, "creatives.json")["creatives"]
     syn, rec = load(run, "synthesis.json"), load(run, "recommendations.json")["recommendations"]
     ids = {c["id"] for c in cr}
@@ -116,7 +238,7 @@ def check(run, links):
         issues += [f"decisions.json: {e}" for e in decisions_errors(decisions, run)]
     else:
         issues.append("decisions.json missing - run tools/decide.py")
-    issues += test_card_issues(syn, brief)
+    issues += test_card_issues(syn, brief, decisions)
     issues += decision_gate_issues(syn, decisions)
     issues += coverage_issues(rec)
 
@@ -213,7 +335,21 @@ def check(run, links):
         if not (run / "creative_notes.md").exists():
             issues.append("creative_notes.md missing - run tools/render_report.py again")
 
-    issues += html_issues(run, ids)
+    issues += html_issues(run, ids, rec=rec, warnings=warnings)
+    state_issues, state_warnings = run_state.verify(run)
+    issues += state_issues
+    warnings += state_warnings
+    for name, gate_fn in (("brief", stage_gates.brief_contract_issues),
+                          ("sources", stage_gates.source_plan_issues),
+                          ("collection", stage_gates.collection_gate),
+                          ("analysis", stage_gates.analysis_gate),
+                          ("decisions", lambda r: stage_gates.decision_gate(r, require_synthesis=True)),
+                          ("report", stage_gates.report_gate)):
+        gate_issues, gate_warnings = gate_fn(run)
+        issues += [f"{name}: {e}" if not str(e).startswith(name) else e for e in gate_issues]
+        warnings += gate_warnings
+    if screens:
+        issues += screen_issues(run, warnings)
 
     if links:
         import requests
@@ -313,7 +449,7 @@ def report_stats_issues(content, st, n_creatives):
     return issues
 
 
-def html_issues(run, ids):
+def html_issues(run, ids, rec=None, warnings=None):
     """Step 7 outputs: report_content.json is complete and both HTML reports are current."""
     path = run / "report_content.json"
     if not path.exists():
@@ -331,8 +467,7 @@ def html_issues(run, ids):
         issues += report_stats_issues(content, load(run, "stats.json").get("parameters", {}), len(ids))
     else:
         issues.append("stats.json missing - run tools/stats.py")
-    if (run / "synthesis.json").exists():
-        issues += report_test_issues(content, load(run, "synthesis.json"))
+    # Content equality and render-and-compare are owned by stage_gates.report_gate.
     sys.path.insert(0, str(ROOT / "tools"))
     from render_html import Report
     try:
@@ -352,11 +487,14 @@ def html_issues(run, ids):
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if a != "--links"]
+    args = [a for a in sys.argv[1:] if a not in ("--links", "--screens")]
     if len(args) != 1:
         print(__doc__); sys.exit(1)
-    found = check(Path(args[0]), "--links" in sys.argv)
+    warnings = []
+    found = check(Path(args[0]), "--links" in sys.argv, warnings, "--screens" in sys.argv)
     for i in found:
         print(i)
+    for w in warnings:
+        print(f"WARNING: {w}")
     print(f"{len(found)} issues")
     sys.exit(1 if found else 0)

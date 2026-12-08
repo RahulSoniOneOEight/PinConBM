@@ -24,6 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from options import split_options
+from gates import contextual_risk
 
 ROOT = Path(__file__).resolve().parent.parent
 PARAMS = {p["id"]: p for p in json.loads((ROOT / "knowledge/parameters.json").read_text(encoding="utf-8"))}
@@ -84,6 +85,9 @@ def decide(run):
     creatives = {c["id"]: c for c in load(run / "creatives.json")["creatives"]}
     cohort = stats.get("cohort", {})
     id_to_comp = {cid: c["competitor"] for cid, c in creatives.items()}
+    brand_findings = {cid: load(run / "analysis" / f"{cid}.json").get("findings", {})
+                      for cid in creatives if cid.startswith("C0-")
+                      and (run / "analysis" / f"{cid}.json").exists()}
 
     decisions = []
     for pid in sorted(stats.get("parameters", {})):
@@ -112,6 +116,8 @@ def decide(run):
                 "evidence_class": classify(n_m, of_m, coverage),
                 "confidence": market.get("confidence", "low"),
                 "evidence": sorted(m_ids),
+                "risk_evidence": sorted(cid for cid in b_ids if contextual_risk(
+                    pid, option, brand_findings.get(cid, {}))),
             })
 
     claims = []
@@ -125,7 +131,7 @@ def decide(run):
             continue
         b05 = split_options(findings.get("B05", {}).get("option") or "", PARAMS["B05"]["options"])
         b16 = split_options(findings.get("B16", {}).get("option") or "", PARAMS["B16"]["options"])
-        proof = [o for o in b05 if o in {"Proof point", "Comparison", "Spec / ingredient"}]
+        proof = [o for o in b05 if o == "Proof point"]
         proof += [o for o in b16 if o != "None"]
         proof = list(dict.fromkeys(proof))
         claims.append({
@@ -180,6 +186,16 @@ def decide(run):
         "video_sequences": video_sequences,
         "note": "Evidence classes are rule-based candidates; the synthesis skill makes the decisions.",
     }
+    out["pilot"] = bool(stats.get("market_n", cohort.get("market_n", 0))) and bool(decisions) and all(
+        d["evidence_class"] == "insufficient" for d in decisions)
+    if out["pilot"]:
+        reason = ("Too little market evidence: a pattern needs at least 5 comparable market creatives "
+                  "and 2 competitors using that option.")
+        out["empty_reasons"] = {
+            "double_down": reason,
+            "fix": reason,
+            "test": reason,
+        }
     (run / "decisions.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     counts = defaultdict(int)
     for d in decisions:

@@ -4,7 +4,7 @@ Give it a brand and a product. It finds the competitors, collects their stronges
 
 The agent is a folder, not an app: Markdown instructions, a skill registry, knowledge files and small read-only Python tools. **OpenCode is the supported host**; Claude Code, Gemini CLI and the ChatGPT / Gemini apps remain optional. The AI you run it in does the thinking; no separate model key is needed in the project, though OpenCode/provider usage may be billed.
 
-An overview of the design for readers is in [`docs/PinCon_Benchmark_Agent1.html`](docs/PinCon_Benchmark_Agent1.html) (open in a browser), with the run flow in [`docs/PinCon_Benchmark_Run_Flow.html`](docs/PinCon_Benchmark_Run_Flow.html). The frameworks the agent uses, and the ones it refuses, are in [`docs/FRAMEWORKS.md`](docs/FRAMEWORKS.md). What it does not do yet is listed in [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).
+An overview of the design for readers is in [`docs/PinCon_Benchmark_Agent1.html`](docs/PinCon_Benchmark_Agent1.html) (open in a browser), with the run flow in [`docs/PinCon_Benchmark_Run_Flow.html`](docs/PinCon_Benchmark_Run_Flow.html). The frameworks the agent uses, and the ones it refuses, are in [`docs/FRAMEWORKS.md`](docs/FRAMEWORKS.md). What it does not do yet is listed in [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md). The reviewed-creative registry is documented in [`docs/creative-registry.md`](docs/creative-registry.md).
 
 ## How a run works
 
@@ -166,11 +166,19 @@ The main agent runs steps 1, 2 and 5–8 and hands the slow steps to workers, up
 - **Checker** (step 4): an independent second reading per creative; `tools/check_compare.py` lists disagreements and an analyst resolves each one.
 
 Each worker writes only its own files and checks them with `tools/validate.py`. Without sub-agents (for example in a plain chat app) the main agent does the same jobs one after another; with a single browser, collectors take turns.
+The four-worker limit applies to all workers; it is not just a browser limit. Use OpenCode's child-completion notifications rather than timed shell sleeps. Default checker coverage remains complete: with seed 42, retrospective `check_sampling.py` on the Blue Tokai pilot misses 14 of 31 known disagreements at the proposed 20% audit setting; treat that number as a dated experiment, not a production sampling rule.
 
 ## Tools
 
 ```
 python tools/setup_check.py [--fix]               what this machine is missing before a run; fixes what it can
+python tools/preflight.py runs/<run>                approved packs, models/variants and pricing before collection
+python tools/preflight.py runs/<run> --stage analysis  verify again before paid analysis
+python tools/pipeline.py runs/<run> <collection|analysis|canary|derive|render|status|verify>  safe deterministic handoffs
+python tools/run_state.py runs/<run> <record|verify|show> [stage]  SHA-256 stage manifest
+python tools/creative_registry.py add-run|search|show|check|mark-verified|retire|use|export  reviewed creative leads
+python tools/resolver_packet.py runs/<run> <id>     compact unresolved evidence for resolver only
+python tools/check_sampling.py runs/<run>           retrospective experiment, never a production checker
 python tools/registry.py list | search <text> | show <name> | check | build    skill registry
 python tools/validate.py runs/<run> [<file>]       steps done, errors, where to resume; or one worker's file
 python tools/frames.py <link or video> runs/<run>/media/<id>     download, frames, cut times
@@ -187,6 +195,17 @@ python tools/render_html.py runs/<run>             build report.html and report_
 python tools/review.py runs/<run> --links          cross-file checks and link check
 python tools/clean_media.py runs/<run>             after review passes: delete downloaded videos, keep frames and evidence
 ```
+
+`pipeline.py status` runs the shared stage gates, then exits 0 only when all eight stages and
+`review.py` pass; exit 2 means incomplete. It checks that checker answers have not silently changed,
+the manual review has no open checks, the report is the current render of `report_content.json`,
+and derived/report files are newer than their inputs. A v2 brief uses `run_state.json` SHA-256
+hashes instead of trusting timestamps; changing timestamps alone is not a repair. Run
+`pipeline.py canary` after one image and one video are resolved, and `pipeline.py verify` before
+the final review to write `review_auto.json`.
+For an unattended OpenCode invocation, the calling host must still enforce its own worker deadline and
+wait for active child-job notifications before shutting down. The script does not cancel or retrieve
+accepted background jobs and cannot override an external shell timeout.
 
 ## Accuracy check
 

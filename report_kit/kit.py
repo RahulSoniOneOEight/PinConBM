@@ -6,6 +6,7 @@ with no internet and no extra files.
 import base64
 import io
 import re
+from collections import defaultdict
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -137,15 +138,37 @@ def quadrant(points, width=760, height=430):
                f'fill="#4A463E" text-anchor="middle">Brand uses it</text>')
     out.append(f'<text x="{pad_l - 8}" y="{py(1) + 4:.1f}" font-size="11" fill="#6B655A" text-anchor="end">yes</text>')
     out.append(f'<text x="{pad_l - 8}" y="{py(0) + 4:.1f}" font-size="11" fill="#6B655A" text-anchor="end">no</text>')
-    placed = []
     ordered = sorted(points, key=lambda q: (q["y"], q["x"]))
-    for i, p in enumerate(ordered, 1):
-        x, y = px(p["x"]), py(p["y"])
-        for _ in range(6):
-            if not any(abs(x - qx) < 22 and abs(y - qy) < 5 for qx, qy in placed):
+    groups = defaultdict(list)
+    for i, p in enumerate(ordered):
+        groups[(int(p["y"]), round(float(p["x"]), 2))].append(i)
+    placed = {}
+    used = {0: [], 1: []}
+    mid = pad_t + h / 2
+    for (lane_no, _), members in groups.items():
+        cols = min(4, len(members))
+        rows = (len(members) + cols - 1) // cols
+        half_x = (cols - 1) * 12
+        half_y = (rows - 1) * 12
+        x_min, x_max = pad_l + 16 + half_x, pad_l + w - 16 - half_x
+        x0 = max(x_min, min(x_max, px(ordered[members[0]]["x"])))
+        y_min, y_max = ((pad_t + 16, mid - 16) if lane_no else (mid + 16, pad_t + h - 16))
+        y0 = max(y_min + half_y, min(y_max - half_y, py(lane_no)))
+        offsets = [(0, 0)] + [(dx, dy) for dy in (0, -24, 24, -48, 48, -72, 72)
+                              for dx in (-24, 24, -48, 48, -72, 72) if dx or dy]
+        for dx, dy in offsets:
+            cx = max(x_min, min(x_max, x0 + dx))
+            cy = max(y_min + half_y, min(y_max - half_y, y0 + dy))
+            trial = [(cx + (j % cols - (cols - 1) / 2) * 24,
+                      cy + (j // cols - (rows - 1) / 2) * 24) for j in range(len(members))]
+            if not any(abs(x - ux) < 22 and abs(y - uy) < 22
+                       for x, y in trial for ux, uy in used[lane_no]):
                 break
-            x = min(pad_l + w - 10, x + 22)  # same prevalence: keep both dots visible
-        placed.append((x, y))
+        for j, index in enumerate(members):
+            placed[index] = trial[j]
+            used[lane_no].append(trial[j])
+    for i, p in enumerate(ordered, 1):
+        x, y = placed[i - 1]
         r = 10 + min(4, (int(p.get("n") or 0)) ** 0.5)
         out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{p["color"]}" fill-opacity=".92" '
                    f'stroke="#fff" stroke-width="1.5"><title>{e(p["label"])} · {e(p.get("class_label", ""))} · '

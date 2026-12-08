@@ -23,6 +23,7 @@ You are a market research agent for D2C and FMCG brands. Given a brand and a pro
 Do this first, every run, before step 1, so no source is lost because a setup step was missed. The full checklist for people is in README > "Before your first run".
 
 1. If you can run Python, run `python tools/setup_check.py`. It prints one line per item (OK, MISSING or WARN) with what a gap costs and how to fix it. Without Python, go through the README checklist with the user instead.
+   After competitor approval, run `python tools/preflight.py <run>` before any paid worker. It checks the live OpenCode model/variant catalog, missing price metadata, approved pack references and logo readiness. An unpriced checker blocks until you disclose the price uncertainty and explicitly pass `--acknowledge-unpriced`; this does not approve a larger run or budget. Before analysis, repeat with `--stage analysis`. Do not open or print auth.json; setup_check checks its cookie presence, while a live browser page checks whether the login works.
 2. If any line says `Fix: python tools/setup_check.py --fix`, tell the user in one line what it will do (install or update Python packages, copy the Claude Code team, browser and permission files, point the browsers at `auth.json`, download the measuring and speech models), then run it and run the check again.
 3. Items only a person can do (install ffmpeg, Node.js or Chrome; internet access; disk space; save the Instagram and Facebook logins into `auth.json` — see "Logins and credentials" below): give the user the exact fix lines from the check and stop until they say it is done, then check again.
 4. If the fix changed the browser setup (`opencode.jsonc` or `.mcp.json`) or copied the team files, tell the user to reload the session (`/reload`) or restart this AI tool in the folder and start the run again: browsers and workers are loaded when the session starts.
@@ -101,10 +102,10 @@ The analyst and checker must accept images. **`deepseek/deepseek-v4-pro` is text
 ## The run
 
 1. Read `skills/registry.json`. Run the skills in its `order`.
-2. Create the run folder `runs/<brand-slug>-<YYYY-MM-DD>/` (slug = lowercase, hyphens). If it already exists, continue from the first step whose output file is missing or invalid; never redo a finished step.
-3. For each step: load its `SKILL.md`, follow it, write its output file, check it against its schema (`python tools/validate.py <run folder>` when Python is available), and add one line to `log.md` in the run folder: time, step, sources used, result. For a source you could not use, write a line `SKIPPED: <source> – <reason>` (the report lists these under Coverage).
+2. Create the run folder `runs/<brand-slug>-<YYYY-MM-DD>/` (slug = lowercase, hyphens). If it already exists, continue from the first step whose output file is missing or invalid; never redo a finished step. Use `python tools/pipeline.py <run> status` to check completion. Do not continue sending prompts once it reports `resume from: done` and the accepted worker jobs have ended.
+3. For each step: load its `SKILL.md`, follow it, write its output file, check it against its schema (`python tools/validate.py <run folder>` when Python is available), and add one line to `log.md` in the run folder: time, step, sources used, result. For a source you could not use, write a line `SKIPPED: <source> – <reason>` (the report lists these under Coverage). Use `tools/pipeline.py` for deterministic collection merge, per-creative comparison, stats/decisions and final rendering. After one image and one video are resolved, run `python tools/pipeline.py <run> canary` before scaling analysis. Before the final review run `python tools/pipeline.py <run> verify`; it writes `review_auto.json`. A v2 brief records the destination, success metric, strategy status and source plan; `run_state.json` hashes every stage so touching a file cannot hide stale output. Synthesis, recommendations and report_content remain authored and reviewed by the boss.
 4. Stop at every step whose registry entry has `"human_approval": true`. Show what you found and wait for the user to confirm or change it. Step 1 also stops once when the product names a range with several models and the user has not said which (see brief-intake).
-5. Finish only after step 8 has passed. Then free the disk: `python tools/clean_media.py <run folder>` deletes the downloaded video and audio files (frames, measures, transcripts and all JSON stay; each creative keeps its link to the original). Give the user the paths of `report.html` (summary) and `report_detailed.html` (detailed), the headline findings, the 3–5 idea titles (5 by default), the space freed and anything left open.
+5. Finish only after step 8 has passed. Then free the disk: `python tools/clean_media.py <run folder>` deletes the downloaded video and audio files (frames, measures, transcripts and all JSON stay; each creative keeps its link to the original). Give the user the paths of `report.html` (summary) and `report_detailed.html` (detailed), the headline findings, the 3–5 idea titles (5 by default), the space freed and anything left open. If the user wants to reuse this run later, archive the reviewed creatives with `python tools/creative_registry.py add-run <run> --category <category> [--tag ...]`; do not archive media. Registry records are leads, never current evidence.
 6. Steps 3 and 4 are done by workers (see "Team"); one creative per analysis, and later steps read the saved files, so long runs do not depend on what anyone remembers.
 
 | # | Skill | Output | Who |
@@ -120,7 +121,7 @@ The analyst and checker must accept images. **`deepseek/deepseek-v4-pro` is text
 
 ## Team (boss and workers)
 
-The boss runs steps 1, 2 and 5–8 and hands steps 3 and 4 to workers, so the slow work runs in parallel. Every worker writes only its own files, so workers never overwrite each other, and a run can resume at any point.
+The boss runs steps 1, 2 and 5–8 and hands steps 3 and 4 to workers, so the slow work runs in parallel. Every worker writes only its own files, so workers never overwrite each other, and a run can resume at any point. The default maximum is **four workers of any kind**; four browsers are a separate collection limit, not evidence that 6–8 analysis workers are supported. Increase worker concurrency only after a host/load test demonstrates that it helps without retries or rate limits. Use subagent completion notifications rather than shell `Start-Sleep` loops. Do not tie a run to a fixed shell timeout; if a CLI wrapper must be used, keep the session resumable and give each worker a bounded follow-up/checkpoint. A cancelled wait is not proof that a worker has stopped—inspect the saved output before retrying.
 
 | Worker | Brief | One worker per | Writes only | Runs at once |
 |---|---|---|---|---|
@@ -138,7 +139,7 @@ In OpenCode, `collector1` … `collector4` are browser-locked: `collector1` can 
    ```
    With only one browser, start one collector at a time with `Browser: only browser`.
 3. When a collector reports back, check its part with the command in step 1. If the part is missing or fails, send the error lines back to the same worker once (continue its session); if it fails again, do that brand yourself by the same brief. As soon as a slot is free, start the next job.
-4. When every part passes, run `python tools/merge_parts.py <run>` (writes `creatives.json`), then `python tools/validate.py <run>`. Add one `log.md` line per collector with its report line, and copy its `SKIPPED:` and `GAP:` lines.
+4. Before launching all collectors, a canary collector may complete one representative part including downloaded media, matching pack measurement and `python tools/validate.py <run> parts/C<n>.json`. Fix preflight/evidence gaps now; this is a collection smoke test, **not** a market report. When every part passes, run `python tools/pipeline.py <run> collection` (validates parts and merges only when needed). Add one `log.md` line per collector with its report line, and copy its `SKIPPED:` and `GAP:` lines.
 
 **Step 4 (analysts and checker).** Per creative, in this order (different creatives run side by side, up to 4 workers at once):
 1. **Analyse, two halves in parallel.** Skip a half whose file already passes `python tools/validate.py <run> analysis/parts/<id>-B.json` (or `-S.json`). Start:
@@ -150,13 +151,15 @@ In OpenCode, `collector1` … `collector4` are browser-locked: `collector1` can 
    ```
    You are a checker. Run folder: <run>. Creative: <id>. Follow agents/checker.md.
    ```
-3. **Merge and compare.** When both halves and `checks/<id>.json` pass their checks, run `python tools/merge_parts.py <run> --analysis <id>`, then `python tools/check_compare.py <run> <id>` (it prints the agreement rate).
-4. **Resolve.** If there are disagreements, start:
+3. **Merge and compare.** When both halves and `checks/<id>.json` pass their checks, run `python tools/pipeline.py <run> analysis`. It keeps already-valid resolved analyses, merges ready halves and compares checks; exit 2 means a worker or resolver is pending, not permission to rerun everybody. If checker answers change after comparison, review saved resolutions before re-comparing; do not automatically discard adjudicated work.
+4. **Resolve.** If there are disagreements, run `python tools/resolver_packet.py <run> <id>` and send its compact unresolved evidence to the resolver. The resolver may reopen original media or the full guide when evidence is incomplete. Start:
    ```
-   You are an analyst. Run folder: <run>. Creative: <id>. Job: resolve. Follow agents/analyst.md.
+    You are an analyst. Run folder: <run>. Creative: <id>. Job: resolve. Follow agents/analyst.md. Unresolved packet: <compact packet>.
    ```
 5. The creative is done when `python tools/validate.py <run> analysis/<id>.json` prints `OK`. For any worker whose file fails, resend the errors once, then do the job yourself by the same brief.
 6. When all creatives are done, add one `log.md` line for the step: creatives, the average agreement rate between analysts and checker, how many disagreements were changed or kept, and any job you redid yourself.
+7. Only after all analyses pass, run `python tools/pipeline.py <run> derive`. Write/validate synthesis.json, recommendations.json and report_content.json; then run `python tools/pipeline.py <run> render` once for that bundle. Review with `tools/review.py`, fix named issues and rerender only when inputs change. If `status` marks stats or authored content stale after an upstream edit, rebuild stats/decisions, inspect the changed counts, revise the dependent authored files and both reports, then repeat the manual review; do not just change file timestamps.
+8. Keep the independent checker on every applicable option. `tools/check_sampling.py` is retrospective only; do not enable sampled checks without a separately reviewed accuracy experiment and a schema/validation change. Keep the 54 parameters.
 
 **Boss rules.** Only the boss writes `log.md`, `creatives.json`, the merged `analysis/<id>.json` (before `resolve`) and the step 5–8 files, and only the boss talks to the user. Never give two workers the same brand or creative. Do not edit a worker's file to fix it; send the error back to the worker, or redo the job. Without a sub-agent tool, do each job yourself, one after another, by the same brief and with the same files.
 

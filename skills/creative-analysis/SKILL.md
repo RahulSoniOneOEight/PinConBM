@@ -14,6 +14,7 @@ One file `analysis/<creative id>.json` per creative (`"version": 2`), filled the
 3. A checker (`agents/checker.md`) answers every parameter with an option list on its own, without seeing the analysis: `checks/<id>.json`.
 4. The boss compares: `python tools/check_compare.py <run> <id>`.
 5. An analyst resolves each disagreement: changes the finding, or keeps it with the evidence for why.
+6. **Canary before the batch.** After one image/carousel and one video creative have passed merge, comparison and resolution, run `python tools/pipeline.py <run> canary`. It writes `canary.json`. Do not start the remaining creatives until it passes; this catches guide, schema and model problems on two creatives.
 Without sub-agents, do the same jobs one after another, in this order, with the same files; do the checker's job before you look at the merged analysis again.
 
 ## Before you start
@@ -66,5 +67,8 @@ Read `knowledge/parameters.md` (or `parameters.json`), `knowledge/breakdown.json
 ## Rules
 - Judge only what is in the creative, its copy and its measures; no outside assumptions about the brand.
 - Measured facts beat eye judgement. If the frames clearly contradict a measure (e.g. OCR misread a word), say so in the finding and quote what the frame shows.
+- A mark or asterisk is not proof of readable conditions. For B18, quote the actual qualifying words and where they are readable; if they cannot be read, describe that limitation. Never infer what an asterisk says from the chosen option.
+- Keep a finding and its option consistent: if a measured pack match is partial, do not report its size as measured; if text is illegible, do not quote it as known. Flag a conflict for resolution rather than filling it from context.
+- A `kept:` resolution must cite `measure:`, `frame`, `transcript`, `copy` or `image` and explain the evidence. For B03, B05, B16, B18, S06 and S08, add a `second_review` string from a second independent reader before keeping the analyst answer.
 - Without a transcript, audio cannot be judged: for S24 and audio lines write only what is visible (captions, a music sticker) or set `visible: false`.
 - Brand creatives (`C0-…`) are analysed exactly like competitor creatives.

@@ -36,10 +36,10 @@
   {{ section_head(S.decisions) }}
   <div class="rk-body">
     <div class="rk-cards rk-decisions">
-      {% for key, label, hint in [("double_down", "Double down", "A pattern the brand already owns"),
-                                  ("fix", "Fix", "A table stake the brand misses"),
-                                  ("test", "Test", "White space or a differentiator worth a controlled test"),
-                                  ("stop", "Stop", "Common, but off-brand or unsupported")] %}
+      {% for key, label, hint in [("double_down", "Double down", "The brand uses it, with enough market evidence"),
+                                  ("fix", "Fix", "A table stake the brand uses less than the market"),
+                                  ("test", "Test", "White space or a differentiator worth testing"),
+                                  ("stop", "Stop", "The brand does it, and it is unbacked or risky")] %}
       <article class="rk-card rk-decision" data-anim>
         <h4>{{ label }}</h4>
         <p class="rk-decision-hint">{{ hint }}</p>
@@ -55,7 +55,13 @@
           {% endfor %}
         </ul>
         {% else %}
+        {% if key == "test" and decisions.tests %}
+        <p class="rk-empty">See the test cards below ({{ decisions.tests|length }}).</p>
+        {% elif decisions.empty_reasons.get(key) %}
+        <p class="rk-empty">{{ decisions.empty_reasons[key] }}</p>
+        {% else %}
         <p class="rk-empty">No {{ label|lower }} decision in this run.</p>
+        {% endif %}
         {% endif %}
       </article>
       {% endfor %}
@@ -68,9 +74,9 @@
       {% for t in decisions.tests %}
       <article class="rk-card">
         <h4>
-          <span class="rk-tag rk-tag-{{ 'lead' if t.priority == 'high' else 'option' }}">{{ t.priority }}</span>
-          <span class="rk-tag rk-tag-format">{{ t.class }}</span>
-          {% if t.heart %}<span class="rk-tag rk-tag-organic">{{ t.heart|replace('_', ' ') }}</span>{% endif %}
+          <span class="rk-tag rk-tag-{{ 'lead' if t.priority == 'high' else 'option' }}">Priority: {{ t.priority }}</span>
+          <span class="rk-tag rk-tag-format">Class: {{ t.class }}</span>
+          {% if t.heart %}<span class="rk-tag rk-tag-organic">HEART: {{ t.heart|replace('_', ' ') }}</span>{% endif %}
         </h4>
         <h3>{{ t.hypothesis }}</h3>
         {% if t.tension %}<p><b>Tension:</b> {{ t.tension }}</p>{% endif %}
@@ -120,7 +126,7 @@
         <td>{{ r.why }}</td>
         <td>{% if r.product_page %}<a href="{{ r.product_page }}" target="_blank" rel="noopener">{{ r.product }}</a>{% else %}{{ r.product }}{% endif %}{% if r.price %}<br><small>{{ r.price }}</small>{% endif %}</td>
         <td><div class="rk-links">{% for l in r.links %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ icon(l.icon) }}{{ l.label }}</a>{% endfor %}</div></td>
-        <td style="white-space:nowrap">{{ r.paid }} paid<br>{{ r.organic }} organic</td>
+        <td style="white-space:nowrap">{{ r.paid }} paid {{ 'ad' if r.paid == 1 else 'ads' }}<br>{{ r.organic }} organic {{ 'post' if r.organic == 1 else 'posts' }}</td>
       </tr>
       {% endfor %}
     {% endcall %}
@@ -128,7 +134,7 @@
     <div class="rk-prose"><p>{{ competitors.creative_rule }}</p></div>
     <div class="rk-chart" data-anim>
       <p class="rk-chart-title">How closely competitor creatives match the product</p>
-      <p class="rk-chart-sub">{{ competitors.match_total }} competitor creatives</p>
+      <p class="rk-chart-sub">{{ competitors.match_total }} competitor {{ 'creative' if competitors.match_total == 1 else 'creatives' }}</p>
       <div class="rk-stack-bar">
         {% for m in competitors.match %}<i class="rk-bar-fill{% if m.light %} is-light{% endif %}" style="width:{{ m.pct }}%;background:{{ m.color }}" title="{{ m.label }}: {{ m.n }}">{{ m.n if m.n else '' }}</i>{% endfor %}
       </div>
@@ -224,14 +230,27 @@
 <section class="rk-section" id="{{ S.business.id }}">
   {{ section_head(S.business, business.lede) }}
   <div class="rk-body">
-    {% if matrix.svg %}
+    {% if matrix.points %}
     <div class="rk-chart" data-anim>
-      <p class="rk-chart-title">Where the brand sits</p>
-      <p class="rk-chart-sub">One dot per parameter: how much of the market uses its dominant option, and whether {{ vs.brand_name }} does. Execution prevalence, not performance.</p>
+      <p class="rk-chart-title">{{ "Observed options" if matrix.compact else "Where the brand sits" }}</p>
+      <p class="rk-chart-sub">Market use of each parameter's dominant option and whether {{ vs.brand_name }} uses it. Execution prevalence, not performance.{% if matrix.compact %} A small or thin sample is shown as a table.{% endif %}</p>
+      {% if matrix.compact %}
+      <div class="rk-table-wrap">
+        <table class="rk-table">
+          <thead><tr><th>Parameter</th><th>Market</th><th>Brand uses it</th><th>Evidence class</th></tr></thead>
+          <tbody>{% for p in matrix.points %}
+            <tr><td>{{ p.label }}</td><td>{{ p.n }} of {{ p.of }}</td><td>{{ "Yes" if p.y else "No" }}</td><td>{{ p.class_label }} · {{ p.confidence }} confidence</td></tr>
+          {% endfor %}</tbody>
+        </table>
+      </div>
+      {% else %}
       {{ matrix.svg }}
+      {% endif %}
       <div class="rk-legend">{% for l in matrix.legend %}<span><i style="background:{{ l.color }}"></i>{{ l.label }}</span>{% endfor %}</div>
+      {% if not matrix.compact %}
       <div class="rk-matrix-key">{% for p in matrix.points %}<span><b>{{ loop.index }}</b> {{ p.label }} · {{ p.class_label }} · {{ p.n }} of {{ p.of }}</span>{% endfor %}</div>
-      <p class="rk-map-reason">Dot size = creatives using that option. {{ matrix.total }} parameters with a readable option; the {{ matrix.points | length }} closest to a decision are shown.</p>
+      {% endif %}
+      <p class="rk-map-reason">{% if not matrix.compact %}Dot size = creatives using that option. {% endif %}{{ matrix.total }} {{ 'parameter' if matrix.total == 1 else 'parameters' }} with a readable option; the {{ matrix.points | length }} closest to a decision are shown.</p>
     </div>
     {% endif %}
     <div class="rk-chart" data-anim>
@@ -246,7 +265,7 @@
       <div class="rk-funnel-map">
         {% for s in funnel.map %}
         <div class="rk-stage">
-          <div class="rk-stage-head"><span><i style="background:{{ s.color }}"></i>{{ s.label }}</span><small>{{ s.chips | length }} creatives</small></div>
+          <div class="rk-stage-head"><span><i style="background:{{ s.color }}"></i>{{ s.label }}</span><small>{{ s.chips | length }} {{ 'creative' if s.chips | length == 1 else 'creatives' }}</small></div>
           <div class="rk-chips">{% for c in s.chips %}{{ chip(c) }}{% endfor %}</div>
         </div>
         {% endfor %}

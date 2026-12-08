@@ -79,6 +79,7 @@
   </dl>
   {% if i.chips %}<div class="rk-chips">{% for c in i.chips %}{{ chip(c) }}{% endfor %}</div>{% endif %}
   <div class="rk-why">{{ icon("lightbulb") }}<span>{{ i.why }}</span></div>
+  {% if i.verification %}<p class="rk-verify"><strong>Verify before publishing:</strong> {{ i.verification|join('; ') }}</p>{% endif %}
 </article>
 {% endmacro %}
 

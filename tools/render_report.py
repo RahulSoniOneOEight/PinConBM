@@ -148,14 +148,17 @@ def render(run):
         out += ["", "Portfolio: " + " · ".join(f"{r['n']} {r['role']}" for r in cov["roles"])
                 + f". Stages: {', '.join(cov['stages']) or '–'}. Formats: {', '.join(cov['formats']) or '–'}."]
     out += ["", "## Recommended content", ""] + table(
-        ["#", "Role", "Idea", "Audience", "Format and platform", "Hook", "Message and proof", "Offer / CTA", "Style (layers)", "Based on"],
+        ["#", "Role", "Idea", "Audience", "Format and platform", "Hook", "Message and proof", "Offer / CTA",
+         "Style (layers)", "Verify before publishing", "Based on"],
         [[i, r.get("role", "–"), r["idea"], r["audience"], r["format_platform"], r["hook"], r["message_proof"], r["offer_cta"],
-          r["style_layers"], ", ".join(r["based_on"])] for i, r in enumerate(rec, 1)])
+          r["style_layers"],
+          "; ".join(c.get("text", "") for c in (r.get("claims") or []) if c.get("status") == "needs_verification") or "–",
+          ", ".join(r["based_on"])] for i, r in enumerate(rec, 1)])
 
     out += ["", "## Sample creatives", "", f"`C0-…` are {b['brand']}'s own creatives (baseline).", ""] + table(
         ["ID", "Brand", "Product shown", "Match", "Platform · placement", "Format", "Paid / organic", "Why picked", "Date seen", "Link"],
         [[c["id"], c["competitor"], c.get("product_shown"), c.get("product_match"), f"{c['platform']} · {c['placement']}",
-          c["format"] + (f", {c['duration_s']:g} s" if c.get("duration_s") else ""),
+          c["format"] + (f", {c['duration_s']:.1f} s" if c.get("duration_s") is not None else ""),
           c["paid_or_organic"], c.get("selection_reason"), c["date_seen"], link("open", c["link"])] for c in cr])
 
     out.append("")

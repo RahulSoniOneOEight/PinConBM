@@ -3,6 +3,7 @@
   python tools/validate.py runs/<brand>-<date>                  whole run
   python tools/validate.py runs/<brand>-<date> <file in run>    one file (workers): parts/C2.json, analysis/parts/C2-3-B.json,
                                                                 analysis/C2-3.json, checks/C2-3.json or report_content.json
+  python tools/validate.py runs/<brand>-<date> --gates          also run the shared stage gates
   python tools/validate.py --judged <Image|Video>              the parameters a checker answers
 
 Prints one line per step (OK / MISSING / ERROR) and the step to resume from. Exit 1 if any error.
@@ -138,6 +139,8 @@ def checks_errors(run, cid, fmt, analysis=None):
         return [f"checks/{cid}.json missing (checker has not run)"]
     c = json.loads(path.read_text(encoding="utf-8"))
     errs = schema_errors(c, "checks")
+    if c.get("creative_id") != cid:
+        errs.append(f"checks/{cid}.json: creative_id {c.get('creative_id')!r} does not match {cid}")
     missing = sorted(set(judged(fmt)) - set(c.get("answers", {})))
     if missing:
         errs.append(f"checks/{cid}.json: checker did not answer {missing}")
@@ -162,9 +165,29 @@ def checks_errors(run, cid, fmt, analysis=None):
         if not a.get("visible") and a.get("option"):
             errs.append(f"{pid}: option must be null when visible is false")
     if analysis is not None:
+        from check_compare import answers_digest, options
         if "disagreements" not in c:
             errs.append(f"checks/{cid}.json: run tools/check_compare.py {run} {cid}")
-        for d in c.get("disagreements", []):
+        if c.get("compared_answers_sha256") and c["compared_answers_sha256"] != answers_digest(c["answers"]):
+            errs.append(f"checks/{cid}.json: checker answers changed since comparison; re-compare and resolve")
+        disagreements = c.get("disagreements", [])
+        seen = set()
+        for d in disagreements:
+            pid = d.get("parameter")
+            if pid in seen:
+                errs.append(f"{pid}: duplicate disagreement")
+            seen.add(pid)
+            answer = c.get("answers", {}).get(pid)
+            if answer is None or d.get("checker_option") != answer.get("option"):
+                errs.append(f"{pid}: saved disagreement no longer matches checker answer; re-compare")
+            if (answer is not None and options(analysis["findings"].get(pid, {"visible": False}), pid)
+                    == options(answer, pid) and (d.get("resolution") or "").startswith("kept:")):
+                errs.append(f"{pid}: kept disagreement now agrees with checker; re-compare")
+        for pid, answer in c.get("answers", {}).items():
+            if (pid in PARAMS and options(analysis["findings"].get(pid, {"visible": False}), pid)
+                    != options(answer, pid) and pid not in seen):
+                errs.append(f"{pid}: unrecorded checker disagreement; re-compare and resolve")
+        for d in disagreements:
             r = d.get("resolution") or ""
             now = analysis["findings"].get(d["parameter"], {}).get("option")
             if not (r == "changed" or (r.startswith("kept:") and len(r) > 10)):
@@ -173,6 +196,16 @@ def checks_errors(run, cid, fmt, analysis=None):
             elif r == "changed" and now == d["analyst_option"]:
                 errs.append(f"{d['parameter']}: marked changed but the analysis still says {now!r}")
     return errs
+
+
+def stale_errors(run, target, inputs):
+    """Reject downstream artifacts older than a required upstream source."""
+    target = Path(run) / target
+    if not target.is_file():
+        return []
+    return [f"{target.name} is older than {source.relative_to(run)}; rebuild and review downstream outputs"
+            for source in (Path(run) / f for f in inputs)
+            if source.is_file() and source.stat().st_mtime_ns > target.stat().st_mtime_ns]
 
 
 def check_file(run, rel):
@@ -190,6 +223,8 @@ def check_file(run, rel):
             errs += checks_errors(run, data["creative_id"], data["format"], data)
     elif rel in ("report_content.json", "review.json"):
         errs = schema_errors(data, rel.removesuffix(".json"))
+        if rel == "review.json" and data.get("passed"):
+            errs += review_errors(data)
     elif rel == "decisions.json":
         errs = schema_errors(data, "decisions") + decisions_errors(data, run)
     elif rel.startswith("checks/"):
@@ -208,12 +243,25 @@ def check_file(run, rel):
     return 1 if errs else 0
 
 
+def review_errors(data):
+    if not data.get("passed"):
+        return []
+    errs = []
+    if not data.get("manual_checks"):
+        errs.append("review.json: passed review requires manual checks")
+    if any(c.get("result") == "open" for c in data.get("manual_checks", [])):
+        errs.append("review.json: passed review has open manual checks")
+    if any(not i.startswith("link check by hand") for i in data.get("auto_issues", [])):
+        errs.append("review.json: passed review has unresolved automatic issues")
+    return errs
+
+
 def fmt_of(run, cid):
     cr = json.loads((Path(run) / "creatives.json").read_text(encoding="utf-8"))["creatives"]
     return next((c["format"] for c in cr if c["id"] == cid), None)
 
 
-def main(run):
+def main(run, gates=False):
     run = Path(run)
     steps = [("brief-intake", ["brief.json"]), ("competitor-discovery", ["competitors.json"]),
              ("creative-collection", ["creatives.json"]), ("creative-analysis", ["analysis/"]),
@@ -222,6 +270,7 @@ def main(run):
              ("report-review", ["review.json"])]
     resume, failed = None, False
     creative_ids = []
+    analyses = []
     for step, files in steps:
         errs, missing = [], []
         for f in files:
@@ -232,6 +281,7 @@ def main(run):
                 if not done or todo:
                     missing.append(f"analysis for {todo or 'all creatives'}")
                 for p in sorted(path.glob("*.json")) if path.exists() else []:
+                    analyses.append(str(p.relative_to(run)))
                     a = json.loads(p.read_text(encoding="utf-8"))
                     errs += [f"{p.name} {e}" for e in schema_errors(a, "analysis") + analysis_errors(a)]
                     if a.get("version") == 2:
@@ -251,6 +301,32 @@ def main(run):
                     errs.append("competitors.json: waiting for user approval")
                 if f == "review.json" and not data.get("passed"):
                     errs.append("review.json: review has not passed yet")
+                if f == "review.json":
+                    errs += review_errors(data)
+        freshness = {
+            "benchmark-synthesis": [
+                ("stats.json", ["creatives.json", *analyses]),
+                ("decisions.json", ["stats.json"]),
+                ("synthesis.json", ["stats.json", "decisions.json"]),
+            ],
+            "content-recommendation": [
+                ("recommendations.json", ["synthesis.json", "decisions.json"]),
+                ("report.md", ["recommendations.json", "synthesis.json", "creatives.json", *analyses]),
+                ("creative_notes.md", ["creatives.json", *analyses]),
+            ],
+            "report-document": [
+                ("report_content.json", ["synthesis.json", "recommendations.json", "stats.json", "decisions.json"]),
+                ("report.html", ["report_content.json", "stats.json", "decisions.json", *analyses]),
+                ("report_detailed.html", ["report_content.json", "stats.json", "decisions.json", *analyses]),
+            ],
+            "report-review": [
+                ("review.json", ["report.html", "report_detailed.html", "report.md", "report_content.json"]),
+            ],
+        }
+        for target, sources in freshness.get(step, []):
+            if target == "creative_notes.md" and not (run / target).is_file():
+                missing.append(target)
+            errs += stale_errors(run, target, sources)
         status = "ERROR" if errs else ("MISSING" if missing else "OK")
         print(f"{status:7} {step}" + (f"  ({'; '.join(missing)})" if missing and not errs else ""))
         for e in errs[:20]:
@@ -258,15 +334,26 @@ def main(run):
         if status != "OK" and resume is None:
             resume = step
         failed |= bool(errs)
+    if gates:
+        import stage_gates
+        gate_issues, gate_warnings = stage_gates.verify_all(run)
+        for warning in gate_warnings:
+            print("GATE WARN", warning)
+        for issue in gate_issues:
+            print("GATE ERROR", issue)
+        failed |= bool(gate_issues)
+        if gate_issues and resume is None:
+            resume = "stage gates"
     print("resume from:", resume or "done")
     return 1 if failed else 0
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 3 and sys.argv[1] == "--judged":  # the parameters a checker answers for a format
-        print(" ".join(judged(sys.argv[2]))); sys.exit(0)
-    if len(sys.argv) == 3:
-        sys.exit(check_file(sys.argv[1], sys.argv[2]))
-    if len(sys.argv) != 2:
+    args = [a for a in sys.argv[1:] if a != "--gates"]
+    if len(args) == 2 and args[0] == "--judged":  # the parameters a checker answers for a format
+        print(" ".join(judged(args[1]))); sys.exit(0)
+    if len(args) == 2:
+        sys.exit(check_file(args[0], args[1]))
+    if len(args) != 1:
         print(__doc__); sys.exit(1)
-    sys.exit(main(sys.argv[1]))
+    sys.exit(main(args[0], gates="--gates" in sys.argv))

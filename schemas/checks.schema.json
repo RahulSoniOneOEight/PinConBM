@@ -67,6 +67,10 @@
        "null"
       ],
       "description": "'changed' (analysis updated) or 'kept: <why, with evidence>'"
+     },
+     "second_review": {
+      "type": "string",
+      "description": "Independent confirmation when a consequential disagreement is kept"
      }
     },
     "required": [
@@ -77,6 +81,11 @@
     ],
     "additionalProperties": false
    }
+  },
+  "compared_answers_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$",
+   "description": "Fingerprint of checker answers when check_compare.py last ran; absent on legacy runs"
   }
  },
  "required": [

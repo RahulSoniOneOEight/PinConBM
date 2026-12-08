@@ -9,7 +9,8 @@ description: Check the finished run before calling it done - ids, counts and evi
 `review.json` with `"passed": true`, after fixing every issue found. The user hears "done" only after this step.
 
 ## Steps
-1. **Automatic checks.** Run `python tools/review.py <run folder> --links`. Without Python, do the same checks by hand (list below). Put every issue it prints in `auto_issues`.
+1. **Automatic checks.** Run `python tools/pipeline.py <run> verify` for the machine-readable gate report, then `python tools/review.py <run folder> --links`; add `--screens` when Chrome/Playwright is available to check both HTML reports at 1280 and 390 px (overflow, broken images, main content, browser errors). Without Python, do the same checks by hand (list below). Put blocking issues in `auto_issues`. Lines prefixed `WARNING:` require manual review and do not automatically fail the run; if screen QA is unavailable, inspect both widths by hand.
+   Record `reviewed_sections` (counts, evidence, recommendations, decisions, test_cards, portfolio, html_reports, links), `artifact_hashes` for the four report artifacts, `warnings`, and one `link_checks` entry per URL with method, status and date.
 2. **Manual checks**, each recorded in `manual_checks` as pass / fixed / open:
    - Counts: pick 3 numbers from the synthesis ("7 of 15 …") and recount them from the analysis files.
    - Evidence: open 3 creatives named in market patterns and confirm the finding is really in the creative.
@@ -22,9 +23,10 @@ description: Check the finished run before calling it done - ids, counts and evi
    - Visual blocks: the 2×2 matrix is labelled as execution prevalence, not performance; empty decision categories read "None in this run"; every decision shows an evidence line with counts, class and confidence.
    - No guessing: findings marked visible are things you could actually see or read in the transcript; anything else is `visible: false`.
    - Coverage: sources skipped are listed under Coverage in the report and under "What this run could not cover" in the HTML reports.
-   - HTML reports: open `report.html` and `report_detailed.html`; every section is there, thumbnails and logos show, the numbers on the finding cards match `stats.json`, and long text flagged by the automatic check is shortened.
+    - HTML reports: open `report.html` and `report_detailed.html`; every section is there, thumbnails and logos show, the numbers on the finding cards match `stats.json`, and long text flagged by the automatic check is shortened.
+    - Review prose-count, table-status, guardrail-direction and idea-title warnings against the saved sources. Do not convert an ambiguous warning to a failure without checking the evidence. Confirm test-card promises and proposed factual claims are marked for first-party verification. A product-page destination is not verified by `creatives.json` alone.
 3. **Fix** each failed check in the file it comes from (only the wrong lines), validate that file again, re-run `python tools/render_report.py <run folder>` and `python tools/render_html.py <run folder>`, and run step 1 again.
-4. Set `passed` to true only when `auto_issues` is empty (or holds only "link check by hand" lines you have opened yourself and found working) and no manual check is `open`. Write `review.json` with the time in `checked_at`.
+4. Set `passed` to true only when `auto_issues` is empty (or holds only "link check by hand" lines you have opened yourself and found working) and no manual check is `open`. Resolve or record each `WARNING:` as a manual check; warnings alone do not block passage. Write `review.json` with the time in `checked_at`, the report artifact hashes, the reviewed sections and the link results, then run `python tools/pipeline.py <run> verify` once to record the review hash.
 5. Tell the user: the paths of `report.html` (summary) and `report_detailed.html` (detailed), the headline findings, the 3–5 idea titles (5 by default), and anything left open.
 
 ## Checks to do by hand when Python is not available

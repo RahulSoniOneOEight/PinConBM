@@ -12,6 +12,7 @@ import sys
 from collections import Counter
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -45,6 +46,28 @@ LINKS = [("website", "globe", "Website"), ("instagram", "instagram-logo", "Insta
 IDEA_FIELDS = [("audience", "users-three", "Audience"), ("format_platform", "devices", "Format and platform"),
                ("hook", "play-circle", "Hook"), ("message_proof", "seal-check", "Message and proof"),
                ("offer_cta", "cursor-click", "Offer and CTA"), ("style_layers", "palette", "Style")]
+PLATFORMS = ("Instagram", "Facebook", "YouTube", "Google")
+
+
+def counted(n, singular, plural=None):
+    return f"{n} {singular if n == 1 else (plural or singular + 's')}"
+
+
+def collected_platforms(creatives):
+    """Only name platforms identified by the saved platform or placement."""
+    found = set()
+    for c in creatives:
+        source = f'{c.get("platform", "")} {c.get("placement", "")}'.lower()
+        for name in PLATFORMS:
+            if name.lower() in source:
+                found.add(name)
+        host = (urlparse(c.get("link") or "").hostname or "").lower()
+        if host == "instagram.com" or host.endswith(".instagram.com"):
+            found.add("Instagram")
+        elif ((host == "facebook.com" or host.endswith(".facebook.com"))
+              and "/ads/library" not in (c.get("link") or "").lower()):
+            found.add("Facebook")
+    return [name for name in PLATFORMS if name in found]
 
 
 class Report:
@@ -124,10 +147,11 @@ class Report:
         b = self.brief
         d = date.fromisoformat(max(c["date_seen"] for c in self.creatives.values()))
         self.date_text = f"{d.day} {d:%b %Y}"
+        platforms = collected_platforms(self.creatives.values())
         return {"eyebrow": "PinCon Benchmark", "title": f'{self.brand_name} {b["product"]}', "dek": self.content["dek"],
                 "meta": [{"icon": "map-pin", "text": b["market"]},
                          {"icon": "calendar-blank", "text": f'{self.date_text} · last {b["time_window_days"]} days'},
-                         {"icon": "devices", "text": ", ".join(b["platforms"])}]}
+                          {"icon": "devices", "text": ", ".join(platforms) or "Platform not identified"}]}
 
     def brief_section(self):
         cr = list(self.creatives.values())
@@ -138,15 +162,15 @@ class Report:
         same = sum(c.get("product_match") == "Same product type" for c in market)
         pct = lambda n: round(100 * n / total) if total else 0
         stats = [
-            {"icon": "users-three", "value": len(self.comps["competitors"]), "label": f"competitors, plus {self.brand_name} as the baseline",
-             "logos": [b for b in self.brands.values()]},
-            {"icon": "images-square", "value": total, "label": f"creatives analysed ({len(market)} competitor, {total - len(market)} {self.brand_name})"},
-            {"icon": "megaphone", "value": paid, "of": total, "label": f"paid ads · {total - paid} organic posts",
-             "split": [{"pct": pct(paid), "color": "var(--ochre)"}, {"pct": 100 - pct(paid), "color": "var(--forest)"}]},
-            {"icon": "video-camera", "value": videos, "of": total, "label": f"videos · {total - videos} photos or carousels",
-             "split": [{"pct": pct(videos), "color": "var(--slate)"}, {"pct": 100 - pct(videos), "color": "var(--rule)"}]},
+            {"icon": "users-three", "value": len(self.comps["competitors"]), "label": f"{'competitor' if len(self.comps['competitors']) == 1 else 'competitors'}, plus {self.brand_name} as the baseline",
+              "logos": [b for b in self.brands.values()]},
+            {"icon": "images-square", "value": total, "label": f"{'creative' if total == 1 else 'creatives'} analysed ({counted(len(market), 'competitor creative')}, {counted(total - len(market), self.brand_name + ' creative')})"},
+            {"icon": "megaphone", "value": paid, "of": total, "label": f"{'paid ad' if paid == 1 else 'paid ads'} · {counted(total - paid, 'organic post')}",
+              "split": [{"pct": pct(paid), "color": "var(--ochre)"}, {"pct": 100 - pct(paid), "color": "var(--forest)"}]},
+            {"icon": "video-camera", "value": videos, "of": total, "label": f"{'video' if videos == 1 else 'videos'} · {counted(total - videos, 'photo or carousel', 'photos or carousels')}",
+              "split": [{"pct": pct(videos), "color": "var(--slate)"}, {"pct": 100 - pct(videos), "color": "var(--rule)"}]},
             {"icon": "target", "value": exact, "of": len(market),
-             "label": f"competitor creatives show the exact matched product · {same} the same product type"},
+              "label": f"{'competitor creative shows' if exact == 1 else 'competitor creatives show'} the exact matched product · {same} the same product type"},
         ]
         b = self.content["brief"]
         return {"paragraphs": b["paragraphs"], "method_note": with_caveat(b["method_note"]), "stats": stats}
@@ -164,6 +188,7 @@ class Report:
         c = self.content["decisions"]
         mix = Counter(t.get("class") for t in c.get("tests", []))
         return {**c, "board": dv.board(self.syn, self.decisions_data),
+                "empty_reasons": self.decisions_data.get("empty_reasons", {}),
                 "mix": [{"class": k, "n": mix[k]} for k in ("proven", "adjacent", "experimental") if mix.get(k)]}
 
     def strategy(self):
@@ -177,8 +202,13 @@ class Report:
 
     def matrix(self):
         m = dv.matrix(self.decisions_data, self.syn)
-        m["svg"] = kit.quadrant(m["points"]) if m["points"] else None
-        m["legend"] = [{"label": dv.CLASS_LABEL[c], "color": dv.CLASS_COLOR[c]} for c in dv.CLASS_ORDER]
+        points = m["points"]
+        m["compact"] = bool(points) and (
+            len({p["x"] for p in points}) < 10 or all(p["class"] == "insufficient" for p in points))
+        m["svg"] = kit.quadrant(points) if points and not m["compact"] else None
+        present = {p["class"] for p in points}
+        m["legend"] = [{"label": dv.CLASS_LABEL[c], "color": dv.CLASS_COLOR[c]}
+                       for c in dv.CLASS_ORDER if c in present]
         return m
 
     def coverage(self):
@@ -204,8 +234,14 @@ class Report:
         for label, _, color, light in MATCH:
             k = sum(x.get("product_match") == label for x in market)
             match.append({"label": label, "n": k, "pct": round(100 * k / n), "color": color, "light": light})
+        gaps = list(c.get("gaps", []))
+        collected = collected_platforms(self.creatives.values())
+        for platform in self.brief["platforms"]:
+            if platform not in collected and not any(
+                    g.lower().startswith(platform.lower() + ": not collected") for g in gaps):
+                gaps.append(f"{platform}: not collected")
         return {"lede": c["lede"], "selection_rule": c["selection_rule"], "creative_rule": c["creative_rule"],
-                "rows": rows, "match": match, "match_total": len(market), "gaps": c.get("gaps", [])}
+                "rows": rows, "match": match, "match_total": len(market), "gaps": gaps}
 
     def notes(self, detailed):
         n = self.content["competitor_notes"]
@@ -303,15 +339,24 @@ class Report:
     def ideas(self, detailed):
         meta = self.content["ideas"]["items"]
         self.need(len(meta) == len(self.recs), f"ideas: {len(meta)} items for {len(self.recs)} recommendations")
+        by_id = {r.get("idea_id"): r for r in self.recs if r.get("idea_id")}
+        pairs = zip(self.recs, meta)
+        if by_id and all(m.get("idea_id") for m in meta):
+            pairs = [(by_id.get(m.get("idea_id")), m) for m in meta]
         items = []
-        for k, (r, m) in enumerate(zip(self.recs, meta), 1):
+        for k, (r, m) in enumerate(pairs, 1):
+            if not self.need(r, f"idea {k}: no recommendation with the card's idea_id"):
+                continue
             self.need(m["type"] in IDEA_TYPES, f'idea {k}: type must be one of {list(IDEA_TYPES)}')
             ids = [b for b in r["based_on"] if b in self.creatives]
+            verification = [c.get("text", "") for c in (r.get("claims") or [])
+                            if c.get("status") == "needs_verification" and c.get("text")]
             items.append({"no": f"{k:02d}", "type": m["type"], "type_class": IDEA_TYPES.get(m["type"], "parity"),
                           "role": (r.get("role") or "").capitalize(), "stage": r.get("stage") or "",
                           "title": m["title"], "why": m["why"],
                           "idea": self.clean_idea(r["idea"]),
                           "fields": [{"icon": i, "label": l, "text": r[f]} for f, i, l in IDEA_FIELDS],
+                          "verification": verification,
                           "chips": self.chips(ids, detailed)})
         return {"lede": self.content["ideas"]["lede"], "items": items}
 
@@ -320,7 +365,7 @@ class Report:
         if c.get("days_running"):
             bits.append(f'running {c["days_running"]} days')
         if c.get("versions"):
-            bits.append(f'{c["versions"]} versions')
+            bits.append(counted(c["versions"], "version"))
         if c.get("views"):
             bits.append(f'{compact(c["views"])} views')
         elif c.get("likes"):
@@ -374,7 +419,7 @@ class Report:
             facts = [("Brand", c["competitor"]), ("Platform", f'{c["platform"]} · {c["placement"]}'),
                      ("Product shown", c.get("product_shown")), ("Product match", c.get("product_match")),
                      ("Started running", c.get("started_running")), ("Popularity", self.signal(c)),
-                     ("Length", f'{c["duration_s"]:.0f} s' if c.get("duration_s") else None),
+                      ("Length", f'{c["duration_s"]:.1f} s' if c.get("duration_s") is not None else None),
                      ("Seen on", c.get("date_seen")), ("Why selected", why.get(cid) or c.get("selection_reason"))]
             facts = [{"label": l, "text": t} for l, t in facts if t]
             facts.append({"label": "Original", "text": "Open the original", "url": c["link"]})
