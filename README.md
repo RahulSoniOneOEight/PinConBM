@@ -55,6 +55,7 @@ schemas/               JSON schema for every file a run writes
 templates/report.md    markdown report layout
 report_kit/            HTML report kit: styles, scripts, fonts, icons and page layouts (reusable for other reports)
 tools/                 Python tools (see "Tools"); models are downloaded into tools/models/ on first use
+research_registry/     reviewed creative analyses kept for reuse; source links, not copied media
 evaluation/            10 manually analysed reference creatives, test briefs, compare.py
 runs/                  run outputs, one folder per run (not committed)
 docs/                  overview page, run-flow diagram and model policy for readers
@@ -195,6 +196,9 @@ python tools/tracked_stats.py runs/<run>           mode-aware counts for a track
 python tools/tracked_decide.py runs/<run>          mode-aware decision candidates
 python tools/render_tracked.py runs/<run>          build report_summary.html, report_detailed.html and the calendar
 python tools/review_tracked.py runs/<run>          track-aware review; --write saves review.json
+python tools/creative_registry.py add-run runs/<run> [--shareable]   archive reviewed creatives for reuse
+python tools/creative_registry.py search --category skincare --format Video
+python tools/creative_registry.py check            validate records and report stale entries
 python tools/render_report.py runs/<run>           rebuild legacy report.md and creative_notes.md
 python tools/fetch_logo.py runs/<run> C<n> <website or image URL>   save a brand logo for the HTML reports
 python tools/render_html.py runs/<run>             build legacy report.html and report_detailed.html
