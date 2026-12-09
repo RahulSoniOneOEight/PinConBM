@@ -1,12 +1,24 @@
 ---
 name: competitor-discovery
-description: Find (or check) the brand's competitors and every link where their content lives - website, Instagram, Facebook page, YouTube channel, Meta Ad Library and Google Ads Transparency pages. Step 2; needs user approval.
+description: Find and seek approval for relevant competitors and product links. For launch require 3-5 or ask about adding brands. Step 2.
 ---
 
 # Competitor discovery
 
 ## Goal
 `competitors.json` with 3 relevant competitors (or the ones the user gave) and their content links, approved by the user.
+
+## Track and implementation boundary
+Read `brief.json` → `mode` first. A new scoped run follows
+`docs/report/REPORT_TRACKS.md` §4: launch needs **3–5** approved competitors;
+benchmark/partial should use 3 where available (at most 5). When the client
+supplies fewer than 3 for launch, **ask** whether to find more; do not add
+brands against their instruction or proceed as if the launch cohort meets
+the minimum. A partial brand may have only pack/site/draft material; a launch
+brand has no C0 ad baseline. The `brand` record still identifies the client,
+and an absent product image stays `null`. After approval, continue to
+collection; the launch cohort must meet the 3–5 competitor minimum before the
+run can unlock decisions.
 
 ## Steps
 1. Read `brief.json`.
@@ -27,9 +39,9 @@ description: Find (or check) the brand's competitors and every link where their 
    - `google_ads_transparency`: `https://adstransparency.google.com/?region=IN&domain=<website domain>`.
    - `sources`: the pages that confirmed this competitor and its links.
    - `source_plan`: one entry per platform you intend to use, with `platform`, `url`, `access` and `status` (`planned`, `collected`, `skipped` or `blocked`); add a `reason` for a skip or block. Collection checks that every planned source is either represented by a creative or explained in `log.md`.
-5. Find the same links, including `product_name`, `product_page` and `product_image` for the brief's product, for the **brand itself** (`product_name` is exactly the brief's product: the named model, or for a range the range name, never a model you chose; for a range, `product_image` is the pack of the range's best-selling model and only helps find that model) and put them in `brand` (it is the baseline in step 3, not a competitor). Give the brand a `source_plan` too, with the same platform, URL and status fields.
+5. Find the same links, including `product_name`, `product_page` and `product_image` for the brief's product, for the **brand itself** when available (`product_name` is exactly the brief's product: the named model, or for a range the range name, never a model you chose; for a range, `product_image` is the pack of the range's best-selling model and only helps find that model). Put them in `brand`. **Only legacy runs** treat it as the step-3 ad baseline; do not invent links or images for a not-yet-launched product. Give the brand a `source_plan` too, with the same platform, URL and status fields.
 6. Write `competitors.json` with `"approved_by_user": false` and validate it.
- 7. **Stop and ask.** Show a short table (name, why, matching product, pack reference or missing-photo reason, Instagram, YouTube) and ask the user to confirm, remove or add competitors. Apply their answer, set `"approved_by_user": true`, save, then run `python tools/preflight.py <run>` before collection. Do not skip a failed preflight.
+7. **Stop and ask.** Show a short table (name, why, matching product, pack reference or missing-photo reason, Instagram, YouTube) and ask the user to confirm, remove or add competitors. Apply their answer, set `"approved_by_user": true` only after approval, save, then run `python tools/preflight.py <run>` before collection. Do not skip a failed preflight. Continue to step 3 only for a pre-migration brief without `mode`; a new scoped run must choose a track.
 
 ## Rules
 - Do not sign in anywhere. If Instagram or Facebook shows a login wall, keep the URL and note it; step 3 uses other routes.

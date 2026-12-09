@@ -40,7 +40,8 @@
  "permissions": [
   "file_write_run"
  ],
- "human_approval": false,
+  "human_approval": false,
+  "track_status": "ready",
  "parallel": "per creative: 2 analysts (B, S) + 1 checker, then a resolver",
  "worker": [
   "agents/analyst.md",

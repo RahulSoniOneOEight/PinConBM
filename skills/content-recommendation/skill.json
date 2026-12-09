@@ -11,9 +11,7 @@
   "analysis/"
  ],
  "outputs": [
-  "recommendations.json",
-  "report.md",
-  "creative_notes.md"
+  "recommendations.json"
  ],
  "schemas": [
   "recommendations.schema.json"
@@ -28,5 +26,6 @@
  "permissions": [
   "file_write_run"
  ],
- "human_approval": false
+ "human_approval": false,
+ "track_status": "ready"
 }

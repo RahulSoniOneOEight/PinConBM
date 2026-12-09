@@ -208,6 +208,8 @@ def screen_issues(run, warnings):
 
 
 def check(run, links, warnings=None, screens=False):
+    from report_contract import require_implemented_track
+    require_implemented_track(run)
     issues = []
     if warnings is None:
         warnings = []

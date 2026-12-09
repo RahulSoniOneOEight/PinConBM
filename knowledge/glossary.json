@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "terms": [
+    {
+      "term": "1:1",
+      "meaning": "A square format, common in feeds."
+    },
+    {
+      "term": "4:5",
+      "meaning": "A slightly tall format that fills more of a phone screen in the feed than a square."
+    },
+    {
+      "term": "9:16",
+      "meaning": "Tall, full-screen vertical format used by Reels and Stories."
+    },
+    {
+      "term": "adjacent",
+      "meaning": "A test close to something that already works elsewhere: moderate risk."
+    },
+    {
+      "term": "collection page",
+      "meaning": "The shop page that lists a range of products, where this ad sends people."
+    },
+    {
+      "term": "contrast",
+      "meaning": "How easily text stands out from its background. 4.5:1 is the minimum for normal text and 3:1 for large text."
+    },
+    {
+      "term": "control",
+      "meaning": "Today's ad, run unchanged so a test has something to compare against."
+    },
+    {
+      "term": "CTA",
+      "meaning": "Call to action: the step the ad asks you to take, such as 'Shop now'."
+    },
+    {
+      "term": "D2C",
+      "meaning": "Direct to consumer: sold on the brand's own website rather than through shops."
+    },
+    {
+      "term": "differentiator",
+      "meaning": "Something only some competitors do (20-59%), which can set a brand apart."
+    },
+    {
+      "term": "experimental",
+      "meaning": "A newer idea with more risk but more to learn."
+    },
+    {
+      "term": "funnel",
+      "meaning": "The path from noticing a brand (Awareness) to weighing it up (Consideration) to buying (Action)."
+    },
+    {
+      "term": "guardrail",
+      "meaning": "A number that must not get worse while the test runs; if it does, stop the test."
+    },
+    {
+      "term": "HEART",
+      "meaning": "A way to label what a metric measures: Happiness, Engagement, Adoption, Retention or Task success."
+    },
+    {
+      "term": "hero, hub, hygiene",
+      "meaning": "Content roles: hero is a big one-off moment, hub is regular content, and hygiene is always-on content for everyday questions or sales."
+    },
+    {
+      "term": "message house",
+      "meaning": "The promise a brand makes, the points that support it, and the proof behind them."
+    },
+    {
+      "term": "metric",
+      "meaning": "The one number a test watches to decide which version did better."
+    },
+    {
+      "term": "organic",
+      "meaning": "An unpaid post on the brand's own account, rather than a paid ad."
+    },
+    {
+      "term": "packshot",
+      "meaning": "A photo whose main subject is the product pack."
+    },
+    {
+      "term": "parity",
+      "meaning": "Doing the same as competitors: neither ahead nor behind."
+    },
+    {
+      "term": "pilot",
+      "meaning": "A small first sample, used to test the method and point to directions, not to prove rules."
+    },
+    {
+      "term": "product-aware",
+      "meaning": "The viewer already knows the category and what the product is; the ad does not explain basics."
+    },
+    {
+      "term": "sound-off",
+      "meaning": "Built to work with the phone on mute: text on screen carries the message."
+    },
+    {
+      "term": "superlative",
+      "meaning": "A 'best', 'number one' or 'bestseller' type claim."
+    },
+    {
+      "term": "supers",
+      "meaning": "Text laid over a video."
+    },
+    {
+      "term": "T&C",
+      "meaning": "Terms and conditions: the small print attached to an offer."
+    },
+    {
+      "term": "table stake",
+      "meaning": "Something most competitors do, so buyers come to expect it."
+    },
+    {
+      "term": "third-party proof",
+      "meaning": "Evidence from someone independent of the brand: independent ratings, reviews, awards or certifications. A brand's own guarantee is not third-party proof."
+    },
+    {
+      "term": "UGC",
+      "meaning": "User-generated content: made by customers or creators, usually shot on a phone."
+    },
+    {
+      "term": "variant",
+      "meaning": "The changed version of the ad in a test. Only one thing should differ from the control."
+    },
+    {
+      "term": "white space",
+      "meaning": "Something almost nobody in the market does: an open space to try."
+    }
+  ]
+}

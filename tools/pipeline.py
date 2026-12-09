@@ -180,9 +180,9 @@ def render(run):
             or any(p.stat().st_mtime_ns > min(report.stat().st_mtime_ns, notes.stat().st_mtime_ns)
                    for p in report_sources)):
         tool("render_report.py", run)
-    if any(not p.exists() or any(s.stat().st_mtime > p.stat().st_mtime for s in sources)
-           for p in html):
-        tool("render_html.py", run)
+    # Render once here so the report gate compares the actual current templates,
+    # not a report that merely has a newer mtime.
+    tool("render_html.py", run)
     issues, warnings = stage_gates.gate(
         run, "decisions", lambda r: stage_gates.decision_gate(r, require_synthesis=True))
     report_gate(run, issues, warnings, "decisions")

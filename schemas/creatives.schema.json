@@ -51,8 +51,14 @@
      "paid_or_organic": {
       "enum": [
        "Paid",
-       "Organic"
-      ]
+       "Organic",
+       "Not an ad"
+      ],
+      "description": "'Not an ad' is for pack shots and site pages; they are never scored as advertising."
+     },
+     "kind": {
+      "enum": ["ad", "organic", "pack_shot", "site_page", "draft"],
+      "description": "Material kind. Only ad, organic and draft are analysed as ads; pack_shot and site_page get the separate pack check."
      },
      "date_seen": {
       "type": "string",

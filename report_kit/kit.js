@@ -3,7 +3,7 @@
   var root = document.documentElement;
   var printing = false;
   var printState = [];
-  if (!reduce && "IntersectionObserver" in window) root.classList.add("rk-anim");
+  if (!reduce && !root.classList.contains("rk-no-anim") && "IntersectionObserver" in window) root.classList.add("rk-anim");
 
   function countUp(el) {
     var end = parseFloat(el.getAttribute("data-count"));

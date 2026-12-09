@@ -12,6 +12,7 @@ import json, re, sys
 from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 from options import MULTI, combination_errors, split_options
+from report_contract import track_issues
 
 ROOT = Path(__file__).resolve().parent.parent
 PARAMS = {p["id"]: p for p in json.loads((ROOT / "knowledge/parameters.json").read_text(encoding="utf-8"))}
@@ -131,6 +132,52 @@ def decisions_errors(data, run):
     return errs
 
 
+def tracked_decisions_errors(data, run):
+    """Mode-aware decisions.json must agree with the tracked stats and creatives."""
+    errs = []
+    stats_path = Path(run) / "stats.json"
+    if not stats_path.exists():
+        return ["decisions.json needs stats.json - run tools/tracked_stats.py again"]
+    st = json.loads(stats_path.read_text(encoding="utf-8")).get("parameters", {})
+    creatives_path = Path(run) / "creatives.json"
+    ids = set()
+    if creatives_path.exists():
+        ids = {c["id"] for c in json.loads(creatives_path.read_text(encoding="utf-8"))["creatives"]}
+    for d in data.get("parameter_decisions", []):
+        pid = d.get("parameter")
+        p = PARAMS.get(pid)
+        if not p:
+            errs.append(f"{pid}: unknown parameter")
+            continue
+        if d.get("option") not in p["options"]:
+            errs.append(f"{pid}: option not in list: {d.get('option')!r}")
+        for group in ("market", "brand"):
+            x = d.get(group, {})
+            if x.get("n", 0) > x.get("of", 0):
+                errs.append(f"{pid} {group}: n={x.get('n')} exceeds of={x.get('of')}")
+            actual = st.get(pid, {}).get(group, {})
+            expected_n = len(actual.get("options", {}).get(d.get("option"), []))
+            if x.get("of") != actual.get("of"):
+                errs.append(f"{pid} {group}: of={x.get('of')}, stats.json says {actual.get('of')}")
+            if x.get("n") != expected_n:
+                errs.append(f"{pid} {group}: n={x.get('n')}, stats.json says {expected_n}")
+    for key in ("claim_proof_pairs", "risk_candidates", "video_sequences"):
+        for row in data.get(key, []):
+            if ids and row.get("creative") not in ids:
+                errs.append(f"{key}: unknown creative {row.get('creative')}")
+    house = data.get("message_house", {})
+    for group in ("brand", "market"):
+        h = house.get(group, {})
+        for kind, pid in (("promise", "B03"), ("pillars", "B05"), ("proofs", "B16")):
+            rows = [h.get(kind)] if kind == "promise" else h.get(kind, [])
+            for r in [x for x in rows if x]:
+                if r.get("option") not in PARAMS[pid]["options"]:
+                    errs.append(f"message_house {group} {kind}: option not in {pid}: {r.get('option')!r}")
+                if r.get("n", 0) > r.get("of", 0):
+                    errs.append(f"message_house {group} {kind}: n={r.get('n')} exceeds of={r.get('of')}")
+    return errs
+
+
 def checks_errors(run, cid, fmt, analysis=None):
     """checks/<id>.json: the checker answered every judged parameter; with the analysis, every
     disagreement found by tools/check_compare.py has a resolution."""
@@ -208,6 +255,30 @@ def stale_errors(run, target, inputs):
             if source.is_file() and source.stat().st_mtime_ns > target.stat().st_mtime_ns]
 
 
+def tracked(run):
+    try:
+        return bool(json.loads((Path(run) / "brief.json").read_text(encoding="utf-8")).get("mode"))
+    except FileNotFoundError:
+        return False
+
+
+def roster_part_errors(run, data, n):
+    schema = json.loads((ROOT / "schemas" / "roster.schema.json").read_text(encoding="utf-8"))
+    item_schema = schema["properties"]["activities"]["items"]
+    validator = Draft202012Validator(item_schema, format_checker=FormatChecker())
+    comp = json.loads((Path(run) / "competitors.json").read_text(encoding="utf-8"))
+    if n < 0 or n > len(comp["competitors"]):
+        return [f"roster part C{n} has no matching competitor"]
+    expected = comp["brand"]["name"] if n == 0 else comp["competitors"][n - 1]["name"]
+    errs = []
+    for i, item in enumerate(data.get("activities", []), 1):
+        errs += [f"activity {i}: {'/'.join(map(str, e.path))}: {e.message}"
+                 for e in validator.iter_errors(item)]
+        if item.get("brand") != expected:
+            errs.append(f"activity {i}: brand {item.get('brand')!r}, expected {expected!r}")
+    return errs
+
+
 def check_file(run, rel):
     """One worker output: parts/C<n>.json, analysis/parts/<id>-B|S.json, analysis/<id>.json or checks/<id>.json."""
     path = Path(run) / rel
@@ -221,16 +292,35 @@ def check_file(run, rel):
         errs = schema_errors(data, "analysis") + analysis_errors(data)
         if data.get("version") == 2:
             errs += checks_errors(run, data["creative_id"], data["format"], data)
+    elif rel == "report_content.json" and tracked(run):
+        errs = schema_errors(data, "tracked_report")
+    elif rel in ("synthesis.json", "recommendations.json") and tracked(run):
+        errs = schema_errors(data, "tracked_" + rel.removesuffix(".json"))
     elif rel in ("report_content.json", "review.json"):
         errs = schema_errors(data, rel.removesuffix(".json"))
         if rel == "review.json" and data.get("passed"):
-            errs += review_errors(data)
+            errs += review_errors(data, require_manual=not tracked(run))
+    elif rel == "roster.json":
+        try:
+            from calendar_build import checked_roster
+            checked_roster(run)
+            errs = []
+        except (ValueError, KeyError) as exc:
+            errs = [str(exc)]
     elif rel == "decisions.json":
-        errs = schema_errors(data, "decisions") + decisions_errors(data, run)
+        if tracked(run):
+            errs = schema_errors(data, "tracked_decisions") + tracked_decisions_errors(data, run)
+        else:
+            errs = schema_errors(data, "decisions") + decisions_errors(data, run)
     elif rel.startswith("checks/"):
         errs = checks_errors(run, data.get("creative_id", path.stem), fmt_of(run, path.stem))
     elif rel in ("brief.json", "competitors.json", "creatives.json", "synthesis.json", "recommendations.json"):
         errs = schema_errors(data, rel.removesuffix(".json"))
+        if rel == "brief.json":
+            errs += track_issues(data)
+    elif re.fullmatch(r"roster-C[0-9]+\.json", Path(rel).name):
+        n = int(Path(rel).stem.split("C")[1])
+        errs = roster_part_errors(run, data, n)
     elif re.fullmatch(r"C[0-9]+\.json", Path(rel).name):
         from merge_parts import brand_names, part_problems  # same checks the boss's merge runs
         n = int(Path(rel).stem[1:])
@@ -243,11 +333,11 @@ def check_file(run, rel):
     return 1 if errs else 0
 
 
-def review_errors(data):
+def review_errors(data, require_manual=True):
     if not data.get("passed"):
         return []
     errs = []
-    if not data.get("manual_checks"):
+    if require_manual and not data.get("manual_checks"):
         errs.append("review.json: passed review requires manual checks")
     if any(c.get("result") == "open" for c in data.get("manual_checks", [])):
         errs.append("review.json: passed review has open manual checks")
@@ -263,10 +353,16 @@ def fmt_of(run, cid):
 
 def main(run, gates=False):
     run = Path(run)
+    is_tracked = tracked(run)
+    report_files = (["report_content.json", "report_summary.html", "report_detailed.html",
+                     "activity_calendar.xlsx"] if is_tracked else
+                    ["report_content.json", "report.html", "report_detailed.html"])
     steps = [("brief-intake", ["brief.json"]), ("competitor-discovery", ["competitors.json"]),
              ("creative-collection", ["creatives.json"]), ("creative-analysis", ["analysis/"]),
-             ("benchmark-synthesis", ["synthesis.json", "decisions.json"]), ("content-recommendation", ["recommendations.json", "report.md"]),
-             ("report-document", ["report_content.json", "report.html", "report_detailed.html"]),
+             ("benchmark-synthesis", ["synthesis.json", "decisions.json"]),
+             ("content-recommendation", (["recommendations.json"] if is_tracked else
+                                         ["recommendations.json", "report.md"])),
+             ("report-document", report_files),
              ("report-review", ["review.json"])]
     resume, failed = None, False
     creative_ids = []
@@ -292,17 +388,32 @@ def main(run, gates=False):
                                     if parts else ""))
             elif f.endswith(".json"):
                 data = json.loads(path.read_text(encoding="utf-8"))
-                errs += [f"{f} {e}" for e in schema_errors(data, f.removesuffix(".json"))]
+                if is_tracked and f in ("report_content.json", "synthesis.json", "recommendations.json", "decisions.json"):
+                    schema_name = {"report_content.json": "tracked_report"}.get(f, "tracked_" + f.removesuffix(".json"))
+                else:
+                    schema_name = f.removesuffix(".json")
+                errs += [f"{f} {e}" for e in schema_errors(data, schema_name)]
+                if f == "brief.json":
+                    errs += [f"{f} {e}" for e in track_issues(data)]
+                    if data.get("mode"):
+                        from tracked_run import tracked_issues
+                        errs += [f"{f} {e}" for e in tracked_issues(run)]
                 if f == "decisions.json":
-                    errs += [f"{f} {e}" for e in decisions_errors(data, run)]
+                    checker = tracked_decisions_errors if is_tracked else decisions_errors
+                    errs += [f"{f} {e}" for e in checker(data, run)]
                 if f == "creatives.json":
-                    creative_ids = [c["id"] for c in data.get("creatives", [])]
+                    if is_tracked:
+                        from tracked_run import SCORED_KINDS
+                        creative_ids = [c["id"] for c in data.get("creatives", [])
+                                        if c.get("kind") in SCORED_KINDS]
+                    else:
+                        creative_ids = [c["id"] for c in data.get("creatives", [])]
                 if f == "competitors.json" and not data.get("approved_by_user"):
                     errs.append("competitors.json: waiting for user approval")
                 if f == "review.json" and not data.get("passed"):
                     errs.append("review.json: review has not passed yet")
                 if f == "review.json":
-                    errs += review_errors(data)
+                    errs += review_errors(data, require_manual=not is_tracked)
         freshness = {
             "benchmark-synthesis": [
                 ("stats.json", ["creatives.json", *analyses]),
@@ -323,6 +434,8 @@ def main(run, gates=False):
                 ("review.json", ["report.html", "report_detailed.html", "report.md", "report_content.json"]),
             ],
         }
+        if is_tracked:
+            freshness = {}
         for target, sources in freshness.get(step, []):
             if target == "creative_notes.md" and not (run / target).is_file():
                 missing.append(target)

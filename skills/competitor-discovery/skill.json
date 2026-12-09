@@ -25,5 +25,6 @@
   "internet_read",
   "file_write_run"
  ],
- "human_approval": true
+ "human_approval": true,
+ "track_status": "scope"
 }

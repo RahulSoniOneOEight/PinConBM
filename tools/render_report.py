@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from report_text import ACTIVATION_CAVEAT
 import decision_view as dv
+from report_contract import require_implemented_track
 
 ROOT = Path(__file__).resolve().parent.parent
 MATCH = ["Exact product", "Same product type", "Brand range", "No product"]
@@ -41,6 +42,7 @@ def house_value(house, side, kind):
 
 
 def render(run):
+    require_implemented_track(run)
     b, comp, cr = load(run, "brief.json"), load(run, "competitors.json")["competitors"], load(run, "creatives.json")["creatives"]
     syn, rec = load(run, "synthesis.json"), load(run, "recommendations.json")["recommendations"]
     decisions = load(run, "decisions.json") if (run / "decisions.json").exists() else {}

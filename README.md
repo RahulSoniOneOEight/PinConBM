@@ -1,5 +1,13 @@
 # PinCon Benchmark · Agent 1 — Content Benchmark Research Agent
 
+> **Three-track report path available.** New scoped briefs choose
+> benchmark, partial or launch and use `render_tracked.py` with the
+> `tracked_*` schemas to produce `report_summary.html`,
+> `report_detailed.html` and `activity_calendar.xlsx`. The legacy
+> ten-section renderer remains for pre-migration briefs without `mode`.
+> See [`docs/report/MIGRATION.md`](docs/report/MIGRATION.md) and
+> [`docs/report/REPORT_SPEC.md`](docs/report/REPORT_SPEC.md).
+
 Give it a brand and a product. It finds the competitors, collects their strongest recent ads and organic posts (plus the brand's own as a baseline), analyses every creative on 54 creative benchmark parameters (story beat × layer × assets), compares the brand with the market, and writes two HTML reports for the brand's marketing team (a summary and a detailed report with every creative's notes) with content recommendations, which it reviews before calling the run done.
 
 The agent is a folder, not an app: Markdown instructions, a skill registry, knowledge files and small read-only Python tools. **OpenCode is the supported host**; Claude Code, Gemini CLI and the ChatGPT / Gemini apps remain optional. The AI you run it in does the thinking; no separate model key is needed in the project, though OpenCode/provider usage may be billed.
@@ -12,19 +20,20 @@ An overview of the design for readers is in [`docs/PinCon_Benchmark_Agent1.html`
 |---|---|---|---|
 | 1 | brief-intake | `brief.json` | main agent |
 | 2 | competitor-discovery | `competitors.json` (you approve the list) | main agent |
-| 3 | creative-collection | `creatives.json`, `media/` with frames, transcripts and measures | collectors, one per brand, in parallel |
-| 4 | creative-analysis | `analysis/<id>.json`, `checks/<id>.json` | 2 analysts (Business, Style) + 1 independent checker per creative |
+| 3 | creative-collection | `creatives.json`, `roster.json`, `media/` with frames, transcripts and measures | collectors, one per brand, in parallel |
+| 4 | creative-analysis | `analysis/<id>.json`, `checks/<id>.json` (scored kinds only) | 2 analysts (Business, Style) + 1 independent checker per creative |
 | 5 | benchmark-synthesis | `stats.json`, `decisions.json`, `synthesis.json` | main agent |
-| 6 | content-recommendation | `recommendations.json`, `report.md`, `creative_notes.md` | main agent |
-| 7 | report-document | `report_content.json`, `report.html`, `report_detailed.html` | main agent |
+| 6 | content-recommendation | `recommendations.json` | main agent |
+| 7 | report-document | `report_content.json`, `report_summary.html`, `report_detailed.html`, `activity_calendar.xlsx` | main agent |
 | 8 | report-review | `review.json` | main agent |
 
 Everything a run writes goes to `runs/<brand>-<date>/`, so a stopped run resumes where it left off. Once the review passes, the downloaded videos are deleted to save space (about 1 GB per run); frames, measures, transcripts and the report stay, about 100 MB per run. The reports are two self-contained HTML files in the run folder (fonts, icons and creative thumbnails built in, so each opens offline as one file):
 
-- `report.html` (summary): scope and strategy, decisions first (each with its evidence and 2–3 test cards), the findings and claim–proof behind them, competitors and why they were chosen, competitor notes, brand vs market with the message house and a positioning map, business view with the 2×2 and funnel, creative and style view, recommended content with portfolio coverage, and a gallery of every creative.
-- `report_detailed.html` (detailed): the same, plus every creative's notes: key frames, facts, hook, story structure and all 54 findings, with filters by brand, paid or organic, and photo or video.
+- `report_summary.html` (tracked summary): the seven sections 01–07, with the track badge, confidence, decisions/launch plan, findings, scorecard or market standards, competitor profiles, content ideas and gallery.
+- `report_detailed.html` (tracked detailed): the same, plus Appendix A creative notes and Appendix B method and glossary.
+- `activity_calendar.xlsx`: the sourced weekly activity view, always-on band and filterable activity log.
 
-The markdown `report.md` and `creative_notes.md` are kept as plain-text copies.
+Pre-migration briefs without `mode` still produce the legacy `report.html`, `report_detailed.html`, `report.md` and `creative_notes.md`.
 
 Accuracy features: creatives are picked for the exact product first; on-screen text, safe zones, faces, colours, product sightings, cuts and sound are measured by code rather than guessed; every finding cites its evidence; a checker re-reads each creative without seeing the analysis and every disagreement is resolved; all counts in the report come from code; `evaluation/compare.py` scores the agent against manual analyses.
 
@@ -161,7 +170,7 @@ Guardrails:
 
 The main agent runs steps 1, 2 and 5–8 and hands the slow steps to workers, up to 4 at a time:
 
-- **Collectors** (step 3): one per brand, each with its own browser, writing `parts/C<n>.json` and its own media; `tools/merge_parts.py` joins the parts. In OpenCode, use `collector1`–`collector4`; each agent is locked to its matching browser.
+- **Collectors** (step 3): one per brand, each with its own browser, writing `parts/C<n>.json`, `parts/roster-C<n>.json` and its own media; `tools/merge_parts.py` and `tools/merge_roster.py` join the parts. In OpenCode, use `collector1`–`collector4`; each agent is locked to its matching browser.
 - **Analysts** (step 4): one for the 29 Business and one for the 25 Style parameters per creative, evidence first, measured facts first.
 - **Checker** (step 4): an independent second reading per creative; `tools/check_compare.py` lists disagreements and an analyst resolves each one.
 
@@ -186,13 +195,18 @@ python tools/transcript.py <video or YouTube link> <out.json>     words, sound f
 python tools/measure.py runs/<run>/media/<id> --pack <pack photo> --hindi   text, safe zones, faces, colours, pack
 python tools/youtube.py videos --channel <channel> --days 90       recent videos and Shorts with views
 python tools/merge_parts.py runs/<run> [--analysis <id>]           join workers' parts
+python tools/merge_roster.py runs/<run>            join per-brand activity roster parts
 python tools/check_compare.py runs/<run> <id>      analysis vs checker
-python tools/stats.py runs/<run>                   option counts, cohort and coverage for the synthesis
-python tools/decide.py runs/<run>                  table stakes / differentiator / white-space candidates and claim-proof pairs
-python tools/render_report.py runs/<run>           rebuild report.md and creative_notes.md
+python tools/stats.py runs/<run>                   legacy option counts, cohort and coverage
+python tools/decide.py runs/<run>                  legacy table stakes / differentiator / white-space candidates
+python tools/tracked_stats.py runs/<run>           mode-aware counts for a tracked run
+python tools/tracked_decide.py runs/<run>          mode-aware decision candidates
+python tools/render_tracked.py runs/<run>          build report_summary.html, report_detailed.html and the calendar
+python tools/review_tracked.py runs/<run>          track-aware review; --write saves review.json
+python tools/render_report.py runs/<run>           rebuild legacy report.md and creative_notes.md
 python tools/fetch_logo.py runs/<run> C<n> <website or image URL>   save a brand logo for the HTML reports
-python tools/render_html.py runs/<run>             build report.html and report_detailed.html from report_content.json
-python tools/review.py runs/<run> --links          cross-file checks and link check
+python tools/render_html.py runs/<run>             build legacy report.html and report_detailed.html
+python tools/review.py runs/<run> --links          legacy cross-file checks and link check
 python tools/clean_media.py runs/<run>             after review passes: delete downloaded videos, keep frames and evidence
 ```
 

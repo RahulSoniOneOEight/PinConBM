@@ -14,6 +14,11 @@ SKILLS = ROOT / "skills"
 FIELDS = ["name", "version", "order", "depends_on", "inputs", "outputs", "schemas",
           "knowledge", "tools", "permissions", "human_approval"]
 ALLOWED_PERMISSIONS = {"internet_read", "file_write_run"}
+TRACK_MIGRATION = (
+    "Explicit brief.mode runs follow the three-track path: kind-aware collection, "
+    "full roster, tracked stats/decisions, seven-section report and tracked review. "
+    "Legacy tools remain for briefs without mode."
+)
 
 
 def frontmatter(text):
@@ -38,6 +43,8 @@ def collect():
             err("folder name, SKILL.md name and skill.json name must match")
         if not fm.get("description"):
             err("SKILL.md needs a description")
+        if m.get("track_status") != ("scope" if m.get("order") in (1, 2) else "ready"):
+            err("track_status must be scope for steps 1-2 and ready for steps 3-8")
         for s in m.get("schemas", []):
             if not (ROOT / "schemas" / s).exists():
                 err(f"schema not found: {s}")
@@ -78,13 +85,17 @@ def main(args):
         if errors:
             return 1
         if cmd == "build":
-            reg = {"agent": "content-benchmark", "order": [s["name"] for s in skills], "skills": skills}
+            reg = {"agent": "content-benchmark", "track_migration": TRACK_MIGRATION,
+                   "order": [s["name"] for s in skills], "skills": skills}
             (SKILLS / "registry.json").write_text(json.dumps(reg, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"{cmd}: {len(skills)} skills OK")
     elif cmd == "list":
         for s in skills:
             gate = "  [approval]" if s.get("human_approval") else ""
-            print(f"{s['order']}. {s['name']} v{s['version']} -> {', '.join(s['outputs'])}{gate}")
+            track = f"  [tracked: {s['track_status']}]"
+            if s.get("conditional_approval"):
+                gate += "  [conditional approval]"
+            print(f"{s['order']}. {s['name']} v{s['version']} -> {', '.join(s['outputs'])}{gate}{track}")
     elif cmd == "search":
         q = " ".join(args[1:]).lower()
         for s in skills:
@@ -94,7 +105,8 @@ def main(args):
         s = next((s for s in skills if s["name"] == (args[1] if len(args) > 1 else "")), None)
         if not s:
             print("unknown skill"); return 1
-        print(json.dumps({k: s[k] for k in FIELDS}, indent=1))
+        print(json.dumps({k: s[k] for k in [*FIELDS, "track_status", "conditional_approval"]
+                          if k in s}, indent=1))
         print((ROOT / s["path"]).read_text(encoding="utf-8"))
     else:
         print(__doc__); return 1

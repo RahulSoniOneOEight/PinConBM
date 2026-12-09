@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "three-track synthesis",
+  "type": "object",
+  "$defs": {
+    "stat": {
+      "type": "object",
+      "properties": {
+        "option": {"type": "string"},
+        "n": {"type": "integer", "minimum": 0},
+        "of": {"type": "integer", "minimum": 0},
+        "group": {"enum": ["market", "brand"]}
+      },
+      "required": ["option", "n", "of", "group"],
+      "additionalProperties": false
+    },
+    "test": {
+      "type": "object",
+      "properties": {
+        "class": {"enum": ["proven", "adjacent", "experimental"]},
+        "priority": {"enum": ["high", "medium", "low"]},
+        "hypothesis": {"type": "string", "minLength": 1},
+        "tension": {"type": "string", "minLength": 1},
+        "job": {"type": "string"},
+        "control": {"type": "string"},
+        "variant_a": {"type": "string", "minLength": 1},
+        "variant_b": {"type": "string", "minLength": 1},
+        "metric": {"type": "string", "minLength": 1},
+        "heart": {"enum": ["happiness", "engagement", "adoption", "retention", "task_success"]},
+        "guardrail": {"type": "string", "minLength": 1},
+        "evidence": {"type": "array", "items": {"type": "string"}}
+      },
+      "required": ["class", "hypothesis", "tension", "variant_a", "variant_b", "metric", "heart", "guardrail", "evidence"],
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "version": {"const": 1},
+    "mode": {"enum": ["benchmark", "partial", "launch"]},
+    "confidence": {"enum": ["low", "medium", "high"]},
+    "cohort": {"type": "string", "minLength": 1},
+    "coverage": {"type": "string", "minLength": 1},
+    "market_patterns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "parameter": {"type": "string", "pattern": "^[BS][0-9]{2}$"},
+          "class": {"enum": ["table_stakes", "differentiator", "white_space", "insufficient", "market_standard", "common", "rare"]},
+          "common": {"type": "string"},
+          "rare_or_missing": {"type": "string"},
+          "evidence": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+          "stats": {"type": "array", "items": {"$ref": "#/$defs/stat"}, "minItems": 1}
+        },
+        "required": ["parameter", "class", "common", "rare_or_missing", "evidence", "stats"],
+        "additionalProperties": false
+      }
+    },
+    "brand_baseline": {
+      "type": ["object", "null"],
+      "properties": {
+        "note": {"type": "string"},
+        "vs_market": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "parameter": {"type": "string", "pattern": "^[BS][0-9]{2}$"},
+              "brand": {"type": "string"},
+              "market": {"type": "string"},
+              "gap": {"type": "string"},
+              "evidence": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+              "stats": {"type": "array", "items": {"$ref": "#/$defs/stat"}, "minItems": 1}
+            },
+            "required": ["parameter", "brand", "market", "gap", "evidence", "stats"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["note", "vs_market"],
+      "additionalProperties": false
+    },
+    "decision_summary": {
+      "type": "object",
+      "properties": {
+        "double_down": {"type": "array", "items": {"type": "string"}},
+        "fix": {"type": "array", "items": {"type": "string"}},
+        "test": {"type": "array", "items": {"type": "string"}},
+        "stop": {"type": "array", "items": {"type": "string"}},
+        "must_haves": {"type": "array", "items": {"type": "string"}},
+        "ownable": {"type": "array", "items": {"type": "string"}},
+        "launch_tests": {"type": "array", "items": {"type": "string"}},
+        "avoid": {"type": "array", "items": {"type": "string"}},
+        "before_you_advertise": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "test_candidates": {"type": "array", "maxItems": 3, "items": {"$ref": "#/$defs/test"}},
+    "headline_findings": {"type": "array", "minItems": 3, "maxItems": 5, "items": {"type": "string"}},
+    "competitor_notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "competitor": {"type": "string"},
+          "note": {"type": "string"},
+          "recurring": {"type": "array", "items": {"type": "string"}},
+          "standout_creatives": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["competitor", "note", "recurring", "standout_creatives"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["version", "mode", "confidence", "cohort", "coverage", "market_patterns",
+               "decision_summary", "test_candidates", "headline_findings", "competitor_notes"],
+  "additionalProperties": false
+}
