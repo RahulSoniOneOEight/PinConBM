@@ -154,6 +154,22 @@ python tools/auto_review.py runs/<run>
 python tools/auto_review.py runs/<run> --apply
 ```
 
+## Auto-start paid stages
+
+`PINCON_AUTO_PAID=1` lets the poll loop start the two paid stages without a
+separate `--execute-paid` command:
+
+- **Discovery** starts when the row is scope-approved and the discovery gate
+  passes.
+- **Collection** starts only after discovery, track selection and competitor
+  approval pass (including auto-review when enabled).
+
+The normal guards still apply: the `Approved for paid run` checkbox, matching
+scope hash, approved budget within the worker cap, `PINCON_ALLOW_PAID=1`, a
+provider-budget spend authority and the provider budget. Any failed gate leaves
+the row at its current status and records `Auto-start …` in `Last error`.
+`PINCON_AUTO_PAID=0` restores explicit stage invocation.
+
 ## Paid execution — default enabled, $2 cap
 
 Paid execution is now enabled by default (`PAID_EXECUTION_ENABLED = True`).

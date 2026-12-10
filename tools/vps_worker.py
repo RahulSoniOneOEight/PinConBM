@@ -22,6 +22,7 @@ Environment:
   BASEROW_TOKEN, BASEROW_TABLE_ID, BASEROW_BASE_URL
   PINCON_BUDGET_CAP_USD      hard cap; 0 disables all paid work
   PINCON_ALLOW_PAID          1 to permit --execute-paid
+  PINCON_AUTO_PAID           1 to start discovery and collection after their gates pass
   PINCON_AUTO_REVIEW         1 to approve a clean competitor list after discovery
   PINCON_DEFAULT_MARKET      default market for an empty row (India)
   PINCON_RUNS_DIR, PINCON_STATE_DIR, PINCON_POLL_SECONDS
@@ -175,7 +176,8 @@ class RequestWorker:
                  model: str = "deepseek/deepseek-flash",
                  spend_authority: str | None = None,
                  provider_budget_usd: float | None = None,
-                 auto_review: bool | None = None) -> None:
+                 auto_review: bool | None = None,
+                 auto_paid: bool | None = None) -> None:
         self.client = client
         self.runs_dir = runs_dir
         self.state_dir = state_dir
@@ -188,6 +190,8 @@ class RequestWorker:
                            if allow_paid is None else allow_paid)
         self.auto_review = (os.environ.get("PINCON_AUTO_REVIEW", "0") == "1"
                             if auto_review is None else auto_review)
+        self.auto_paid = (os.environ.get("PINCON_AUTO_PAID", "0") == "1"
+                          if auto_paid is None else auto_paid)
         self.model = model
         self.spend_authority = (os.environ.get("PINCON_SPEND_AUTHORITY", "")
                                 if spend_authority is None else spend_authority)
@@ -510,11 +514,40 @@ class RequestWorker:
         for row in rows:
             if len(processed) >= limit:
                 break
-            processed.append(self.process_row(row, overrides=overrides))
+            result = self.process_row(row, overrides=overrides)
+            self._auto_start(result)
+            processed.append(result)
         if processed:
             self._set_cursor(str(processed[-1]["row_id"]))
         self.beat("idle", rows=len(processed))
         return processed
+
+    def _auto_start(self, result: dict) -> None:
+        """Start a paid stage only after its normal gates have passed."""
+        if not self.auto_paid:
+            return
+        run_id, stage = result.get("run_id"), result.get("stage")
+        if not run_id or not stage:
+            return
+        entry = self.state.get(str(result["row_id"])) or {}
+        completed = entry.get("completed_stages") or []
+        if stage == "ready-for-discovery" and "discovery" not in completed:
+            action = "discovery"
+        elif stage == "ready-for-collection" and "collection" not in completed:
+            action = "collection"
+        else:
+            return
+        try:
+            started = self.execute_paid(action, run_id)
+            result["auto_started"] = {
+                "stage": action, "next_status": started.get("next_status")}
+        except (ApprovalError, WorkerError, OSError) as exc:
+            result["auto_error"] = f"{action}: {exc}"
+            if self.client is not None:
+                self.client.update_row(str(result["row_id"]), {
+                    "Last error": f"Auto-start {action}: {exc}",
+                    "Last status update": now_iso(),
+                })
 
     def execute_paid(self, stage: str, run_id: str, *, row: Mapping[str, Any] | None = None) -> dict:
         """Refuse paid work: this release is intake-only."""
@@ -704,6 +737,7 @@ def worker_from_environment(*, dry_run: bool = False, allow_paid: bool | None = 
         spend_authority=os.environ.get("PINCON_SPEND_AUTHORITY", ""),
         provider_budget_usd=float(os.environ.get("PINCON_PROVIDER_BUDGET_USD", "0") or 0),
         auto_review=(os.environ.get("PINCON_AUTO_REVIEW") == "1"),
+        auto_paid=(os.environ.get("PINCON_AUTO_PAID") == "1"),
     )
 
 
@@ -786,6 +820,7 @@ def main(argv: list[str] | None = None) -> int:
                 dry_run=True,
                 allow_paid=False,
                 auto_review=False,
+                auto_paid=False,
             )
             result = worker.process_fixture(args.fixture, row_id=args.row_id, overrides=overrides)
             print(json.dumps(result, indent=1, ensure_ascii=False))

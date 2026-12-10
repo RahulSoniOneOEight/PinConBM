@@ -144,7 +144,7 @@ class FakeClient:
 
 
 def worker(tmp_path, client=None, cap=50, allow_paid=False, authority="provider-budget",
-           provider_budget=100, auto_review=False):
+           provider_budget=100, auto_review=False, auto_paid=False):
     return RequestWorker(
         client,
         runs_dir=tmp_path / "runs",
@@ -156,6 +156,7 @@ def worker(tmp_path, client=None, cap=50, allow_paid=False, authority="provider-
         spend_authority=authority,
         provider_budget_usd=provider_budget,
         auto_review=auto_review,
+        auto_paid=auto_paid,
     )
 
 
@@ -434,6 +435,71 @@ def test_a_fully_approved_stage_is_locked_and_updates_the_row(tmp_path, monkeypa
     assert client.updates[-1][1]["Status"] == "Awaiting review"
     entry = queue.state.get("1")
     assert entry["active_stage"] is None
+
+
+def test_auto_paid_starts_discovery_after_scope_approval(tmp_path, monkeypatch, paid_enabled):
+    client = FakeClient([approved(**{"Approved budget USD": 2})])
+    queue = worker(tmp_path, client, cap=2, allow_paid=True, auto_paid=True)
+    calls = []
+
+    def fake_run(command, **kwargs):
+        calls.append((command, kwargs))
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(vps_worker.subprocess, "run", fake_run)
+    result = queue.poll(row_id="1")
+    assert calls and calls[0][0][0] == "opencode"
+    assert result[0]["auto_started"]["stage"] == "discovery"
+    assert result[0]["auto_started"]["next_status"] == "Awaiting competitor approval"
+
+
+def test_auto_paid_does_not_start_without_approval(tmp_path, monkeypatch, paid_enabled):
+    client = FakeClient([row()])
+    queue = worker(tmp_path, client, cap=2, allow_paid=True, auto_paid=True)
+    calls = []
+    monkeypatch.setattr(vps_worker.subprocess, "run",
+                        lambda *args, **kwargs: calls.append((args, kwargs)) or SimpleNamespace(returncode=0))
+    result = queue.poll(row_id="1")
+    assert calls == []
+    assert "auto_started" not in result[0]
+
+
+def test_auto_paid_starts_collection_after_competitor_gate(tmp_path, monkeypatch, paid_enabled):
+    client = FakeClient([row()])
+    queue = worker(tmp_path, client, cap=2, allow_paid=True, auto_paid=True)
+    first = queue.process_row(row())
+    competitor_hash = add_competitors(queue, first["run_id"])
+    add_mode(queue, first["run_id"])
+    client.rows["1"] = approved(**{
+        "Approved budget USD": 2,
+        "Competitors approved": True,
+        "Competitor list hash": competitor_hash,
+        "Approved competitors hash": competitor_hash,
+    })
+    calls = []
+
+    def fake_run(command, **kwargs):
+        calls.append((command, kwargs))
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(vps_worker.subprocess, "run", fake_run)
+    result = queue.poll(row_id="1")
+    assert calls and calls[0][0][0] == "opencode"
+    assert result[0]["auto_started"]["stage"] == "collection"
+    assert result[0]["auto_started"]["next_status"] == "Awaiting review"
+
+
+def test_auto_paid_stops_at_competitor_gate_without_auto_review(tmp_path, monkeypatch, paid_enabled):
+    client = FakeClient([row()])
+    queue = worker(tmp_path, client, cap=2, allow_paid=True, auto_paid=True, auto_review=False)
+    queue.process_row(row())
+    client.rows["1"] = approved(**{"Approved budget USD": 2})
+    monkeypatch.setattr(vps_worker.subprocess, "run",
+                        lambda *args, **kwargs: SimpleNamespace(returncode=0))
+    queue.poll(row_id="1")
+    entry = queue.state.get("1")
+    assert entry["stage"] == "awaiting-competitors"
+    assert entry["completed_stages"] == ["discovery"]
 
 
 def test_discovery_auto_review_approves_a_clean_competitor_list(tmp_path, monkeypatch, paid_enabled):
