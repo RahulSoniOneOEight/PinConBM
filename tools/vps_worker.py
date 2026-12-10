@@ -348,7 +348,7 @@ class RequestWorker:
         elif assessment["gates"]["collection"]["allowed"]:
             status, stage = STATUS_READY, "ready-for-collection"
         else:
-            status, stage = "Approved for scope", "ready-for-discovery"
+            status, stage = "Approved for paid run", "ready-for-discovery"
 
         write_text(folder / "approval_request.md", self._approval_note(
             run_id, result, assessment, status))
@@ -371,6 +371,8 @@ class RequestWorker:
 
         unchanged = (text(value(prior, "status")) == status
                      and text(value(prior, "stage")) == stage
+                     and text(value(row, "Status")) == status
+                     and text(value(row, "Current stage")) == stage
                      and text(value(prior, "scope_fingerprint")) == current_fingerprint
                      and text(value(prior, "competitor_hash")) == competitor_hash
                      and text(value(prior, "report_hash")) == report_hash

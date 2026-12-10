@@ -98,7 +98,8 @@ class FakeClient:
 
     def update_row(self, row_id, fields):
         self.updates.append((str(row_id), dict(fields)))
-        return {**self.rows[str(row_id)], **fields}
+        self.rows[str(row_id)] = {**self.rows[str(row_id)], **fields}
+        return self.rows[str(row_id)]
 
 
 def worker(tmp_path, client=None, cap=50, allow_paid=False, authority="provider-budget",
@@ -202,7 +203,7 @@ def test_processing_the_same_row_twice_does_not_duplicate_the_update(tmp_path):
     client = FakeClient([row()])
     queue = worker(tmp_path, client, cap=0)
     first = queue.process_row(row())
-    second = queue.process_row(row())
+    second = queue.process_row(client.get_row("1"))
     assert first["run_id"] == second["run_id"]
     assert len(client.updates) == 1
     fields = client.updates[0][1]
@@ -215,7 +216,7 @@ def test_scope_and_budget_approval_unlocks_discovery_only(tmp_path):
     queue = worker(tmp_path, client, cap=50)
     first = queue.process_row(row())  # writes the scope hash a person must approve
     result = queue.process_row(approved())
-    assert result["status"] == "Approved for scope"
+    assert result["status"] == "Approved for paid run"
     assert result["stage"] == "ready-for-discovery"
     assert result["assessment"]["gates"]["discovery"]["allowed"] is True
     assert result["assessment"]["gates"]["collection"]["allowed"] is False
@@ -247,7 +248,7 @@ def test_paid_run_approval_fills_missing_structural_fields(tmp_path):
     assert fields["Time window days"] == 45
     assert fields["Creatives per competitor"] == 3
     assert fields["Verified brand name"] == "Foxtale"
-    assert result["status"] == "Approved for scope"
+    assert result["status"] == "Approved for paid run"
 
 
 def test_one_checkbox_fills_scope_budget_and_two_dollar_cap(tmp_path):
@@ -262,7 +263,17 @@ def test_one_checkbox_fills_scope_budget_and_two_dollar_cap(tmp_path):
     assert fields["Approved budget USD"] == 2
     assert fields["Approved scope hash"] == result["assessment"]["scope_fingerprint"]
     assert fields["Approval by"] == "Approved for paid run checkbox"
-    assert result["status"] == "Approved for scope"
+    assert result["status"] == "Approved for paid run"
+
+
+def test_a_stale_status_is_corrected_even_when_approval_fields_are_complete(tmp_path):
+    client = FakeClient([row()])
+    queue = worker(tmp_path, client, cap=50)
+    value = approved()
+    value["Status"] = "Awaiting scope approval"
+    result = queue.process_row(value)
+    assert result["status"] == "Approved for paid run"
+    assert client.updates[-1][1]["Status"] == "Approved for paid run"
 
 
 def test_competitor_approval_without_the_saved_list_is_not_enough(tmp_path):
@@ -270,7 +281,7 @@ def test_competitor_approval_without_the_saved_list_is_not_enough(tmp_path):
     queue = worker(tmp_path, client, cap=50)
     queue.process_row(row())
     result = queue.process_row(approved(**{"Competitors approved": True}))
-    assert result["status"] == "Approved for scope"
+    assert result["status"] == "Approved for paid run"
     assert any("competitors.json is missing" in issue
                for issue in result["assessment"]["gates"]["collection"]["issues"])
 
