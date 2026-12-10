@@ -20,7 +20,8 @@ RUN npm install --global "@opencode/cli@${OPENCODE_VERSION}" \
     && opencode --version
 
 RUN useradd --create-home --uid 10001 --shell /bin/bash pincon \
-    && mkdir -p /app /opt/pincon /home/pincon/.config/opencode \
+    && mkdir -p /app /app/runs /app/.worker-state /app/reports \
+        /opt/pincon /home/pincon/.config/opencode \
         /home/pincon/.local/share/opencode /home/pincon/.local/state \
     && chown -R pincon:pincon /app /opt/pincon /home/pincon
 
