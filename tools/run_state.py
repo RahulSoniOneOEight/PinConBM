@@ -40,8 +40,19 @@ STAGE_IO = {
                    "stats.json", "decisions.json", "creatives.json", "media/logos/*"],
         "outputs": ["report.md", "creative_notes.md", "report.html", "report_detailed.html"],
     },
+    "report_tracked": {
+        "inputs": ["synthesis.json", "recommendations.json", "report_content.json",
+                   "stats.json", "decisions.json", "creatives.json", "roster.json",
+                   "media/logos/*"],
+        "outputs": ["report_summary.html", "report_detailed.html", "activity_calendar.xlsx"],
+    },
     "review": {
         "inputs": ["report.md", "report.html", "report_detailed.html", "report_content.json"],
+        "outputs": ["review.json"],
+    },
+    "review_tracked": {
+        "inputs": ["report_summary.html", "report_detailed.html", "report_content.json",
+                   "activity_calendar.xlsx"],
         "outputs": ["review.json"],
     },
 }

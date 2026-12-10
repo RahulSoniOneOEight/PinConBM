@@ -38,7 +38,9 @@ before creating a new brief. A new brief **must** record a mode; absence of
    `python tools/select_track.py <run> --apply`. For pack/logo-only run
    `--apply --mode partial` or `--apply --mode launch` only after the client
    answers. The tool saves `mode` and `mode_reason`; do not manually change
-   a saved track mid-run. Validate with
+   a saved track mid-run. After discovery,
+   `python tools/pipeline.py <run> track` applies the same selection and
+   refuses if the sourced evidence is missing. Validate with
    `python tools/validate.py <run> brief.json`; explain the track and its
    evidence to the client in one sentence.
 5. Continue to competitor discovery and its approval gate. After approval,

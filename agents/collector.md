@@ -29,7 +29,7 @@ If any of these is missing, stop and report `BLOCKED: missing <field>`.
    Use the approved `media/products/` reference when it matches the product on screen. For a different SKU in a range, save that SKU's own pack reference with the creative and run `measure.py --pack` against the matching image. A representative range pack is not evidence for a different SKU. If no usable photo exists, log the reason and corroborate the exact-product claim with copy or on-creative text before analysis.
 3. Ids are `C<n>-1`, `C<n>-2` . Save media only into `<run>/media/C<n>-<k>/`. Set `kind` on every creative.
 4. Write `<run>/parts/C<n>.json` as `{"creatives": [ . ]}`.
-5. Write `<run>/parts/roster-C<n>.json` with every observed activity in the window, selected or not (shape in the skill). Use a public source URL and honest date precision.
+5. Write `<run>/parts/roster-C<n>.json` with every observed activity in the window, selected or not (shape in the skill). Use a public source URL and honest date precision. Make `type`, `channel`, `paid_or_organic` and `signal` specific enough for a 2–3 point weekly cell; the tracked workbook uses them directly.
 6. Check the part: `python tools/validate.py <run> parts/C<n>.json`. Fix only the lines it names and check again until it prints `OK`.
 7. Close the browser tabs you opened.
 

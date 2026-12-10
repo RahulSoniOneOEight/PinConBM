@@ -405,11 +405,19 @@
         },
         "weeks": {
           "type": "array",
+          "maxItems": 13,
           "items": {
             "type": "object",
             "properties": {
               "label": {"type": "string"},
-              "text": {"type": "string"}
+              "text": {"type": "string"},
+              "phase": {"enum": ["PROVE", "SCALE", "COMPOUND", "Prove", "Scale", "Compound"]},
+              "module": {"type": "string"},
+              "format": {"type": "string"},
+              "kpi": {"type": "string"},
+              "gate": {"type": "string"},
+              "owner": {"type": "string"},
+              "status": {"type": "string"}
             },
             "required": ["label", "text"],
             "additionalProperties": false

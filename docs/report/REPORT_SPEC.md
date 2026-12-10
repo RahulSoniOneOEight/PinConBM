@@ -1,6 +1,6 @@
 # Benchmark report: format and rules
 
-**For:** the agent that writes the report (step 8, `report-document`) and the agent that checks it
+**For:** the agent that writes the report (step 7, `report-document`) and the agent that checks it
 (`report-review`).
 **Goes with:** `WRITING_STYLE.md` (how to write) and `VISUAL_GUIDE.md` (how it looks).
 **Reference:** the Blue Tokai detailed report (v6) is the worked example of this format.
@@ -12,8 +12,13 @@ Each run delivers three files:
 | File | What it is | Who builds it |
 |---|---|---|
 | `report_summary.html` | Sections 01–07: the answer, the evidence, the plan | `tools/render_tracked.py` from `report_content.json` |
-| `report_detailed.html` | Sections 01–07 plus Appendix A and B | same |
-| `activity_calendar.xlsx` | Competitor activity calendar ([calendar contract](CALENDAR_SPEC.md), based on the supplied workbook reference) | `tools/calendar_build.py` from a validated, sourced `roster.json` |
+| `report_detailed.html` | The combined report: sections 01–07 plus Appendix A and B | same |
+| `activity_calendar.xlsx` | The three-tab tracked workbook: **Summary**, **Past Activity Calendar** (weekly + monthly + creative focus) and **90-Day Plan** | `tools/workbook_build.py` from `roster.json`, `report_content.json` and `recommendations.json`; legacy runs use `tools/calendar_build.py` |
+
+`report_detailed.html` is the combined report: the executive summary comes first, then the
+sections and appendices. `report_summary.html` is the short version of the same report.
+Tracked runs also author `report_content.ideas.weeks` as a 13-week plan; the same labels,
+modules and gates appear in the HTML and in the **90-Day Plan** workbook tab.
 
 The agent writes **only words and choices** into `report_content.json`. Layout, charts, counts,
 thumbnails, colours and links are made by the tools. Never write HTML.

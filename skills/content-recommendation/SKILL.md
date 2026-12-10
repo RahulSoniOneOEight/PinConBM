@@ -1,6 +1,6 @@
 ---
 name: content-recommendation
-description: Write 4-6 grounded content ideas for the track, including Before-you-advertise actions for partial and a make-order launch plan with proof tags. Step 6.
+description: Write 4-6 grounded content ideas for the track, including Before-you-advertise actions, a CTA and planning fields for the 90-day workbook. Step 6.
 ---
 
 # Content recommendation and report
@@ -18,10 +18,14 @@ Read `brief.json` → `mode` first. If present, write
 - **Launch:** no brand baseline. Plan 4–6 creatives in make-order by
   funnel stage, each tied to a Must-have or Ownable space and to a
   proof from `brief.plan.proof`. If no proof exists, write
-  "Proof needed: …" — never invent one. Add the first 8 weeks strip
-  (awareness, consideration, action) adjusted to the recorded calendar;
-  recorded quiet weeks do not prove the market is inactive or set
-  festival timing.
+  "Proof needed: …" — never invent one. Provide the ideas in make-order
+  so the report-document step can build the 13-week plan (awareness,
+  consideration, action) adjusted to the recorded calendar; recorded
+  quiet weeks do not prove the market is inactive or set festival timing.
+- Every tracked idea also needs `cta` — the action shown and said in the
+  creative. Optionally add `phase` (PROVE / SCALE / COMPOUND), `kpi`,
+  `guardrail` and `owner`; the report-document step uses them to build
+  the 90-day plan and the workbook. Do not invent a metric or owner.
 - Tests change one variable (`variant_a` vs `variant_b`), use a
   first-party metric and a guardrail. Client prose follows
   `WRITING_STYLE.md`, counts, and confidence.

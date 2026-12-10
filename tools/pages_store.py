@@ -95,9 +95,9 @@ class PagesStore:
             "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
             f"<title>{run.name} report</title></head><body>"
             f"<h1>{run.name}</h1><ul>"
-            f"<li><a href=\"report_summary.html\">Summary report</a></li>"
-            f"<li><a href=\"report_detailed.html\">Detailed report</a></li>"
-            f"<li><a href=\"activity_calendar.xlsx\">Activity calendar</a></li>"
+            f"<li><a href=\"report_summary.html\">Summary</a></li>"
+            f"<li><a href=\"report_detailed.html\">Combined report</a></li>"
+            f"<li><a href=\"activity_calendar.xlsx\">Activity calendar and 90-day plan</a></li>"
             "</ul></body></html>"
         ).encode("utf-8")
         self._put_file(f"reports/{run.name}/index.html", index,

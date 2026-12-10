@@ -96,6 +96,18 @@ def _page_text(run: Path) -> tuple[str, str, list[dict]]:
                 blocks.append(_paragraph(key_line))
             if detail:
                 blocks.append(_paragraph(detail))
+    weeks = (content.get("ideas", {}) or {}).get("weeks") or []
+    if weeks:
+        blocks.append(_heading(2, "90-day plan" if len(weeks) >= 13 else "Launch plan"))
+        for week in weeks[:13]:
+            if not isinstance(week, Mapping):
+                continue
+            label = str(week.get("label") or "").strip()
+            phase = str(week.get("phase") or "").strip()
+            body = str(week.get("text") or "").strip()
+            prefix = " · ".join(part for part in (label, phase) if part)
+            if prefix or body:
+                blocks.append(_bullet(f"{prefix}: {body}" if prefix and body else prefix or body))
     return title, intro, blocks
 
 
@@ -199,9 +211,9 @@ def create_link_page(token: str, parent_page_id: str, title: str,
                    "Open a link below:"),
     ]
     labels = (
-        ("summary", "Open summary report"),
-        ("detailed", "Open detailed report"),
-        ("calendar", "Download activity calendar"),
+        ("summary", "Open summary"),
+        ("detailed", "Open combined report"),
+        ("calendar", "Download activity calendar and 90-day plan"),
     )
     for key, label in labels:
         url = (links or {}).get(key)

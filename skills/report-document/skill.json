@@ -1,6 +1,6 @@
 {
  "name": "report-document",
- "version": "1.3.0",
+ "version": "1.4.0",
  "order": 7,
  "depends_on": [
   "content-recommendation"
@@ -24,7 +24,8 @@
   "activity_calendar.xlsx"
  ],
  "schemas": [
-  "report_content.schema.json"
+  "report_content.schema.json",
+  "tracked_report.schema.json"
  ],
  "knowledge": [
   "parameters.json",
@@ -33,6 +34,8 @@
  "tools": [
   "tools/fetch_logo.py",
   "tools/render_html.py",
+  "tools/render_tracked.py",
+  "tools/workbook_build.py",
   "tools/validate.py",
   "web_fetch"
  ],

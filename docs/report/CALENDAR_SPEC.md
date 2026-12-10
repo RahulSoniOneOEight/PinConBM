@@ -1,47 +1,50 @@
-# Competitor activity calendar — workbook contract
+# Competitor activity workbook — contract
 
-Based on the user-supplied `Competitor Activity Calendar – TWS Earbuds India.xlsx`
-(3 sheets: `Calendar`, `Activity log`, hidden `Dropdown options`; 20 actual
-activities, with exact, month-only, ongoing and unknown dates). This is a
-reference for structure and **not a source of reusable facts** for other runs.
-The original workbook is not committed.
-Two of its 20 activity rows have no source hyperlink. They must be sourced
-before any attempt to migrate the example's facts into a new run.
+The workbook has two paths. The path is selected by `brief.json` → `mode`.
+Never mix them in one run.
 
-Collectors write `parts/roster-C<n>.json`;
-`python tools/merge_roster.py <run>` merges and validates them into
-`roster.json`. Then `python tools/calendar_build.py <run>` reads `roster.json`
-and `competitors.json`, validates sources/dates and writes
-`activity_calendar.xlsx` in the run folder. The output is deterministic;
-it does not require Excel to recalculate formulas. `roster.json` records the
-**full observed activity**, not only the creatives selected for scoring.
-Collection must establish a source URL and date basis for each event. If the
-full roster was not collected, disclose that limitation; never pad it.
+## Tracked runs (`mode` present)
 
-## Sheets and attribution
+`python tools/workbook_build.py <run>` reads `brief.json`,
+`competitors.json`, `roster.json`, `report_content.json`,
+`recommendations.json`, `stats.json`, `synthesis.json` and `creatives.json`
+and writes `activity_calendar.xlsx` with exactly three tabs:
 
-1. **Guide**: date window, recorded activity count, brand/competitor scope,
-   legend, coverage caveats and (for launch) quiet/busy *observed* weeks.
-   These counts are not spend, reach or share of voice. An empty week is
-   "no recorded activity", not proof that no competitor advertised.
-2. **Calendar**: Monday-start rows, one column per competitor, plus the
-   brand's column in benchmark and partial tracks. Exact-day events appear
-   in their date's week. A finite range appears in each overlapping week
-   (subsequent weeks say "continues"). Ongoing items are shown in a distinct
-   always-on band instead of being repeated as new launches every week.
-   Month-only and undated observations stay in the activity log, not a
-   falsely precise week.
-3. **Activity log**: one row per roster activity with dates/precision,
-   brand, activity, type, channel, paid/organic, signal, creative IDs,
-   date basis and a clickable **original source**. Exact, inferred, month
-   and unknown dates remain visibly different. No external links are made
-   from creative IDs alone.
+1. **Summary** — title, executive summary, brand snapshot, category
+   benchmark, tab guide and data caveat. The insights and benchmark
+   points come from `report_content.findings`; the snapshot comes from
+   the sourced roster and `competitor_notes`. Counts are observations,
+   not reach, spend or share of voice.
+2. **Past Activity Calendar** — a weekly matrix and a monthly matrix,
+   weeks/months down and approved brands across, with 2–3 observations
+   plus a tag line in each brand cell. A dash means no logged record,
+   not proof of inactivity. The creative-focus table lists every roster
+   record, newest first, with a public source link.
+3. **90-Day Plan** — three phase cards, a five-day operating cadence,
+   a 13-week sprint, a creative module library, a measurement scorecard,
+   trigger watch and guardrails. The sprint comes from
+   `report_content.ideas.weeks`; the modules come from
+   `recommendations.json`; the scorecard uses the brief's success metric
+   and first-party leading indicators.
 
-The workbook has frozen headers, alternating rows, readable wrapped cells,
-filterable columns, a colour legend, readable print settings and no
-full-column array formulas. Tests inspect values, hyperlinks, freeze panes,
-formatting, and date placement. A spreadsheet application should still be
-used for final visual review before delivering to a client.
+The tag set is one tag from each group:
+
+- **Spend:** Paid · Organic · Own site · Mixed
+- **Format:** Creator · Explainer · Static · Teaser · Other
+- **Purpose:** Launch · Launch follow-up · Always-on
+- **Product:** the brief product, or the competitor's matched product
+
+Dates stay at the precision recorded in `roster.json`. Month-only and
+unknown dates are not assigned to a false week. Historical last-seen and
+always-on anchors are labelled in the creative focus and are not counted
+as new activity in the matrices.
+
+## Legacy runs (no `mode`)
+
+`python tools/calendar_build.py <run>` keeps the older
+**Guide / Calendar / Activity log** workbook. Its contract is unchanged:
+Monday-start weeks, one column per approved brand, an always-on band,
+and a filterable activity log with source links.
 
 ## Input contract
 
@@ -51,8 +54,13 @@ report window (both inclusive). Each row names the approved brand, public
 `ongoing`, channel, paid/organic and event description. A day-precision
 event needs a verified `start_date`; a month-precision event needs a
 month-start date and may span to a month-end date; an unknown date has
-neither. An ongoing event has no end date. Recorded creative IDs must exist
-in `creatives.json` when that file is present.
+neither. An ongoing event has no end date. Recorded creative IDs must
+exist in `creatives.json` when that file is present.
 
-Launch's quiet/busy note uses **only dated entries in the recorded roster**;
-it makes no claim about unseen competitors, festivals, budget or performance.
+## Delivery checks
+
+- Exactly the three tracked sheet names, in order.
+- No formula injection: untrusted public copy is written as text.
+- Source links are clickable in the creative-focus table.
+- Frozen headers, wrapped cells, print areas and landscape fit-to-width.
+- The workbook must be rebuilt after the final `report_content.json`.

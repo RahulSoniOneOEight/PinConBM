@@ -1,6 +1,6 @@
 {
  "name": "content-recommendation",
- "version": "1.6.0",
+ "version": "1.7.0",
  "order": 6,
  "depends_on": [
   "benchmark-synthesis"
@@ -14,7 +14,8 @@
   "recommendations.json"
  ],
  "schemas": [
-  "recommendations.schema.json"
+  "recommendations.schema.json",
+  "tracked_recommendations.schema.json"
  ],
  "knowledge": [
   "parameters.json",

@@ -110,6 +110,62 @@ def writing_issues(content):
     return issues
 
 
+def workbook_issues(run):
+    """The tracked workbook must be the three-tab report, not the legacy calendar."""
+    path = Path(run) / "activity_calendar.xlsx"
+    if not path.exists():
+        return ["activity_calendar.xlsx missing"]
+    try:
+        from openpyxl import load_workbook
+        book = load_workbook(path, data_only=True)
+    except Exception as exc:  # noqa: BLE001 - a corrupt workbook is a review issue
+        return [f"activity_calendar.xlsx cannot be opened: {exc}"]
+    issues = []
+    expected = ["Summary", "Past Activity Calendar", "90-Day Plan"]
+    if book.sheetnames != expected:
+        issues.append(f"activity_calendar.xlsx sheets are {book.sheetnames}, expected {expected}")
+        return issues
+    summary = book["Summary"]
+    calendar = book["Past Activity Calendar"]
+    plan = book["90-Day Plan"]
+
+    def text_of(sheet):
+        return " ".join(str(c.value or "") for row in sheet.iter_rows() for c in row)
+
+    summary_text = text_of(summary)
+    calendar_text = text_of(calendar)
+    plan_text = text_of(plan)
+    brand = load(run, "brief.json").get("brand", "")
+    if brand and brand not in summary_text:
+        issues.append(f"Summary does not name the brand {brand!r}")
+    for needle in ("Brand snapshot", "Category benchmark", "Tabs and how to read them"):
+        if needle not in summary_text:
+            issues.append(f"Summary missing {needle!r}")
+    for needle in ("Focus — weekly activity", "Monthly view", "Creative focus"):
+        if needle not in calendar_text:
+            issues.append(f"Past Activity Calendar missing {needle!r}")
+    for needle in ("Plan on a page", "13-week sprint", "Creative component library",
+                   "Measurement scorecard", "Trigger watch"):
+        if needle not in plan_text:
+            issues.append(f"90-Day Plan missing {needle!r}")
+    module_ids = {str(row[0] or "").strip() for row in plan.iter_rows(values_only=True)
+                  if re.fullmatch(r"M\d+", str(row[0] or "").strip())}
+    sprint_rows = 0
+    for row in plan.iter_rows(values_only=True):
+        if row and re.fullmatch(r"W\d{1,2}", str(row[0] or "").strip()):
+            sprint_rows += 1
+            for mid in re.findall(r"M\d+", str(row[3] or "")):
+                if mid not in module_ids:
+                    issues.append(f"90-Day Plan week {str(row[0]).strip()} uses {mid}, "
+                                  "which has no module-library row")
+    if sprint_rows < 8:
+        issues.append(f"90-Day Plan has {sprint_rows} week rows, expected at least 8")
+    for placeholder in ("[hero SKU]", "[brand site]", "TODO", "TBD"):
+        if placeholder in plan_text or placeholder in summary_text:
+            issues.append(f"workbook still contains placeholder {placeholder!r}")
+    return issues
+
+
 def check(run):
     run = Path(run)
     issues = []
@@ -274,7 +330,7 @@ def check(run):
     if mode == "launch" and len(content["ideas"]["items"]) < 4:
         issues.append("launch plan needs at least 4 ideas")
     if mode == "launch" and not content["ideas"].get("weeks"):
-        issues.append("launch plan needs the first-8-weeks strip")
+        issues.append("launch plan needs the 13-week plan")
 
     # Drafts and material kinds must be visible, not presented as live ads
     if mode == "partial" and (run / "report_detailed.html").exists():
@@ -293,6 +349,7 @@ def check(run):
     for name in required:
         if not (run / name).exists():
             issues.append(f"{name} missing")
+    issues += workbook_issues(run)
     if (run / "report_content.json").exists():
         newest = (run / "report_content.json").stat().st_mtime
         for name in ("report_summary.html", "report_detailed.html"):

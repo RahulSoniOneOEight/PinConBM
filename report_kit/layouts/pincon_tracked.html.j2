@@ -267,8 +267,8 @@ abbr[title]{text-decoration:underline dotted;text-underline-offset:3px;cursor:he
   {{ section_head(S.ideas, ideas.lede) }}
   <div class="rk-body">
     {% if ideas.weeks %}
-    <h3 class="rk-sub">First 8 weeks</h3>
-    <div class="rk-chart">{% for w in ideas.weeks %}<div class="rk-week"><b>{{ w.label }}</b><span>{{ w.text }}</span></div>{% endfor %}</div>
+    <h3 class="rk-sub">{{ ideas.weeks_label or "13-week plan" }}</h3>
+    <div class="rk-chart">{% for w in ideas.weeks %}<div class="rk-week"><b>{{ w.label }}</b><span>{% if w.phase %}<b>{{ w.phase }}</b> · {% endif %}{{ w.text }}</span></div>{% endfor %}</div>
     {% endif %}
     <div class="rk-cards">{% for i in ideas["items"] %}{{ idea_card(i) }}{% endfor %}</div>
   </div>

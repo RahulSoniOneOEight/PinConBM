@@ -149,7 +149,7 @@ def require_implemented_track(run):
         raise RuntimeError(
             f"{mode} report is not implemented by the legacy renderer; "
             "docs/report/REPORT_SPEC.md requires seven sections, track-specific "
-            "content and an activity calendar. No report was written."
+            "content and the three-tab activity/90-day workbook. No report was written."
         )
 
 

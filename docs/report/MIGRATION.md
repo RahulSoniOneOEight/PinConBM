@@ -22,10 +22,11 @@ ad without a landing URL; and the pack-only track ambiguity.
   Only the first three enter ad analysis; pack/site material is never scored
   as an ad and is not cited as one.
 - Per-brand activity roster parts (`parts/roster-C<n>.json`), merged by
-  `tools/merge_roster.py` into `roster.json`. `tools/calendar_build.py`
-  writes the sourced, formula-free `activity_calendar.xlsx` with exact
-  weeks, spanning ranges, an always-on band, broad/unknown dates kept out of
-  weeks, source hyperlinks and a launch Guide.
+  `tools/merge_roster.py` into `roster.json`. For tracked runs,
+  `tools/workbook_build.py` writes the three-tab **Summary / Past Activity
+  Calendar / 90-Day Plan** workbook from the roster, report content and
+  recommendations. Legacy runs keep `tools/calendar_build.py` and its
+  Guide / Calendar / Activity log workbook.
 - Mode-aware `tools/tracked_stats.py` and `tools/tracked_decide.py`.
   Benchmark/partial use brand comparison and table-stakes/differentiator/
   white-space classes; launch is market-only with market-standard/common/
@@ -35,12 +36,12 @@ ad without a landing URL; and the pack-only track ambiguity.
 - Seven-section renderer `tools/render_tracked.py` with
   `report_summary.html` and `report_detailed.html`, Appendix A/B, glossary
   tooltips, draft labels, plan card, pack check, scorecard or market
-  standards, launch first-8-weeks strip and three palettes. It never writes
+  standards, launch 13-week plan and three palettes. It never writes
   the legacy ten-section output.
 - `tools/review_tracked.py` checks schemas, counts, creative IDs, score
-  rules, draft labels, test-card single-variable rules, the calendar,
-  render freshness and section presence. `review.json` is written only
-  when there are no auto issues.
+  rules, draft labels, test-card single-variable rules, the three-tab
+  workbook and 13-week plan, render freshness and section presence.
+  `review.json` is written only when there are no auto issues.
 - All eight skills, registry metadata, worker briefs and OpenCode wrappers
   follow the track flow. Legacy tools remain gated by
   `tools/report_contract.py` for briefs without `mode`.

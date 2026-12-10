@@ -1,5 +1,6 @@
 """Deterministic handoffs for the approved PinCon workflow (no model calls).
 
+  python tools/pipeline.py runs/<run> track        # apply sourced track selection after discovery
   python tools/pipeline.py runs/<run> collection   # coverage gate, validate parts, merge creatives
   python tools/pipeline.py runs/<run> analysis     # merge ready halves, compare checks, require canary
   python tools/pipeline.py runs/<run> canary       # one image + one video resolved before the batch
@@ -21,12 +22,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from validate import analysis_errors, check_file, checks_errors, schema_errors
-from merge_parts import brand_names, part_problems
-from check_compare import compare
-from resolver_packet import packet
 import run_state
 import stage_gates
+from check_compare import compare
+from merge_parts import brand_names, part_problems
+from resolver_packet import packet
+from review_tracked import check as tracked_review
+from tracked_run import is_tracked
+from validate import analysis_errors, check_file, checks_errors, schema_errors
 
 
 def tool(name, *args):
@@ -34,6 +37,20 @@ def tool(name, *args):
                             cwd=ROOT)
     if result.returncode:
         raise RuntimeError(f"{name} failed ({result.returncode})")
+
+
+def tracked(run):
+    try:
+        return is_tracked(run)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return False
+
+
+def tracked_review_issues(run):
+    try:
+        return tracked_review(run)
+    except (FileNotFoundError, KeyError, ValueError) as exc:
+        return [f"tracked review could not run: {exc}"]
 
 
 def is_v2(run):
@@ -136,6 +153,21 @@ def derive(run):
         raise RuntimeError("resolve all analyses before generating stats and decisions")
     sources = [run / "creatives.json", *sorted((run / "analysis").glob("*.json"))]
     stats, decisions = run / "stats.json", run / "decisions.json"
+    if tracked(run):
+        if not stats.exists() or any(p.stat().st_mtime > stats.stat().st_mtime for p in sources):
+            tool("tracked_stats.py", run)
+        if not decisions.exists() or stats.stat().st_mtime > decisions.stat().st_mtime:
+            tool("tracked_decide.py", run)
+        for name in ("stats.json", "decisions.json"):
+            if not (run / name).is_file():
+                raise RuntimeError(f"{name} missing after derive")
+        if check_file(run, "decisions.json"):
+            raise RuntimeError("decisions.json invalid")
+        if is_v2(run):
+            run_state.record(run, "derive")
+            print("run_state: derive recorded")
+        print("Author/review synthesis.json and recommendations.json before rendering.")
+        return
     if not stats.exists() or any(p.stat().st_mtime > stats.stat().st_mtime for p in sources):
         tool("stats.py", run)
     if not decisions.exists() or stats.stat().st_mtime > decisions.stat().st_mtime:
@@ -152,6 +184,27 @@ def derive(run):
 
 
 def render(run):
+    if tracked(run):
+        for name in ("decisions.json", "synthesis.json", "recommendations.json",
+                     "report_content.json"):
+            if check_file(run, name):
+                raise RuntimeError(f"{name} missing or invalid; the boss must author it")
+        from validate import stale_errors
+        for target, upstream in (
+            ("recommendations.json", ["synthesis.json", "decisions.json"]),
+            ("report_content.json", ["synthesis.json", "recommendations.json", "stats.json", "decisions.json"]),
+        ):
+            problems = stale_errors(run, target, upstream)
+            if problems:
+                raise RuntimeError("\n".join(problems))
+        tool("render_tracked.py", run)
+        tool("workbook_build.py", run, "--overwrite")
+        if is_v2(run):
+            run_state.record(run, "report_tracked")
+            print("run_state: report_tracked recorded")
+        print("Tracked HTML and activity/90-day workbook rendered. Review with tools/review_tracked.py.")
+        return
+
     for name in ("synthesis.json", "recommendations.json", "report_content.json"):
         if check_file(run, name):
             raise RuntimeError(f"{name} missing or invalid; the boss must author it")
@@ -196,6 +249,27 @@ def render(run):
     print("Review visually and run tools/review.py; only then write review.json.")
 
 
+def track(run):
+    """Apply the sourced track selection after discovery, before collection."""
+    run = Path(run)
+    brief_path = run / "brief.json"
+    if not brief_path.is_file():
+        raise RuntimeError("brief.json missing; run brief-intake first")
+    brief = json.loads(brief_path.read_text(encoding="utf-8"))
+    if brief.get("mode"):
+        print(f"track already selected: {brief['mode']}")
+        return
+    missing = [name for name in ("scope_date", "scope_sources", "scope_evidence")
+               if not brief.get(name)]
+    if missing:
+        raise RuntimeError(
+            "track selection needs sourced brand evidence: " + ", ".join(missing)
+            + ". Record it in brief.json, then run this stage again.")
+    tool("select_track.py", run, "--apply")
+    brief = json.loads(brief_path.read_text(encoding="utf-8"))
+    print(f"track selected: {brief.get('mode')} ({brief.get('mode_reason', '')})")
+
+
 def canary(run):
     creatives = json.loads((run / "creatives.json").read_text(encoding="utf-8"))["creatives"]
     chosen = []
@@ -223,6 +297,31 @@ def canary(run):
 
 
 def verify(run):
+    if tracked(run):
+        stages = ["collection", "analysis", "derive", "authored", "report_tracked"]
+        if (run / "review.json").is_file():
+            stages.append("review_tracked")
+        state_issues, warnings = run_state.verify(run, stages=stages)
+        issues = list(state_issues)
+        for issue in tracked_review_issues(run):
+            if issue not in issues:
+                issues.append(issue)
+        artifacts = {stage: run_state.artifact_hashes(run, stage)
+                     for stage in ("collection", "analysis", "derive", "authored", "report_tracked")}
+        if not issues and is_v2(run) and (run / "review.json").is_file():
+            run_state.record(run, "review_tracked")
+            artifacts["review_tracked"] = run_state.artifact_hashes(run, "review_tracked")
+        report = {"version": 1, "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                  "issues": issues, "warnings": warnings, "artifact_hashes": artifacts}
+        (run / "review_auto.json").write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n",
+                                              encoding="utf-8")
+        for warning in warnings:
+            print("WARN", warning)
+        for issue in issues:
+            print("ERROR", issue)
+        print(f"{len(issues)} issues; wrote review_auto.json")
+        return 1 if issues else 0
+
     issues, warnings = stage_gates.verify_all(run)
     if all((run / name).is_file() for name in ("synthesis.json", "recommendations.json",
                                                 "report_content.json")):
@@ -253,7 +352,18 @@ def verify(run):
 
 
 def status(run):
-    issues, warnings = stage_gates.verify_all(run)
+    if tracked(run):
+        stages = ["collection", "analysis", "derive", "authored", "report_tracked"]
+        if (run / "review.json").is_file():
+            stages.append("review_tracked")
+        state_issues, warnings = run_state.verify(run, stages=stages)
+        issues = list(state_issues)
+        if (run / "report_content.json").is_file():
+            for issue in tracked_review_issues(run):
+                if issue not in issues:
+                    issues.append(issue)
+    else:
+        issues, warnings = stage_gates.verify_all(run)
     for warning in warnings:
         print("WARN", warning)
     for issue in issues:
@@ -265,7 +375,8 @@ def status(run):
     print(result.stdout, end="")
     if result.returncode or "resume from: done" not in result.stdout:
         return 2
-    review = subprocess.run([sys.executable, str(ROOT / "tools" / "review.py"), str(run)],
+    review_tool = "review_tracked.py" if tracked(run) else "review.py"
+    review = subprocess.run([sys.executable, str(ROOT / "tools" / review_tool), str(run)],
                             cwd=ROOT, capture_output=True, text=True)
     print(review.stdout, end="")
     if review.returncode:
@@ -277,12 +388,14 @@ def status(run):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
-    parser.add_argument("stage", choices=("collection", "analysis", "canary", "derive",
+    parser.add_argument("stage", choices=("track", "collection", "analysis", "canary", "derive",
                                           "render", "status", "verify"))
     args = parser.parse_args()
     try:
         if args.stage == "status":
             return status(args.run)
+        elif args.stage == "track":
+            track(args.run)
         elif args.stage == "collection":
             collection(args.run)
         elif args.stage == "analysis":

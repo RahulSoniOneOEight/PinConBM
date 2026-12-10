@@ -205,7 +205,7 @@
   },
   {
    "name": "content-recommendation",
-   "version": "1.6.0",
+   "version": "1.7.0",
    "order": 6,
    "depends_on": [
     "benchmark-synthesis"
@@ -219,7 +219,8 @@
     "recommendations.json"
    ],
    "schemas": [
-    "recommendations.schema.json"
+    "recommendations.schema.json",
+    "tracked_recommendations.schema.json"
    ],
    "knowledge": [
     "parameters.json",
@@ -233,12 +234,12 @@
    ],
    "human_approval": false,
    "track_status": "ready",
-   "description": "Write 4-6 grounded content ideas for the track, including Before-you-advertise actions for partial and a make-order launch plan with proof tags. Step 6.",
+   "description": "Write 4-6 grounded content ideas for the track, including Before-you-advertise actions, a CTA and planning fields for the 90-day workbook. Step 6.",
    "path": "skills/content-recommendation/SKILL.md"
   },
   {
    "name": "report-document",
-   "version": "1.3.0",
+   "version": "1.4.0",
    "order": 7,
    "depends_on": [
     "content-recommendation"
@@ -262,7 +263,8 @@
     "activity_calendar.xlsx"
    ],
    "schemas": [
-    "report_content.schema.json"
+    "report_content.schema.json",
+    "tracked_report.schema.json"
    ],
    "knowledge": [
     "parameters.json",
@@ -271,6 +273,8 @@
    "tools": [
     "tools/fetch_logo.py",
     "tools/render_html.py",
+    "tools/render_tracked.py",
+    "tools/workbook_build.py",
     "tools/validate.py",
     "web_fetch"
    ],
@@ -280,12 +284,12 @@
    ],
    "human_approval": false,
    "track_status": "ready",
-   "description": "Write report_content.json and render the seven-section summary and detailed HTML for the track, with appendices and the activity calendar. Step 7.",
+   "description": "Write report_content.json and render the seven-section summary and combined detailed HTML for the track, plus the three-tab Summary / Past Activity Calendar / 90-Day Plan workbook. Step 7.",
    "path": "skills/report-document/SKILL.md"
   },
   {
    "name": "report-review",
-   "version": "1.7.0",
+   "version": "1.8.0",
    "order": 8,
    "depends_on": [
     "report-document"
@@ -308,8 +312,10 @@
    ],
    "tools": [
     "tools/review.py",
+    "tools/review_tracked.py",
     "tools/render_report.py",
     "tools/render_html.py",
+    "tools/workbook_build.py",
     "web_fetch",
     "tools/pipeline.py",
     "tools/run_state.py",
@@ -321,7 +327,7 @@
    ],
    "human_approval": false,
    "track_status": "ready",
-   "description": "Run tracked review checks, manual 1280/390 visual checks and calendar inspection, fix failures and record review.json before handover. Step 8.",
+   "description": "Run tracked review checks, manual 1280/390 visual checks and three-tab workbook inspection, fix failures and record review.json before handover. Step 8.",
    "path": "skills/report-review/SKILL.md"
   }
  ]

@@ -592,6 +592,12 @@ class RequestWorker:
             f"eight-step flow. This is an approved {stage} stage; stop at the next human approval "
             "gate and never raise the approved budget. Do not publish report links without review."
         )
+        if stage == "discovery":
+            instruction += (
+                " Before finishing discovery, record the checked brand material in scope_date, "
+                "scope_sources and scope_evidence, then run python tools/pipeline.py <run> track. "
+                "Collection is blocked until the brief has a mode."
+            )
         command = ["opencode", "run", "--model", self.model, instruction]
         log_path = folder / "agent.log"
         entry = {**entry, "active_stage": stage, "active_started_at": now_iso(),

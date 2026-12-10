@@ -405,7 +405,9 @@ class TrackedReport:
                               {"icon": "target", "label": "Serves", "text": i.get("serves") or ""},
                               {"icon": "target", "label": "Test", "text": i.get("test") or ""},
                           ], "chips": self.chips(i.get("creatives", []), detailed)})
-        return {"lede": c["lede"], "items": items, "weeks": c.get("weeks", [])}
+        weeks = [{**w, "phase": str(w.get("phase") or "").upper()} for w in c.get("weeks", [])]
+        return {"lede": c["lede"], "items": items, "weeks": weeks,
+                "weeks_label": "13-week plan" if len(weeks) >= 13 else ("Launch plan" if weeks else "")}
 
     def signal(self, c):
         bits = []

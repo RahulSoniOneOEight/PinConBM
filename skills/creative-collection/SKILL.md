@@ -39,7 +39,8 @@ date. An ongoing item has no end date. Use a public source URL for every
 row. Do not turn a month-only observation into an exact week or claim an
 empty week proves inactivity. The boss merges parts with
 `python tools/merge_roster.py <run>` and reviews `roster.json` before
-`tools/calendar_build.py` builds the workbook.
+`tools/workbook_build.py` builds the tracked three-tab workbook (legacy
+runs use `tools/calendar_build.py`).
 
 ## Goal
 `creatives.json` plus `media/`: for each competitor `creatives_per_competitor`

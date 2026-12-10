@@ -3,12 +3,13 @@
 > **Three-track report path available.** New scoped briefs choose
 > benchmark, partial or launch and use `render_tracked.py` with the
 > `tracked_*` schemas to produce `report_summary.html`,
-> `report_detailed.html` and `activity_calendar.xlsx`. The legacy
+> `report_detailed.html` and the three-tab `activity_calendar.xlsx`
+> (Summary / Past Activity Calendar / 90-Day Plan). The legacy
 > ten-section renderer remains for pre-migration briefs without `mode`.
 > See [`docs/report/MIGRATION.md`](docs/report/MIGRATION.md) and
 > [`docs/report/REPORT_SPEC.md`](docs/report/REPORT_SPEC.md).
 
-Give it a brand and a product. It finds the competitors, collects their strongest recent ads and organic posts (plus the brand's own as a baseline), analyses every creative on 54 creative benchmark parameters (story beat × layer × assets), compares the brand with the market, and writes two HTML reports for the brand's marketing team (a summary and a detailed report with every creative's notes) with content recommendations, which it reviews before calling the run done.
+Give it a brand and a product. It finds the competitors, collects their strongest recent ads and organic posts (plus the brand's own as a baseline), analyses every creative on 54 creative benchmark parameters (story beat × layer × assets), compares the brand with the market, and writes a combined HTML report for the brand's marketing team (executive summary first, then the detailed sections and every creative's notes), plus a short summary, with content recommendations. It reviews both before calling the run done.
 
 The agent is a folder, not an app: Markdown instructions, a skill registry, knowledge files and small read-only Python tools. **OpenCode is the supported host**; Claude Code, Gemini CLI and the ChatGPT / Gemini apps remain optional. The AI you run it in does the thinking; no separate model key is needed in the project, though OpenCode/provider usage may be billed.
 
@@ -23,15 +24,15 @@ An overview of the design for readers is in [`docs/PinCon_Benchmark_Agent1.html`
 | 3 | creative-collection | `creatives.json`, `roster.json`, `media/` with frames, transcripts and measures | collectors, one per brand, in parallel |
 | 4 | creative-analysis | `analysis/<id>.json`, `checks/<id>.json` (scored kinds only) | 2 analysts (Business, Style) + 1 independent checker per creative |
 | 5 | benchmark-synthesis | `stats.json`, `decisions.json`, `synthesis.json` | main agent |
-| 6 | content-recommendation | `recommendations.json` | main agent |
-| 7 | report-document | `report_content.json`, `report_summary.html`, `report_detailed.html`, `activity_calendar.xlsx` | main agent |
+| 6 | content-recommendation | `recommendations.json` (ideas, CTA, planning fields) | main agent |
+| 7 | report-document | `report_content.json`, `report_summary.html`, `report_detailed.html`, `activity_calendar.xlsx` (3-tab) | main agent |
 | 8 | report-review | `review.json` | main agent |
 
 Everything a run writes goes to `runs/<brand>-<date>/`, so a stopped run resumes where it left off. Once the review passes, the downloaded videos are deleted to save space (about 1 GB per run); frames, measures, transcripts and the report stay, about 100 MB per run. The reports are two self-contained HTML files in the run folder (fonts, icons and creative thumbnails built in, so each opens offline as one file):
 
 - `report_summary.html` (tracked summary): the seven sections 01–07, with the track badge, confidence, decisions/launch plan, findings, scorecard or market standards, competitor profiles, content ideas and gallery.
-- `report_detailed.html` (tracked detailed): the same, plus Appendix A creative notes and Appendix B method and glossary.
-- `activity_calendar.xlsx`: the sourced weekly activity view, always-on band and filterable activity log.
+- `report_detailed.html` (tracked detailed): **the combined report** — the same sections, plus Appendix A creative notes and Appendix B method and glossary.
+- `activity_calendar.xlsx`: the tracked workbook with exactly three tabs — **Summary**, **Past Activity Calendar** (weekly + monthly + creative focus) and **90-Day Plan** (phases, cadence, 13-week sprint, modules, scorecard and triggers). Legacy runs keep the older Guide / Calendar / Activity log workbook.
 
 Pre-migration briefs without `mode` still produce the legacy `report.html`, `report_detailed.html`, `report.md` and `creative_notes.md`.
 

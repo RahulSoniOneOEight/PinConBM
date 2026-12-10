@@ -213,9 +213,11 @@ Same in all tracks. In C, each profile adds one line: "What to take from them" a
 - C: **Launch content plan**: the first 4–6 creatives in the order to make them, grouped by funnel
   stage (Awareness, Consideration, Action), each with format and platform, hook, the proof it uses
   (from `plan.proof`), the Must-have or Ownable space it serves, and the launch test it belongs to.
-  Add a simple **first 8 weeks** strip: week 1–2 awareness, 3–5 consideration, 6–8 action, adjusted to
-  the calendar. Only avoid a festival push when its timing is separately
-  verified; a few recorded competitor posts do not establish a quiet market.
+  Add a **13-week plan**: weeks 1–4 prove, 5–9 scale, 10–13 compound, adjusted to
+  the calendar. Author it in `report_content.ideas.weeks`; the workbook uses
+  the same labels, modules, KPIs and gates. Only avoid a festival push when
+  its timing is separately verified; a few recorded competitor posts do not
+  establish a quiet market.
 
 ### Appendix A and B
 
@@ -223,13 +225,23 @@ Same in all tracks. In C, each profile adds one line: "What to take from them" a
   C: competitor notes only; pack check details if a pack exists.
 - Appendix B states the track, why it was chosen, and the unlock threshold for that track.
 
-### Activity calendar (all tracks)
+### Activity workbook (all tracks)
 
-Built from sourced, human-reviewed `roster.json` using `tools/calendar_build.py`
-(see `CALENDAR_SPEC.md`). In C the Guide shows the fewest/most **recorded starts**
-by week, not a recommendation or proof of quiet advertising. Festival and
-paid-budget information needs separate evidence; do not infer it from this
-roster. In B, mark the brand's own activity rows so gaps are visible.
+Built from sourced, human-reviewed `roster.json` (see `CALENDAR_SPEC.md`).
+
+- **Tracked runs:** `tools/workbook_build.py` writes **Summary**,
+  **Past Activity Calendar** and **90-Day Plan**. The weekly and monthly
+  matrices carry 2–3 observations plus tags per brand cell; the creative
+  focus carries every record and source link; the plan carries the
+  13-week sprint. The Summary's benchmark block uses this run's findings,
+  not a benchmark workbook from another category.
+- **Legacy runs:** `tools/calendar_build.py` keeps Guide / Calendar /
+  Activity log. In C the Guide shows the fewest/most **recorded starts**
+  by week, not a recommendation or proof of quiet advertising.
+
+Festival and paid-budget information needs separate evidence; do not infer
+it from this roster. In B, mark the brand's own activity rows so gaps are
+visible.
 
 ---
 
@@ -256,8 +268,9 @@ All `WRITING_STYLE.md` rules apply to every track.
 | `schemas/decisions.schema.json` | `mode`; boxes `must_haves`, `ownable`, `launch_tests`, `avoid` for C; `before_you_advertise` for B |
 | `tools/tracked_stats.py` | C: market-only stats, market-standard/common/rare; B: brand stats only over scoreable kinds |
 | `tools/tracked_decide.py` | gates per mode (§5); C unlock threshold 9 creatives, 3 brands |
-| `tools/render_tracked.py` | seven sections, scale/different statuses, scorecard or market standards, planned hollow dot, plan card, launch plan by mode |
-| `tools/review_tracked.py` | per-mode checks (§10) |
+| `tools/render_tracked.py` | seven sections, scale/different statuses, scorecard or market standards, planned hollow dot, plan card, 13-week plan by mode |
+| `tools/workbook_build.py` | three-tab Summary / Past Activity Calendar / 90-Day Plan workbook from the roster, report content and recommendations |
+| `tools/review_tracked.py` | per-mode checks (§10), including the three-tab workbook and 13-week plan |
 | `skills/*` | each skill reads `mode` first; `report-document` and `benchmark-synthesis` link to this file |
 
 ---

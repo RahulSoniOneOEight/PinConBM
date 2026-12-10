@@ -1,6 +1,6 @@
 {
  "name": "report-review",
- "version": "1.7.0",
+ "version": "1.8.0",
  "order": 8,
  "depends_on": [
   "report-document"
@@ -23,8 +23,10 @@
  ],
  "tools": [
   "tools/review.py",
+  "tools/review_tracked.py",
   "tools/render_report.py",
   "tools/render_html.py",
+  "tools/workbook_build.py",
   "web_fetch",
   "tools/pipeline.py",
   "tools/run_state.py",

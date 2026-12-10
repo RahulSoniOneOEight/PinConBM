@@ -5,11 +5,12 @@ from pathlib import Path
 
 import pytest
 from PIL import Image
+from openpyxl import load_workbook
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from calendar_build import build as build_calendar  # noqa: E402
 from render_tracked import build as render_tracked  # noqa: E402
+from workbook_build import build as build_workbook, safe_text  # noqa: E402
 from review_tracked import check as review_tracked  # noqa: E402
 from tracked_decide import decide  # noqa: E402
 from tracked_run import tracked_issues  # noqa: E402
@@ -270,8 +271,10 @@ def prepare(folder, mode):
                               "ongoing": False, "date_basis": "From post", "creative_ids": ["C1-1"],
                               "source_url": "https://example.com/C1-1"}]}
     (folder / "roster.json").write_text(json.dumps(roster), encoding="utf-8")
-    build_calendar(folder)
     write_synthesis_and_checks(folder, mode)
+    # Authored report content is written after synthesis/recommendations.
+    (folder / "report_content.json").touch()
+    build_workbook(folder)
     return folder
 
 
@@ -403,3 +406,76 @@ def test_tracked_pipeline_renders_and_reviews(tmp_path, mode):
         assert "scorecard" not in html.lower()
     if mode == "partial":
         assert "Before you advertise" in html
+
+
+@pytest.mark.parametrize("mode", ["benchmark", "partial", "launch"])
+def test_tracked_workbook_has_the_three_report_tabs(tmp_path, mode):
+    run = prepare(tmp_path / mode, mode)
+    book = load_workbook(run / "activity_calendar.xlsx", data_only=True)
+    assert book.sheetnames == ["Summary", "Past Activity Calendar", "90-Day Plan"]
+    summary = " ".join(str(c.value or "") for row in book["Summary"].iter_rows() for c in row)
+    calendar = " ".join(str(c.value or "") for row in book["Past Activity Calendar"].iter_rows() for c in row)
+    plan = " ".join(str(c.value or "") for row in book["90-Day Plan"].iter_rows() for c in row)
+    assert "Brand snapshot" in summary and "Category benchmark" in summary
+    assert "Focus — weekly activity" in calendar and "Monthly view" in calendar and "Creative focus" in calendar
+    assert "13-week sprint" in plan and "Creative component library" in plan and "Measurement scorecard" in plan
+    assert "Trigger watch" in plan
+    assert all(c.data_type != "f" for sh in book for row in sh for c in row)
+    assert any(str(row[0].value or "").strip() == "W13" for row in book["90-Day Plan"].iter_rows())
+
+
+def test_workbook_never_writes_untrusted_copy_as_a_formula(tmp_path):
+    assert safe_text("=HYPERLINK(\"https://bad.test\", \"click\")").startswith("'")
+    run = prepare(tmp_path / "formula", "benchmark")
+    roster = json.loads((run / "roster.json").read_text())
+    roster["activities"][0]["activity"] = "=HYPERLINK(\"https://bad.test\", \"click\")"
+    (run / "roster.json").write_text(json.dumps(roster), encoding="utf-8")
+    build_workbook(run, overwrite=True)
+    book = load_workbook(run / "activity_calendar.xlsx")
+    assert all(c.data_type != "f" for sh in book for row in sh for c in row)
+
+
+def test_tracked_review_catches_the_legacy_workbook_shape(tmp_path):
+    run = prepare(tmp_path / "wrong-workbook", "benchmark")
+    assert render_tracked(run) == []
+    book = load_workbook(run / "activity_calendar.xlsx")
+    book["Summary"].title = "Guide"
+    book.save(run / "activity_calendar.xlsx")
+    assert any("sheets are" in issue for issue in review_tracked(run))
+
+
+def test_pipeline_track_applies_saved_evidence(tmp_path):
+    from pipeline import track
+
+    run = tmp_path / "track"
+    make_run(run, "benchmark", 1)
+    brief = json.loads((run / "brief.json").read_text())
+    brief.pop("mode", None)
+    brief.pop("mode_reason", None)
+    (run / "brief.json").write_text(json.dumps(brief), encoding="utf-8")
+    track(run)
+    saved = json.loads((run / "brief.json").read_text())
+    assert saved["mode"] == "benchmark"
+    assert saved["mode_reason"]
+
+
+def test_pipeline_track_refuses_to_guess_without_evidence(tmp_path):
+    from pipeline import track
+
+    run = tmp_path / "track-missing"
+    run.mkdir()
+    (run / "brief.json").write_text(json.dumps({"brand": "X", "product": "Y"}), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="sourced brand evidence"):
+        track(run)
+
+
+def test_pipeline_render_tracked_builds_html_and_workbook(tmp_path):
+    from pipeline import render, verify
+
+    run = prepare(tmp_path / "pipeline", "benchmark")
+    render(run)
+    assert (run / "report_summary.html").is_file()
+    assert (run / "report_detailed.html").is_file()
+    assert load_workbook(run / "activity_calendar.xlsx").sheetnames == [
+        "Summary", "Past Activity Calendar", "90-Day Plan"]
+    assert verify(run) == 0

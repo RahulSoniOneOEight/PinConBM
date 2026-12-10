@@ -72,6 +72,7 @@ def test_pipeline_wiring_is_consistent():
     report = read("skills/report-document/SKILL.md")
     review = read("skills/report-review/SKILL.md")
     assert "tools/select_track.py" in intake
+    assert "pipeline.py <run> track" in intake
     assert "--apply --mode partial" in intake and "--apply --mode launch" in intake
     assert "After approval, continue" in discovery
     assert "stop before step 3" not in discovery
@@ -83,6 +84,8 @@ def test_pipeline_wiring_is_consistent():
     assert "tracked_recommendations.schema.json" in recommendation
     assert "render_tracked.py" in report
     assert "report_summary.html" in report and "report_detailed.html" in report
+    assert "workbook_build.py" in report
     assert "calendar_build.py" in report
     assert "review_tracked.py" in review
+    assert "workbook_build.py" in review
     assert "spreadsheet" in review.lower()

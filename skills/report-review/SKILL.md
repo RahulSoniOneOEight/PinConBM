@@ -1,6 +1,6 @@
 ---
 name: report-review
-description: Run tracked review checks, manual 1280/390 visual checks and calendar inspection, fix failures and record review.json before handover. Step 8.
+description: Run tracked review checks, manual 1280/390 visual checks and three-tab workbook inspection, fix failures and record review.json before handover. Step 8.
 ---
 
 # Report review
@@ -25,10 +25,17 @@ Read `brief.json` → `mode`.
    material, not ads; "Before you advertise" names what to make.
 4. **C:** no Ahead/Behind/Parity/"your ad"/brand score; every Ownable
    space and idea names a proof or a proof need; launch plan has 4–6
-   items in make-order and the first-8-weeks strip.
-5. Calendar: open `activity_calendar.xlsx` in a spreadsheet application.
-   Check source links, frozen headers, week placement and always-on
-   band. Missing activity is "not recorded", not proof of inactivity.
+   items in make-order and the 13-week sprint.
+5. Workbook: open `activity_calendar.xlsx` in a spreadsheet application.
+   It must have exactly **Summary**, **Past Activity Calendar** and
+   **90-Day Plan**. Check the executive read and brand snapshot; the
+   weekly and monthly cells with 2–3 observations plus tags; the
+   creative-focus source links; all 13 sprint weeks; the module library
+   against `recommendations.json`; the scorecard and trigger watch.
+   Counts must match `stats.json`/`roster.json`; no placeholder text.
+   If the workbook is stale, rebuild it with
+   `python tools/workbook_build.py <run> --overwrite` and re-check.
+   Missing activity is "not recorded", not proof of inactivity.
 6. Coverage: every `SKIPPED:`/`GAP:` line is in the report appendix.
    If the full roster was not collected, the calendar limitation is
    stated, never hidden.
