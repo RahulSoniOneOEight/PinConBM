@@ -29,14 +29,11 @@ blocker**: provider-side spend enforcement.
 `PINCON_PROVIDER_BUDGET_USD` are operator acknowledgements, not proof of a
 provider hard limit.
 
-**Resolution in this release:** paid execution is explicitly disabled in code
-(`PAID_EXECUTION_ENABLED = False`); `execute_paid()` refuses every call before
-any model process starts. The approval-gate code remains for a later reviewed
-provider-budget integration, but it is unreachable from the shipped release.
-
-This implementation therefore ships intake, approval gating, run-folder
-management, private report publishing and deployment assets; it does **not**
-claim a production-ready paid execution path.
+**Policy override:** the product owner approved paid execution with a **$2
+worker cap** and a single `Approved for paid run` checkbox. The release now has
+`PAID_EXECUTION_ENABLED = True` by default and `PINCON_PAID_EXECUTION=0` as a
+kill switch. The provider-side enforcement gap remains documented; the $2 cap
+is enforced by the worker, not by the model provider.
 
 ## Round 3 — PASS WITH FIXES
 
@@ -53,7 +50,7 @@ and `execute_paid()` refuses before the model subprocess.
 
 ## Final local test evidence
 
-`python -m pytest -q` — **236 passed in 35.52s** after adding the single
-`Approved for paid run` checkbox, judgment-fill path and **$2** cap. The
-deployed Coolify container was redeployed and is `running:healthy`; its
-heartbeat is `idle`.
+`python -m pytest -q` — **237 passed in 36.57s** after enabling paid execution
+by default with the single checkbox, **$2** cap and kill switch. The deployed
+Coolify container was redeployed and is `running:healthy`; its heartbeat is
+`idle`.

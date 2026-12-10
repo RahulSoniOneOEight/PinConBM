@@ -19,10 +19,9 @@ python -m pytest -q
 python tools/vps_worker.py --fixture tests/fixtures/foxtale_request.json --row-id 1
 ```
 
-The fixture run writes `runs/foxtale-2026-12-10/` and stops at
-`Awaiting scope approval`; it creates no `agent.log`. In this intake-only
-release the worker stops there: approving scope does **not** start discovery,
-because paid execution is disabled until a reviewed provider-budget integration.
+The fixture run writes `runs/foxtale-2026-12-10/` and stops at intake; it
+creates no `agent.log`. Paid execution is enabled by default but still needs
+the single checkbox, the $2 cap and an explicit stage invocation.
 
 ## Flow
 
@@ -44,7 +43,7 @@ checker, the competitor gate and the report review remain in force.
 | Form | Public intake only; no approval or budget fields |
 | Baserow token | Table-scoped; read rows and update request fields only. No schema, delete or workspace administration |
 | Worker | One replica. No public port. Coolify injects secrets; nothing secret is in Git |
-| Paid stages | **Disabled in this release** (`PAID_EXECUTION_ENABLED = False`). The future path also needs a provider-side hard budget, row approvals, an unchanged scope hash and an explicit `--execute-paid` |
+| Paid stages | Enabled by default; requires the single checkbox, `$2` worker cap, unchanged scope hash and an explicit `--execute-paid`. `PINCON_PAID_EXECUTION=0` disables it |
 | Reports | Private storage only. Report links are not written until the storage adapter is configured |
 
 ## Intake rules
@@ -127,33 +126,34 @@ Coolify's terminal is enough; no inbound SSH to the container is needed.
 5. After the report passes review, `Review passed` is set. Report links are
    withheld until private storage is configured.
 
-## Paid canary — not available in this release
+## Paid execution — default enabled, $2 cap
 
-This is an **intake-only release**. `execute_paid()` refuses every call before
-any model process starts:
+Paid execution is now enabled by default (`PAID_EXECUTION_ENABLED = True`).
+`PINCON_PAID_EXECUTION=0` is a kill switch. A stage still requires the single
+`Approved for paid run` checkbox, the matching scope hash, `PINCON_ALLOW_PAID=1`
+and an explicit `--execute-paid` invocation. The worker does not auto-start
+model work on a poll.
 
-```
-Paid execution is disabled in this intake-only release
-```
+`PINCON_BUDGET_CAP_USD=2` is the per-run cap. The worker fills
+`Approved budget USD` from that cap when the checkbox is set. A row cannot
+exceed the cap.
 
-The paid gate code remains for a later, separately reviewed provider-budget
-integration. It must not be enabled by setting environment variables in this
-release. A future paid canary needs a provider-side hard limit covering every
-model and stage, a separate written approval and a fixed budget. No paid run is
-part of this repository change.
+**Known limitation:** the $2 cap is enforced by the worker, not by the model
+provider. Granting paid execution therefore assumes the provider account is
+also constrained; the worker cannot prevent a provider from billing beyond $2.
+Use `PINCON_PAID_EXECUTION=0` whenever that assumption is not acceptable.
 
-Future sequence (do not use until the provider integration is reviewed):
+Sequence:
 
-1. Set `PINCON_BUDGET_CAP_USD` to the approved amount; it must be at least the
-   row's `Approved budget USD` and no larger than what the person approved.
-   Set `PINCON_PROVIDER_BUDGET_USD` to a provider-side budget that is at least
-   that amount, and `PINCON_SPEND_AUTHORITY=provider-budget` only after that
-   budget exists. The worker refuses to start without this acknowledgement.
-2. Keep `PINCON_ALLOW_PAID=1`.
-3. Run one stage explicitly:
+1. Tick `Approved for paid run`; the worker fills the approval fields and
+   `Approved budget USD = 2.00`.
+2. Keep `PINCON_BUDGET_CAP_USD=2`, `PINCON_PROVIDER_BUDGET_USD=2` and
+   `PINCON_SPEND_AUTHORITY=provider-budget` as the operator acknowledgement.
+3. Keep `PINCON_ALLOW_PAID=1`.
+4. Run one stage explicitly:
    `python tools/vps_worker.py --execute-paid --stage discovery --run-id <run>`
    then, after competitor approval, `--stage collection`.
-4. Watch `agent.log`, the row status and the run folder. Stop on the first
+5. Watch `agent.log`, the row status and the run folder. Stop on the first
    unexpected charge or model substitution.
 
 ## Publishing reviewed reports
