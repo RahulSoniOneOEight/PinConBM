@@ -50,7 +50,6 @@ and `execute_paid()` refuses before the model subprocess.
 
 ## Final local test evidence
 
-`python -m pytest -q` — **237 passed in 36.57s** after enabling paid execution
-by default with the single checkbox, **$2** cap and kill switch. The deployed
-Coolify container was redeployed and is `running:healthy`; its heartbeat is
-`idle`.
+`python -m pytest -q` — **241 passed in 36.29s** after adding the Notion report
+backend, single checkbox, **$2** cap and kill switch. The deployed Coolify
+container was redeployed and is `running:healthy`; its heartbeat is `idle`.

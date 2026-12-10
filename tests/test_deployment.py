@@ -76,9 +76,9 @@ def test_heartbeat_health_accepts_a_fresh_file_and_rejects_a_stale_one(tmp_path)
 
 def test_docs_name_the_report_storage_and_approval_gates():
     docs = read("docs/VPS_DEPLOYMENT.md")
-    assert "Report storage credentials are not supplied" in docs
+    assert "Notion credentials are not supplied yet" in docs
     assert "45 days" in docs
     assert "Competitors approved" in docs
     assert "--publish" in docs
-    assert "not available in this release" in docs
-    assert "provider-side hard limit" in docs
+    assert "Paid execution — default enabled, $2 cap" in docs
+    assert "provider account" in docs

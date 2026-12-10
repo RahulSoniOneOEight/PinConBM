@@ -114,8 +114,8 @@ not approval. The worker writes a resumable run folder and waits for scope,
 budget and competitor approvals before any paid stage. See
 [`docs/VPS_DEPLOYMENT.md`](docs/VPS_DEPLOYMENT.md), [`docs/QC_GPT.md`](docs/QC_GPT.md),
 `deploy/` and `tools/vps_worker.py`. Paid execution is enabled by default with a
-**$2 worker cap** and a single `Approved for paid run` checkbox; the provider-
-side budget is still an external prerequisite.
+**$2 worker cap** and a single `Approved for paid run` checkbox; reports are
+delivered to Notion through `tools/notion_store.py`.
 
 ## Run it
 

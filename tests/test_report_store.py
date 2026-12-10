@@ -119,6 +119,19 @@ def test_publish_uploads_then_writes_links(tmp_path):
     assert fields["Summary report URL"] == result["links"]["summary"]
 
 
+def test_publish_can_deliver_a_single_notion_page(tmp_path):
+    class NotionLikeStore(FakeStore):
+        def finalize(self, run, brief):
+            return "https://www.notion.so/pincon-report"
+
+    folder = run_folder(tmp_path)
+    client = FakeClient()
+    result = publish(folder, row(folder), brief(), client, NotionLikeStore(),
+                     cap_usd=50, approved_fingerprint=fingerprint(brief()), now=NOW)
+    assert set(result["links"].values()) == {"https://www.notion.so/pincon-report"}
+    assert client.updates[0][1]["Summary report URL"] == "https://www.notion.so/pincon-report"
+
+
 def test_publish_is_blocked_without_review_passed(tmp_path):
     folder = run_folder(tmp_path)
     store, client = FakeStore(), FakeClient()

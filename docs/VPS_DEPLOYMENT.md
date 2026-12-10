@@ -156,21 +156,33 @@ Sequence:
 5. Watch `agent.log`, the row status and the run folder. Stop on the first
    unexpected charge or model substitution.
 
-## Publishing reviewed reports
+## Publishing reviewed reports to Notion
 
-After a person reviews the exact outputs, copies `Report hash` into
-`Approved report hash`, sets `Review passed`, and the run has `review.json`,
-`report_summary.html`, `report_detailed.html` and `activity_calendar.xlsx`:
+Notion is the preferred report destination. Set:
+
+```text
+PINCON_REPORT_STORAGE=notion
+NOTION_TOKEN=...
+NOTION_PARENT_PAGE_ID=...
+```
+
+The parent page must be shared with the Notion integration. After a person
+reviews the exact outputs, copies `Report hash` into `Approved report hash`,
+sets `Review passed`, and the run has `review.json`, `report_summary.html`,
+`report_detailed.html` and `activity_calendar.xlsx`:
 
 ```
 python tools/vps_worker.py --publish --run-id <run>
 ```
 
-The publish gate requires scope, budget and competitor approvals to still be
-valid. The files are uploaded first; only if every upload succeeds are the three
-links, `Status = Completed` and `Current stage = completed` written back. If the
-Baserow write fails, the error names the uploaded run so a retry does not lose
-the reports.
+`tools/notion_store.py` uploads each file to Notion (20 MB limit), creates a
+page with the authored summary blocks, attaches the three files, and returns
+the page URL. All three Baserow report URL fields point to the same Notion
+page. The publish gate requires scope, budget and competitor approvals to still
+be valid.
+
+`local` and optional `s3` backends remain available but are not used when
+`PINCON_REPORT_STORAGE=notion`.
 
 ## Backups and recovery
 
@@ -184,10 +196,9 @@ the reports.
 
 ## Known gaps before a full production run
 
-- **Report storage credentials are not supplied.** `tools/report_store.py`
-  writes links only after review; choose `local` behind an authenticated proxy
-  or configure `PINCON_REPORT_STORAGE=s3` with bucket credentials. Nothing is
-  published by default.
+- **Notion credentials are not supplied yet.** Create an internal integration,
+  share the parent page with it, and set `NOTION_TOKEN` plus
+  `NOTION_PARENT_PAGE_ID`. Without those, publishing is blocked.
 - **Competitor approval UI is manual.** The worker stops, but a person still
   edits the row and re-runs the stage.
 - **One browser per worker** requires Chromium in the image and `--no-sandbox`
