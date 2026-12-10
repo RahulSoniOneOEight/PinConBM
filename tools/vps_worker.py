@@ -309,14 +309,35 @@ class RequestWorker:
             "budget_cap_usd": self.cap_usd,
         })
 
+        fill_fields = (self._judgment_fill(row, brief)
+                       if _truth(value(row, "Approved for paid run")) else {})
+        if _truth(value(row, "Approved for paid run")):
+            if self.cap_usd <= 0:
+                result["blockers"].append(
+                    "Approved for paid run is set, but the worker budget cap is zero")
+            else:
+                derived = {}
+                if not text(value(row, "Approved scope hash")):
+                    derived["Approved scope hash"] = current_fingerprint
+                if not _truth(value(row, "Scope approved")):
+                    derived["Scope approved"] = True
+                if not _truth(value(row, "Budget approved")):
+                    derived["Budget approved"] = True
+                if not text(value(row, "Approved budget USD")):
+                    derived["Approved budget USD"] = self.cap_usd
+                if not text(value(row, "Approval by")):
+                    derived["Approval by"] = "Approved for paid run checkbox"
+                if not text(value(row, "Approval date")):
+                    derived["Approval date"] = now_iso()
+                approval_row.update(derived)
+                fill_fields.update(derived)
+
         assessment = assess(approval_row, brief, self.cap_usd,
-                            approved_fingerprint=text(value(row, "Approved scope hash")) or None)
+                            approved_fingerprint=text(value(approval_row, "Approved scope hash")) or None)
         if not competitor_hash and _truth(value(row, "Competitors approved")):
             assessment["gates"]["collection"]["allowed"] = False
             assessment["gates"]["collection"]["issues"].append(
                 "Competitors approved is set but competitors.json is missing; run discovery first")
-        fill_fields = (self._judgment_fill(row, brief)
-                       if _truth(value(row, "Approved for paid run")) else {})
 
         if result["blockers"]:
             status, stage = STATUS_CLARIFY, "intake-blocked"

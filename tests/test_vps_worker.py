@@ -250,6 +250,21 @@ def test_paid_run_approval_fills_missing_structural_fields(tmp_path):
     assert result["status"] == "Approved for scope"
 
 
+def test_one_checkbox_fills_scope_budget_and_two_dollar_cap(tmp_path):
+    client = FakeClient([row()])
+    queue = worker(tmp_path, client, cap=2)
+    value = row()
+    value["Approved for paid run"] = True
+    result = queue.process_row(value)
+    fields = client.updates[0][1]
+    assert fields["Scope approved"] is True
+    assert fields["Budget approved"] is True
+    assert fields["Approved budget USD"] == 2
+    assert fields["Approved scope hash"] == result["assessment"]["scope_fingerprint"]
+    assert fields["Approval by"] == "Approved for paid run checkbox"
+    assert result["status"] == "Approved for scope"
+
+
 def test_competitor_approval_without_the_saved_list_is_not_enough(tmp_path):
     client = FakeClient([row()])
     queue = worker(tmp_path, client, cap=50)
@@ -274,8 +289,9 @@ def test_a_zero_worker_cap_blocks_even_a_fully_approved_row(tmp_path):
     client = FakeClient([row()])
     queue = worker(tmp_path, client, cap=0)
     queue.process_row(row())
-    result = queue.process_row(approved(Competitors_approved=True))
-    assert result["status"] == "Awaiting scope approval"
+    result = queue.process_row(approved(**{"Competitors approved": True}))
+    assert result["status"] == "Needs clarification"
+    assert any("budget cap is zero" in item for item in result["blockers"])
     assert result["assessment"]["spend_permitted"] is False
 
 
