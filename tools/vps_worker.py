@@ -49,7 +49,9 @@ from approval import (ApprovalError, _truth, artifact_fingerprint, assess, budge
 from baserow_client import BaserowClient, BaserowError, from_environment  # noqa: E402
 from intake import brief_errors, build, text, value  # noqa: E402
 
-TERMINAL_STATUSES = {"Completed", "Failed", "Running"}
+# Running is a claim, not a terminal outcome: a killed worker leaves the row in
+# Running with no active stage, so treating it as terminal strands the run.
+TERMINAL_STATUSES = {"Completed", "Failed"}
 STATUS_CLARIFY = "Needs clarification"
 STATUS_AWAITING_SCOPE = "Awaiting scope approval"
 STATUS_AWAITING_COMPETITORS = "Awaiting competitor approval"
@@ -491,6 +493,20 @@ class RequestWorker:
         return self.process_row(row, row_id=row_id or text(value(row, "id")) or "fixture",
                                 overrides=overrides)
 
+    def _pollable(self, row: Mapping[str, Any]) -> bool:
+        """Skip finished rows and rows another worker is actively running.
+
+        A row left in Running with no active stage is stale (the worker was
+        killed), so it must be polled again instead of being stranded.
+        """
+        status = text(value(row, "Status"))
+        if status in TERMINAL_STATUSES:
+            return False
+        if status == "Running":
+            entry = self.state.get(str(value(row, "id"))) or {}
+            return not entry.get("active_stage")
+        return True
+
     def poll(self, *, limit: int = 20, row_id: str | None = None,
              overrides: Mapping[str, Any] | None = None) -> list[dict]:
         if self.client is None:
@@ -502,8 +518,7 @@ class RequestWorker:
             while True:
                 data = self.client.list_rows(page=page, size=100)
                 batch = data.get("results", [])
-                rows.extend(row for row in batch
-                            if text(value(row, "Status")) not in TERMINAL_STATUSES)
+                rows.extend(row for row in batch if self._pollable(row))
                 if not data.get("next") or not batch:
                     break
                 page += 1

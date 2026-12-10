@@ -170,6 +170,24 @@ def test_a_second_worker_cannot_claim_the_same_queue(tmp_path):
     assert "another worker" in str(exc.value)
 
 
+def test_a_running_row_without_an_active_stage_is_polled_again(tmp_path):
+    value = row()
+    value["Status"] = "Running"
+    client = FakeClient([value])
+    queue = worker(tmp_path, client, cap=0)
+    results = queue.poll()
+    assert len(results) == 1
+    assert results[0]["run_id"]
+
+
+def test_completed_rows_are_not_polled_again(tmp_path):
+    value = row()
+    value["Status"] = "Completed"
+    client = FakeClient([value])
+    queue = worker(tmp_path, client, cap=0)
+    assert queue.poll() == []
+
+
 def test_fixture_run_writes_a_resumable_folder_and_waits_for_scope(tmp_path):
     result = worker(tmp_path).process_fixture(FIXTURE, row_id="1", overrides={})
     folder = Path(result["folder"])
@@ -727,11 +745,13 @@ def test_poll_reaches_a_row_after_five_full_pages(tmp_path, monkeypatch):
     assert "601" in {item["row_id"] for item in processed}
 
 
-def test_poll_skips_a_running_row(tmp_path):
+def test_poll_skips_a_running_row_owned_by_this_worker(tmp_path):
     running = row()
     running["Status"] = "Running"
     client = FakeClient([running])
     queue = worker(tmp_path, client, cap=50)
+    queue.state.put("1", {"row_id": "1", "active_stage": "collection",
+                          "stage": "running-collection"})
     assert queue.poll(limit=10) == []
     assert client.updates == []
 
