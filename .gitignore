@@ -5,6 +5,9 @@ auth.json
 # run outputs: they contain other brands' creatives
 runs/*/
 
+# private VPS queue ledger and heartbeat
+.worker-state/
+
 # creative registry database and exports contain third-party analysis
 registry/
 

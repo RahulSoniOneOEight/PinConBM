@@ -63,7 +63,7 @@ To find level 1 and 2 creatives, search before browsing the whole account: Ad Li
 Per competitor in a tracked run use the track minimum from
 `REPORT_TRACKS.md` §4: **1–3** (benchmark), **2–4** (partial) or **3–5**
 (launch). For a legacy brief without `mode`, use
-`creatives_per_competitor` (5 by default). Within that number:
+`creatives_per_competitor` (3 by default). Within that number:
 - **2 paid ads.** Rank active ads by days running (from "Started running on"), longest first; break ties by the number of versions ("This ad has N versions"). Ads that run 30+ days or have several versions are the ones the brand keeps paying for. Skip near-duplicates of an ad already picked.
 - **2 organic posts.** Within the time window, highest views (videos) or likes (posts) first.
 - **1 free pick** that adds a format or placement not yet covered.

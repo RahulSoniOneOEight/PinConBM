@@ -1,0 +1,68 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "deepseek/deepseek-flash",
+  "mcp": {
+    "servers": {
+      "browser1": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@playwright/mcp@0.0.86",
+          "--isolated",
+          "--headless",
+          "--no-sandbox",
+          "--executable-path",
+          "/usr/bin/chromium",
+          "--storage-state",
+          "auth.json"
+        ]
+      },
+      "browser2": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@playwright/mcp@0.0.86",
+          "--isolated",
+          "--headless",
+          "--no-sandbox",
+          "--executable-path",
+          "/usr/bin/chromium",
+          "--storage-state",
+          "auth.json"
+        ]
+      },
+      "browser3": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@playwright/mcp@0.0.86",
+          "--isolated",
+          "--headless",
+          "--no-sandbox",
+          "--executable-path",
+          "/usr/bin/chromium",
+          "--storage-state",
+          "auth.json"
+        ]
+      },
+      "browser4": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@playwright/mcp@0.0.86",
+          "--isolated",
+          "--headless",
+          "--no-sandbox",
+          "--executable-path",
+          "/usr/bin/chromium",
+          "--storage-state",
+          "auth.json"
+        ]
+      }
+    }
+  }
+}

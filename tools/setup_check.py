@@ -21,7 +21,8 @@ CODEGEN = ("npx.cmd" if os.name == "nt" else "npx") + \
     " -y playwright@latest codegen --channel chrome --save-storage=auth.json https://www.instagram.com"
 PACKAGES = {"jsonschema": "jsonschema", "requests": "requests", "youtube_transcript_api": "youtube-transcript-api",
             "yt_dlp": "yt-dlp", "numpy": "numpy", "cv2": "opencv-python-headless", "rapidocr": "rapidocr",
-            "onnxruntime": "onnxruntime", "scenedetect": "scenedetect", "jinja2": "jinja2", "PIL": "Pillow"}
+            "onnxruntime": "onnxruntime", "scenedetect": "scenedetect", "jinja2": "jinja2", "PIL": "Pillow",
+            "boto3": "boto3"}
 
 results = []  # (status, item, detail, fix)
 

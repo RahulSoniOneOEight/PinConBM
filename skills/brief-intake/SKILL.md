@@ -52,8 +52,8 @@ before creating a new brief. A new brief **must** record a mode; absence of
    - `market`: "India"
    - `platforms`: ["Instagram", "Facebook", "YouTube"]
    - `time_window_days`: 90
-   - `creatives_per_competitor`: 5
-    - `brand_creatives`: 5 **only for legacy**. For a new launch, set 0;
+   - `creatives_per_competitor`: 3
+   - `brand_creatives`: 3 **only for legacy**. For a new launch, set 0;
       partial has no mandatory C0 quota. Never treat a pack/logo as an ad.
    - `competitors_given`: [] (step 2 will find them)
    - `brand_links`: [] (step 2 will find them)
@@ -82,7 +82,7 @@ selected `mode`/`mode_reason` (and, for partial/launch, the plan fields):
 ```json
 {"brand": "Mamaearth", "product": "Vitamin C face wash", "product_type": "face wash", "product_scope": "model", "brand_links": [],
  "competitors_given": [], "market": "India", "platforms": ["Instagram", "Facebook", "YouTube"],
- "time_window_days": 90, "creatives_per_competitor": 5, "brand_creatives": 5, "notes": "",
+ "time_window_days": 90, "creatives_per_competitor": 3, "brand_creatives": 3, "notes": "",
  "pipeline_version": 2, "destination_type": "product_page",
  "landing_url": "https://example.com/products/vitamin-c-face-wash",
  "brand_positioning": "", "campaign_goal": "", "target_audience": "", "must_keep_assets": [],

@@ -107,6 +107,15 @@ During a run keep the computer awake and plugged in. If a run stops (sleep, usag
 
 The Meta Ad Library is read on its website: the official API does not return commercial ads shown only in India.
 
+## VPS request queue (PinakaContent)
+
+The public Baserow form feeds a private queue worker; a submission is intake,
+not approval. The worker writes a resumable run folder and waits for scope,
+budget and competitor approvals before any paid stage. See
+[`docs/VPS_DEPLOYMENT.md`](docs/VPS_DEPLOYMENT.md), [`docs/QC_GPT.md`](docs/QC_GPT.md),
+`deploy/` and `tools/vps_worker.py`. Paid execution remains disabled until a
+provider-side hard budget exists; the worker cannot enforce provider billing.
+
 ## Run it
 
 Ask: **"Run the content benchmark for <brand>, <product>."** Optional: competitors, market, platforms, time window, creatives per competitor, brand creatives.

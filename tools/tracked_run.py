@@ -36,7 +36,7 @@ def expected_brand_count(run, brief):
     mode = brief.get("mode")
     if mode == "launch" or mode == "partial":
         return 0
-    return int(brief.get("brand_creatives") or 5)
+    return int(brief.get("brand_creatives") or 3)
 
 
 def scoreable(creative):

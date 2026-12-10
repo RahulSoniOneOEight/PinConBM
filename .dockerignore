@@ -1,0 +1,15 @@
+.git
+.gitignore
+.env
+auth.json
+runs/
+.worker-state/
+.pytest_cache/
+.playwright-mcp/
+.claude/
+.mcp.json
+.claude/
+tools/models/
+__pycache__/
+*.pyc
+evaluation/results/
