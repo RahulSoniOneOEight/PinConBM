@@ -53,6 +53,7 @@ and `execute_paid()` refuses before the model subprocess.
 
 ## Final local test evidence
 
-`python -m pytest -q` — **234 passed in 34.14s** after adding the human
-`Approved for paid run` gate and judgment-fill path. The deployed Coolify
-container was redeployed and is `running:healthy`; its heartbeat is `idle`.
+`python -m pytest -q` — **236 passed in 35.52s** after adding the single
+`Approved for paid run` checkbox, judgment-fill path and **$2** cap. The
+deployed Coolify container was redeployed and is `running:healthy`; its
+heartbeat is `idle`.

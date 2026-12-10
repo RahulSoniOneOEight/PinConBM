@@ -112,14 +112,13 @@ Coolify's terminal is enough; no inbound SSH to the container is needed.
 
 1. Worker writes `brief.json`, `intake.json` and `approval_request.md`, then sets
    `Status = Awaiting scope approval`.
-2. A person reviews the scope, copies `Scope hash` into
-   `Approved scope hash`, and sets `Scope approved`, `Budget approved`,
-   `Approved for paid run`, `Approved budget USD`, `Approval by` and
-   `Approval date`. The paid-run checkbox is the single human run
-   authorization; when it is set, the worker fills missing structural fields
-   (market, product scope, platforms, 45-day window, 3 creatives) from the
-   recorded judgement. It does not invent strategy fields.
-3. The approved hash must match the brief the worker wrote. If any scope field
+2. A person reviews the row and ticks **`Approved for paid run`**. That is the
+   single human approval. The worker fills `Scope approved`, `Budget approved`,
+   `Approved budget USD` (the **$2 worker cap**), `Approval by`,
+   `Approval date` and `Approved scope hash`, plus missing structural fields
+   (market, product scope, platforms, 45-day window, 3 creatives). It does not
+   invent strategy fields.
+3. The recorded hash must match the brief the worker wrote. If any scope field
    changes, the worker writes a new `Scope hash`; the old approval no longer
    matches and the worker asks again.
 4. After discovery, the worker writes `Competitor list hash`. A person reviews
