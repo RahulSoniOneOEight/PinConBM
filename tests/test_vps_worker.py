@@ -325,9 +325,14 @@ def test_a_changed_scope_requires_a_new_approval(tmp_path):
     assert any("form scope changed" in issue for issue in result["blockers"])
 
 
-def test_paid_execution_is_disabled_in_the_release(tmp_path):
+def test_paid_execution_is_enabled_by_default():
+    assert vps_worker.PAID_EXECUTION_ENABLED is True
+
+
+def test_paid_execution_can_be_disabled_with_the_kill_switch(tmp_path, monkeypatch):
     client = FakeClient([row()])
-    queue = worker(tmp_path, client, cap=50, allow_paid=True)
+    queue = worker(tmp_path, client, cap=2, allow_paid=True)
+    monkeypatch.setattr(vps_worker, "PAID_EXECUTION_ENABLED", False)
     with pytest.raises(ApprovalError) as exc:
         queue.execute_paid("discovery", "foxtale-2026-12-10", row=approved())
     assert "intake-only release" in str(exc.value)

@@ -55,9 +55,10 @@ STATUS_READY = "Ready for paid work"
 STATE_VERSION = 1
 RUN_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,80}$")
 
-# This release is intake-only. The paid path is kept for a later, separately
-# reviewed provider-budget integration, but it cannot be reached here.
-PAID_EXECUTION_ENABLED = False
+# Paid execution is enabled by default. The worker still enforces the $2 cap,
+# human approval and an explicit --execute-paid stage invocation.
+PAID_EXECUTION_ENABLED = os.environ.get("PINCON_PAID_EXECUTION", "1").lower() not in (
+    "0", "false", "no")
 
 
 class WorkerError(RuntimeError):
