@@ -53,5 +53,6 @@ and `execute_paid()` refuses before the model subprocess.
 
 ## Final local test evidence
 
-`python -m pytest -q` — **232 passed in 36.94s** after hard-disabling paid
-execution, removing the page cap, and fixing canonical platform values.
+`python -m pytest -q` — **234 passed in 34.14s** after adding the human
+`Approved for paid run` gate and judgment-fill path. The deployed Coolify
+container was redeployed and is `running:healthy`; its heartbeat is `idle`.
