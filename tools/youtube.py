@@ -40,9 +40,15 @@ def channel(ref):
         data = get("channels", part="contentDetails", id=m.group(1))
     else:
         handle = re.search(r"@([\w.-]+)", ref)
-        if not handle:
+        legacy = re.search(r"/(?:c|user)/([\w.-]+)", ref)
+        if handle:
+            data = get("channels", part="contentDetails", forHandle="@" + handle.group(1))
+        elif legacy and "/user/" in ref:
+            data = get("channels", part="contentDetails", forUsername=legacy.group(1))
+        elif legacy:
+            data = get("channels", part="contentDetails", forHandle="@" + legacy.group(1))
+        else:
             sys.exit(f"channel not found: {ref} (use a channel URL, @handle or UC… id)")
-        data = get("channels", part="contentDetails", forHandle="@" + handle.group(1))
     items = data.get("items")
     if not items:
         sys.exit(f"channel not found: {ref}")
