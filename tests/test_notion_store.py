@@ -8,7 +8,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from notion_store import NotionError, NotionStore  # noqa: E402
+from notion_store import NotionError, NotionStore, create_link_page  # noqa: E402
 
 
 class Response:
@@ -76,6 +76,22 @@ def test_notion_store_uploads_three_files_and_creates_a_page(tmp_path):
     assert body["parent"] == {"page_id": "parent-page"}
     assert "Foxtale" in body["properties"]["title"]["title"][0]["text"]["content"]
     assert len([b for b in body["children"] if b["type"] == "file"]) == 3
+
+
+def test_notion_link_page_contains_pages_links():
+    session = FakeSession()
+    url = create_link_page(
+        "token", "parent", "Foxtale report",
+        {"summary": "https://pages/summary", "detailed": "https://pages/detailed",
+         "calendar": "https://pages/calendar"}, session=session)
+    assert url == "https://www.notion.so/page-1"
+    body = session.calls[-1][1]["json"]
+    links = [item["text"].get("link", {}).get("url")
+             for block in body["children"]
+             for item in block.get("paragraph", {}).get("rich_text", [])]
+    assert "https://pages/summary" in links
+    assert "https://pages/detailed" in links
+    assert "https://pages/calendar" in links
 
 
 def test_notion_store_requires_token_and_parent():

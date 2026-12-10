@@ -187,6 +187,58 @@ class NotionStore:
         return str(url)
 
 
+def create_link_page(token: str, parent_page_id: str, title: str,
+                     links: Mapping[str, str],
+                     session: Any | None = None) -> str:
+    """Create a Notion cover page whose content links to rendered report URLs."""
+    if not token or not parent_page_id:
+        raise NotionError("NOTION_TOKEN and NOTION_PARENT_PAGE_ID are required")
+    session = session or requests.Session()
+    children: list[dict] = [
+        _paragraph("Rendered reports are hosted on the private report site. "
+                   "Open a link below:"),
+    ]
+    labels = (
+        ("summary", "Open summary report"),
+        ("detailed", "Open detailed report"),
+        ("calendar", "Download activity calendar"),
+    )
+    for key, label in labels:
+        url = (links or {}).get(key)
+        if not url:
+            continue
+        children.append({
+            "object": "block", "type": "paragraph",
+            "paragraph": {"rich_text": [{
+                "type": "text",
+                "text": {"content": label, "link": {"url": url}},
+            }]},
+        })
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Notion-Version": NOTION_VERSION,
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+    }
+    response = session.post(
+        f"{NOTION_API}/pages", headers=headers,
+        json={
+            "parent": {"page_id": parent_page_id},
+            "properties": {"title": {"title": _rich_text(title)}},
+            "children": children,
+        },
+        timeout=60)
+    try:
+        response.raise_for_status()
+    except Exception as exc:
+        raise NotionError(f"create link page failed: {exc} {getattr(response, 'text', '')[:400]}") from exc
+    payload = response.json()
+    url = payload.get("url")
+    if not url:
+        raise NotionError("Notion did not return a page URL")
+    return str(url)
+
+
 def store_from_environment(environment: Mapping[str, str] | None = None) -> NotionStore:
     source = environment if environment is not None else os.environ
     return NotionStore(

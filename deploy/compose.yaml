@@ -17,7 +17,11 @@ services:
       PINCON_SPEND_AUTHORITY: ${PINCON_SPEND_AUTHORITY:-}
       PINCON_PROVIDER_BUDGET_USD: ${PINCON_PROVIDER_BUDGET_USD:-0}
       PINCON_OPENCODE_MODEL: ${PINCON_OPENCODE_MODEL:-deepseek/deepseek-flash}
-      PINCON_REPORT_STORAGE: ${PINCON_REPORT_STORAGE:-notion}
+      PINCON_REPORT_STORAGE: ${PINCON_REPORT_STORAGE:-pages_notion}
+      PAGES_TOKEN: ${PAGES_TOKEN:-}
+      PAGES_REPO: ${PAGES_REPO:-pinakacom/pinaka-content-reports}
+      PAGES_BASE_URL: ${PAGES_BASE_URL:-https://pinakacom.github.io/pinaka-content-reports}
+      PAGES_BRANCH: ${PAGES_BRANCH:-main}
       NOTION_TOKEN: ${NOTION_TOKEN:-}
       NOTION_PARENT_PAGE_ID: ${NOTION_PARENT_PAGE_ID:-}
       PINCON_REPORT_DIR: ${PINCON_REPORT_DIR:-/app/reports}

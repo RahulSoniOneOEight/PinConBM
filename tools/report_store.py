@@ -129,6 +129,12 @@ def store_from_environment(environment: Mapping[str, str] | None = None) -> Stor
     if backend == "notion":
         from notion_store import store_from_environment as notion_store_from_environment
         return notion_store_from_environment(source)
+    if backend == "pages":
+        from pages_store import store_from_environment as pages_store_from_environment
+        return pages_store_from_environment(source)
+    if backend == "pages_notion":
+        from pages_notion_store import store_from_environment as pages_notion_from_environment
+        return pages_notion_from_environment(source)
     raise ReportStoreError(f"Unknown PINCON_REPORT_STORAGE {backend!r}")
 
 
@@ -236,8 +242,11 @@ def publish(run: Path, row: Mapping[str, Any], brief: Mapping[str, Any], client:
             links[label] = store.put(run / filename, key, content_type)
         finalize = getattr(store, "finalize", None)
         if callable(finalize):
-            page_url = finalize(run, brief)
-            links = {label: page_url for label in REPORT_FILES}
+            final = finalize(run, brief)
+            if isinstance(final, Mapping):
+                links.update({label: final[label] for label in REPORT_FILES if label in final})
+            else:
+                links = {label: final for label in REPORT_FILES}
         receipt_path.write_text(json.dumps({
             "version": 1, "run_id": run.name, "hashes": hashes, "links": links,
             "uploaded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),

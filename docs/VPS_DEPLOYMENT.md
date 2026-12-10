@@ -156,33 +156,36 @@ Sequence:
 5. Watch `agent.log`, the row status and the run folder. Stop on the first
    unexpected charge or model substitution.
 
-## Publishing reviewed reports to Notion
+## Publishing reports to GitHub Pages + Notion
 
-Notion is the preferred report destination. Set:
+Rendered HTML and the calendar are published to the **dedicated public report
+repository**; Notion gets a private cover page linking to them.
 
 ```text
-PINCON_REPORT_STORAGE=notion
+PINCON_REPORT_STORAGE=pages_notion
+PAGES_TOKEN=...
+PAGES_REPO=pinakacom/pinaka-content-reports
+PAGES_BASE_URL=https://pinakacom.github.io/pinaka-content-reports
+PAGES_BRANCH=main
 NOTION_TOKEN=...
 NOTION_PARENT_PAGE_ID=...
 ```
 
-The parent page must be shared with the Notion integration. After a person
-reviews the exact outputs, copies `Report hash` into `Approved report hash`,
-sets `Review passed`, and the run has `review.json`, `report_summary.html`,
-`report_detailed.html` and `activity_calendar.xlsx`:
+The report repository is public, so the Pages URLs are public. The Notion parent
+page must be shared with the Notion integration. After review and
+`Review passed`, run:
 
 ```
 python tools/vps_worker.py --publish --run-id <run>
 ```
 
-`tools/notion_store.py` uploads each file to Notion (20 MB limit), creates a
-page with the authored summary blocks, attaches the three files, and returns
-the page URL. All three Baserow report URL fields point to the same Notion
-page. The publish gate requires scope, budget and competitor approvals to still
-be valid.
+`tools/pages_store.py` commits only `reports/<run>/` files to the report repo;
+`tools/pages_notion_store.py` creates the Notion link page. Baserow stores the
+Notion page URL in `Summary report URL`, the detailed Pages URL in
+`Detailed report URL`, and the calendar Pages URL in `Calendar URL`.
 
-`local` and optional `s3` backends remain available but are not used when
-`PINCON_REPORT_STORAGE=notion`.
+`notion`, `local` and optional `s3` backends remain available but are not used
+when `PINCON_REPORT_STORAGE=pages_notion`.
 
 ## Backups and recovery
 
@@ -198,7 +201,9 @@ be valid.
 
 - **Notion credentials are not supplied yet.** Create an internal integration,
   share the parent page with it, and set `NOTION_TOKEN` plus
-  `NOTION_PARENT_PAGE_ID`. Without those, publishing is blocked.
+  `NOTION_PARENT_PAGE_ID`. Without those, link-page publishing is blocked.
+- **GitHub Pages is public.** The dedicated report repository is public; do not
+  use it for confidential reports without an access-controlled proxy.
 - **Competitor approval UI is manual.** The worker stops, but a person still
   edits the row and re-runs the stage.
 - **One browser per worker** requires Chromium in the image and `--no-sandbox`
