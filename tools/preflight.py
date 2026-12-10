@@ -7,6 +7,7 @@ prints credentials. Run tools/setup_check.py separately for machine/login checks
 """
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -157,6 +158,7 @@ if __name__ == "__main__":
     parser.add_argument("run", type=Path)
     parser.add_argument("--stage", choices=("collection", "analysis"), default="collection")
     parser.add_argument("--acknowledge-unpriced", action="store_true",
+                        default=os.environ.get("PINCON_ACKNOWLEDGE_UNPRICED") == "1",
                         help="Proceed after disclosing that OpenCode cannot price the checker")
     args = parser.parse_args()
     problems, notices = preflight(args.run, args.stage,

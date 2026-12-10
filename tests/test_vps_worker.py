@@ -11,7 +11,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import vps_worker  # noqa: E402
-from approval import ApprovalError, artifact_fingerprint, fingerprint  # noqa: E402
+from approval import ApprovalError, artifact_fingerprint, fingerprint, form_fingerprint  # noqa: E402
 from intake import brief_errors, build  # noqa: E402
 from vps_worker import RequestWorker  # noqa: E402
 
@@ -366,6 +366,38 @@ def test_a_changed_scope_requires_a_new_approval(tmp_path):
     result = queue.process_row(changed)
     assert result["status"] == "Needs clarification"
     assert any("form scope changed" in issue for issue in result["blockers"])
+
+
+def test_authored_strategy_does_not_look_like_a_form_scope_change(tmp_path):
+    client = FakeClient([row()])
+    queue = worker(tmp_path, client, cap=2)
+    first = queue.process_row(approved(**{"Approved budget USD": 2}))
+    brief_path = queue.runs_dir / first["run_id"] / "brief.json"
+    brief = json.loads(brief_path.read_text(encoding="utf-8"))
+    form_before = form_fingerprint(brief)
+    brief.update({
+        "positioning": {
+            "alternative": "Other skincare brands",
+            "category": "Indian D2C skincare",
+            "unique_attribute": "Ingredient-led masks",
+            "value": "Visible glow",
+            "best_fit_customer": "Indian buyers aged 18-34",
+        },
+        "jobs": ["Clear tan before an event"],
+        "entry_points": ["Before a wedding"],
+        "insight": "Buyers want fast visible results without harsh treatment.",
+    })
+    brief_path.write_text(json.dumps(brief), encoding="utf-8")
+    assert form_fingerprint(brief) == form_before
+    scope_after = fingerprint(brief)
+    client.rows["1"] = approved(**{
+        "Approved budget USD": 2,
+        "Approved scope hash": scope_after,
+        "Scope hash": scope_after,
+    })
+    result = queue.process_row(client.rows["1"])
+    assert not any("form scope changed" in issue for issue in result["blockers"])
+    assert result["status"] == "Approved for paid run"
 
 
 def test_paid_execution_is_enabled_by_default():

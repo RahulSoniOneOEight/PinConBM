@@ -182,6 +182,10 @@ model work on a poll.
 `Approved budget USD` from that cap when the checkbox is set. A row cannot
 exceed the cap.
 
+`PINCON_ACKNOWLEDGE_UNPRICED=1` lets preflight proceed when the checker model
+has no OpenCode price metadata. It does not raise the cap; inspect the provider
+bill and the model policy first.
+
 **Known limitation:** the $2 cap is enforced by the worker, not by the model
 provider. Granting paid execution therefore assumes the provider account is
 also constrained; the worker cannot prevent a provider from billing beyond $2.

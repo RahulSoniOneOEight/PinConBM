@@ -48,6 +48,14 @@ SCOPE_FIELDS = (
     "insight",
 )
 
+# The form cannot supply the structured strategy fields. They change the
+# approval hash, but they must not look like a changed form scope when the
+# agent adds them to an existing run.
+FORM_SCOPE_FIELDS = tuple(
+    name for name in SCOPE_FIELDS
+    if name not in ("positioning", "jobs", "entry_points", "insight")
+)
+
 
 class ApprovalError(ValueError):
     """An approval or budget is missing, stale or too large."""
@@ -57,6 +65,17 @@ def fingerprint(brief: Mapping[str, Any]) -> str:
     """Hash every field a person approves as scope; changing any invalidates approval."""
     scope = {"_scope_version": APPROVAL_SCOPE_VERSION}
     scope.update({name: brief.get(name) for name in SCOPE_FIELDS})
+    return artifact_fingerprint(scope)
+
+
+def form_fingerprint(brief: Mapping[str, Any]) -> str:
+    """Hash only the scope the intake form can control.
+
+    Structured strategy fields are authored after intake; they still belong to
+    the approval hash, but must not trigger the "form scope changed" guard.
+    """
+    scope = {"_form_scope_version": 1}
+    scope.update({name: brief.get(name) for name in FORM_SCOPE_FIELDS})
     return artifact_fingerprint(scope)
 
 

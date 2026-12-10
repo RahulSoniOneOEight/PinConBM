@@ -45,7 +45,7 @@ from typing import Any, Mapping
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from approval import (ApprovalError, _truth, artifact_fingerprint, assess, budget_cap,  # noqa: E402
-                      fingerprint)
+                      fingerprint, form_fingerprint)
 from baserow_client import BaserowClient, BaserowError, from_environment  # noqa: E402
 from intake import brief_errors, build, text, value  # noqa: E402
 
@@ -269,10 +269,10 @@ class RequestWorker:
         run_id = folder.name
         brief_path = folder / "brief.json"
         existing_brief = read_json(brief_path) if brief_path.is_file() else None
-        current_fingerprint = fingerprint(result["brief"])
+        form_current = form_fingerprint(result["brief"])
         if existing_brief is not None:
-            saved_fingerprint = fingerprint(existing_brief)
-            if saved_fingerprint != current_fingerprint:
+            saved_form = form_fingerprint(existing_brief)
+            if saved_form != form_current:
                 result["blockers"].append(
                     "The form scope changed after intake; do not overwrite the authored run. "
                     "Restore the original scope or deliberately start a new run")
@@ -281,6 +281,7 @@ class RequestWorker:
                 brief = existing_brief
         else:
             brief = result["brief"]
+        scope_fingerprint = fingerprint(brief)
 
         request_snapshot = {str(key): item for key, item in row.items()}
         request_snapshot["row_id"] = row_id
@@ -313,7 +314,8 @@ class RequestWorker:
             "assumptions": result["assumptions"],
             "contact": result["contact"],
             "source": result["source"],
-            "scope_fingerprint": current_fingerprint,
+            "scope_fingerprint": scope_fingerprint,
+            "form_fingerprint": form_current,
             "competitor_hash": competitor_hash,
             "budget_cap_usd": self.cap_usd,
         })
@@ -327,7 +329,7 @@ class RequestWorker:
             else:
                 derived = {}
                 if not text(value(row, "Approved scope hash")):
-                    derived["Approved scope hash"] = current_fingerprint
+                    derived["Approved scope hash"] = scope_fingerprint
                 if not _truth(value(row, "Scope approved")):
                     derived["Scope approved"] = True
                 if not _truth(value(row, "Budget approved")):
@@ -366,8 +368,9 @@ class RequestWorker:
             **prior,
             "row_id": row_id,
             "run_id": run_id,
-            "scope_fingerprint": current_fingerprint,
-            "intake_fingerprint": current_fingerprint,
+            "scope_fingerprint": scope_fingerprint,
+            "intake_fingerprint": form_current,
+            "form_fingerprint": form_current,
             "competitor_hash": competitor_hash,
             "report_hash": report_hash,
             "brief_hash": fingerprint(brief),
@@ -382,7 +385,7 @@ class RequestWorker:
                      and text(value(prior, "stage")) == stage
                      and text(value(row, "Status")) == status
                      and text(value(row, "Current stage")) == stage
-                     and text(value(prior, "scope_fingerprint")) == current_fingerprint
+                     and text(value(prior, "scope_fingerprint")) == scope_fingerprint
                      and text(value(prior, "competitor_hash")) == competitor_hash
                      and text(value(prior, "report_hash")) == report_hash
                      and not fill_fields)
@@ -390,7 +393,7 @@ class RequestWorker:
             fields = {
                 **fill_fields,
                 "Run ID": run_id,
-                "Scope hash": current_fingerprint,
+                "Scope hash": scope_fingerprint,
                 "Status": status,
                 "Current stage": stage,
                 "Last status update": now_iso(),
@@ -581,13 +584,15 @@ class RequestWorker:
                       default_market=self.default_market)
         if fresh["blockers"]:
             raise ApprovalError("Current row is not valid intake: " + "; ".join(fresh["blockers"]))
-        if fingerprint(fresh["brief"]) != entry.get("intake_fingerprint"):
+        expected_form = entry.get("form_fingerprint") or entry.get("intake_fingerprint")
+        if form_fingerprint(fresh["brief"]) != expected_form:
             raise ApprovalError("The live row no longer matches the scope that was approved")
         if brief_errors(brief):
             raise ApprovalError("The authored brief is invalid: " + "; ".join(brief_errors(brief)))
         if stage == "collection" and not brief.get("mode"):
             raise ApprovalError("Track selection is missing; run the existing select_track workflow first")
-        if text(value(row, "Scope hash")) and text(value(row, "Scope hash")) != entry.get("intake_fingerprint"):
+        expected_scope = entry.get("scope_fingerprint") or entry.get("intake_fingerprint")
+        if text(value(row, "Scope hash")) and text(value(row, "Scope hash")) != expected_scope:
             raise ApprovalError("The live scope hash no longer matches the run ledger")
         assessment = assess(row, brief, self.cap_usd,
                             approved_fingerprint=text(value(row, "Approved scope hash")) or None)
@@ -797,7 +802,8 @@ def main(argv: list[str] | None = None) -> int:
                               default_market=worker.default_market)
                 if fresh["blockers"]:
                     raise WorkerError("live row is not valid intake: " + "; ".join(fresh["blockers"]))
-                if fingerprint(fresh["brief"]) != entry.get("intake_fingerprint"):
+                expected_form = entry.get("form_fingerprint") or entry.get("intake_fingerprint")
+                if form_fingerprint(fresh["brief"]) != expected_form:
                     raise WorkerError("the live row changed after intake; refusing to publish")
                 result = publish(folder, row, brief, worker.client, store_from_environment(),
                                  cap_usd=worker.cap_usd,
