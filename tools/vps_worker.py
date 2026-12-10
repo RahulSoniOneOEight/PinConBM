@@ -315,6 +315,8 @@ class RequestWorker:
             assessment["gates"]["collection"]["allowed"] = False
             assessment["gates"]["collection"]["issues"].append(
                 "Competitors approved is set but competitors.json is missing; run discovery first")
+        fill_fields = (self._judgment_fill(row, brief)
+                       if _truth(value(row, "Approved for paid run")) else {})
 
         if result["blockers"]:
             status, stage = STATUS_CLARIFY, "intake-blocked"
@@ -350,9 +352,11 @@ class RequestWorker:
                      and text(value(prior, "stage")) == stage
                      and text(value(prior, "scope_fingerprint")) == current_fingerprint
                      and text(value(prior, "competitor_hash")) == competitor_hash
-                     and text(value(prior, "report_hash")) == report_hash)
+                     and text(value(prior, "report_hash")) == report_hash
+                     and not fill_fields)
         if self.client is not None and not self.dry_run and not unchanged:
             fields = {
+                **fill_fields,
                 "Run ID": run_id,
                 "Scope hash": current_fingerprint,
                 "Status": status,
@@ -381,6 +385,26 @@ class RequestWorker:
             "assumptions": result["assumptions"],
             "assessment": assessment,
         }
+
+    @staticmethod
+    def _judgment_fill(row: Mapping[str, Any], brief: Mapping[str, Any]) -> dict:
+        """Fill only structural intake fields a human approved by judgement."""
+        fill = {}
+        if not text(value(row, "Market")):
+            fill["Market"] = brief.get("market")
+        if not text(value(row, "Product scope")):
+            fill["Product scope"] = brief.get("product_scope")
+        if not text(value(row, "Verified brand name")):
+            fill["Verified brand name"] = brief.get("brand")
+        if not text(value(row, "Platforms")):
+            fill["Platforms"] = brief.get("platforms")
+        if not text(value(row, "Time window days")):
+            fill["Time window days"] = brief.get("time_window_days")
+        if not text(value(row, "Creatives per competitor")):
+            fill["Creatives per competitor"] = brief.get("creatives_per_competitor")
+        if not text(value(row, "Destination type")):
+            fill["Destination type"] = brief.get("destination_type")
+        return {key: item for key, item in fill.items() if item not in (None, "", [])}
 
     @staticmethod
     def _approval_note(run_id: str, result: Mapping[str, Any], assessment: Mapping[str, Any],

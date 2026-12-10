@@ -28,6 +28,7 @@ def approved_row():
         "Scope approved": True,
         "Budget approved": True,
         "Approved budget USD": 25,
+        "Approved for paid run": True,
         "Approval by": "Rahul",
         "Approval date": "2026-12-10T09:00:00Z",
         "Competitor list hash": "abc123",
@@ -62,6 +63,15 @@ def test_competitor_approval_unlocks_collection_but_not_publishing():
     assert result["gates"]["collection"]["allowed"] is True
     assert result["gates"]["publish"]["allowed"] is False
     assert any("Review passed" in issue for issue in result["gates"]["publish"]["issues"])
+
+
+def test_paid_run_requires_the_human_run_checkbox():
+    row = approved_row()
+    row["Approved for paid run"] = False
+    scope = brief()
+    result = assess(row, scope, 50, approved_fingerprint=fingerprint(scope), now=NOW)
+    assert result["spend_permitted"] is False
+    assert any("Approved for paid run" in issue for issue in result["gates"]["discovery"]["issues"])
 
 
 def test_a_changed_competitor_list_invalidates_approval():

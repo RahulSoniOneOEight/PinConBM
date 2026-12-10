@@ -36,6 +36,7 @@ def row(folder=None, review=True, competitors=True, scope=True):
         "id": 1,
         "Scope approved": scope,
         "Budget approved": scope,
+        "Approved for paid run": True,
         "Approved budget USD": 25,
         "Approval by": "Rahul",
         "Approval date": "2026-12-01T09:00:00Z",

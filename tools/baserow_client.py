@@ -161,6 +161,7 @@ class BaserowClient:
             "Contact email": "text",
             "Scope approved": "boolean",
             "Budget approved": "boolean",
+            "Approved for paid run": "boolean",
             "Competitors approved": "boolean",
             "Approved budget USD": "number",
             "Approval by": "text",

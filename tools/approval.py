@@ -118,6 +118,7 @@ def assess(row: Mapping[str, Any], brief: Mapping[str, Any], cap_usd: float,
     current = fingerprint(brief)
     approved_scope = _truth(value(row, "Scope approved"))
     approved_budget = _truth(value(row, "Budget approved"))
+    approved_run = _truth(value(row, "Approved for paid run"))
     approved_competitors = _truth(value(row, "Competitors approved"))
     review_passed = _truth(value(row, "Review passed"))
     approver = text(value(row, "Approval by"))
@@ -128,6 +129,8 @@ def assess(row: Mapping[str, Any], brief: Mapping[str, Any], cap_usd: float,
         issues.append("Scope approved is not set")
     if not approved_budget:
         issues.append("Budget approved is not set")
+    if not approved_run:
+        issues.append("Approved for paid run is not set")
     if not approver:
         issues.append("Approval by is empty; record which person approved")
     if approved_at is None:
@@ -163,6 +166,7 @@ def assess(row: Mapping[str, Any], brief: Mapping[str, Any], cap_usd: float,
     return {
         "scope_fingerprint": current,
         "approved_fingerprint": approved_fingerprint,
+        "approved_for_paid_run": approved_run,
         "approved_amount_usd": amount,
         "cap_usd": cap_usd,
         "spend_permitted": discovery_allowed,

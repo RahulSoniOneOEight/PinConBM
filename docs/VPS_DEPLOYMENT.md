@@ -66,7 +66,7 @@ checker, the competitor gate and the report review remain in force.
 2. Put the token in Coolify as `BASEROW_TOKEN`; the table is `BASEROW_TABLE_ID`
    (currently `1373378`).
 3. Keep the approval fields internal: `Scope approved`, `Budget approved`,
-   `Approved budget USD`, `Approval by`, `Approval date`,
+   `Approved for paid run`, `Approved budget USD`, `Approval by`, `Approval date`,
    `Competitors approved`, `Review passed`, `Run ID`, `Status`, `Scope hash`,
    `Approved scope hash`, `Competitor list hash`, `Approved competitors hash`,
    `Report hash`, `Approved report hash`.
@@ -114,7 +114,11 @@ Coolify's terminal is enough; no inbound SSH to the container is needed.
    `Status = Awaiting scope approval`.
 2. A person reviews the scope, copies `Scope hash` into
    `Approved scope hash`, and sets `Scope approved`, `Budget approved`,
-   `Approved budget USD`, `Approval by` and `Approval date`.
+   `Approved for paid run`, `Approved budget USD`, `Approval by` and
+   `Approval date`. The paid-run checkbox is the single human run
+   authorization; when it is set, the worker fills missing structural fields
+   (market, product scope, platforms, 45-day window, 3 creatives) from the
+   recorded judgement. It does not invent strategy fields.
 3. The approved hash must match the brief the worker wrote. If any scope field
    changes, the worker writes a new `Scope hash`; the old approval no longer
    matches and the worker asks again.

@@ -46,6 +46,7 @@ class Handler(BaseHTTPRequestHandler):
                 {"id": 6, "name": "Scope approved", "type": "boolean"},
                 {"id": 7, "name": "Budget approved", "type": "boolean"},
                 {"id": 8, "name": "Competitors approved", "type": "boolean"},
+                {"id": 20, "name": "Approved for paid run", "type": "boolean"},
                 {"id": 9, "name": "Approved budget USD", "type": "number"},
                 {"id": 10, "name": "Approval by", "type": "text"},
                 {"id": 11, "name": "Approval date", "type": "date"},
@@ -129,7 +130,7 @@ def test_check_accepts_the_expected_schema(server):
     client = BaserowClient("secret-token", 42, base_url=server)
     report = client.check()
     assert report["table_id"] == 42
-    assert report["required"] == 19
+    assert report["required"] == 20
 
 
 def test_check_reports_a_wrong_field_type(server):

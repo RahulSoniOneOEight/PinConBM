@@ -37,6 +37,7 @@ def approved(base=None, **updates):
     value.update({
         "Scope approved": True,
         "Budget approved": True,
+        "Approved for paid run": True,
         "Approved budget USD": 25,
         "Approval by": "Rahul",
         "Approval date": "2026-12-01T09:00:00Z",
@@ -234,6 +235,19 @@ def test_competitor_approval_moves_to_ready_but_does_not_run_anything(tmp_path):
     assert result["status"] == "Ready for paid work"
     assert result["assessment"]["gates"]["collection"]["allowed"] is True
     assert not any(Path(result["folder"]).glob("agent.log"))
+
+
+def test_paid_run_approval_fills_missing_structural_fields(tmp_path):
+    client = FakeClient([row()])
+    queue = worker(tmp_path, client, cap=50)
+    result = queue.process_row(approved())
+    fields = client.updates[0][1]
+    assert fields["Market"] == "India"
+    assert fields["Product scope"] == "model"
+    assert fields["Time window days"] == 45
+    assert fields["Creatives per competitor"] == 3
+    assert fields["Verified brand name"] == "Foxtale"
+    assert result["status"] == "Approved for scope"
 
 
 def test_competitor_approval_without_the_saved_list_is_not_enough(tmp_path):
