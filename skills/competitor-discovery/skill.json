@@ -1,6 +1,6 @@
 {
  "name": "competitor-discovery",
- "version": "1.5.0",
+ "version": "1.6.0",
  "order": 2,
  "depends_on": [
   "brief-intake"
@@ -19,7 +19,8 @@
  "tools": [
   "web_search",
   "web_fetch",
-  "tools/preflight.py"
+  "tools/preflight.py",
+  "tools/auto_review.py"
  ],
  "permissions": [
   "internet_read",

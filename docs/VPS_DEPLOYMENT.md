@@ -123,8 +123,36 @@ Coolify's terminal is enough; no inbound SSH to the container is needed.
 4. After discovery, the worker writes `Competitor list hash`. A person reviews
    `competitors.json`, copies that hash into `Approved competitors hash` and
    sets `Competitors approved`. Only then may collection start.
+   With `PINCON_AUTO_REVIEW=1`, the worker runs
+   `tools/auto_review.py` after discovery. It approves only a clean list:
+   3–5 competitors, matching products, a stated price, at least two public
+   sources and a planned source list. A weak list stays at
+   `Awaiting competitor approval` with the reasons in `auto_review.json`.
 5. After the report passes review, `Review passed` is set. Report links are
    withheld until private storage is configured.
+
+## Auto-review for unattended runs
+
+`PINCON_AUTO_REVIEW=1` lets the worker review the competitor list after the
+discovery stage without waiting for a person. It is a gate, not a rubber stamp:
+
+- 3–5 competitors, unique names, client brand excluded.
+- Each competitor names a matching product and a stated price/offer.
+- If `brief.price` is present, the competitor price band must overlap it.
+- At least two public source URLs and at least two planned/collected public
+  sources in `source_plan`.
+- The brand record must match `brief.brand` and should have a source plan.
+
+On success the worker sets `approved_by_user`, writes the matching
+`Competitor list hash` / `Approved competitors hash`, and moves the row to
+`Ready for paid work`. On failure it writes `auto_review.json`, leaves the row
+at `Awaiting competitor approval`, and surfaces the reasons in `Last error`.
+The module is also usable directly:
+
+```
+python tools/auto_review.py runs/<run>
+python tools/auto_review.py runs/<run> --apply
+```
 
 ## Paid execution — default enabled, $2 cap
 

@@ -76,6 +76,7 @@ def test_pipeline_wiring_is_consistent():
     assert "--apply --mode partial" in intake and "--apply --mode launch" in intake
     assert "After approval, continue" in discovery
     assert "stop before step 3" not in discovery
+    assert "auto_review.py" in discovery and "PINCON_AUTO_REVIEW" in discovery
     assert "parts/roster-C<n>.json" in collection
     assert "merge_roster.py" in collection
     assert "Not an ad" in collection and "no c0" in collection.lower()

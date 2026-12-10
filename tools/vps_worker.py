@@ -22,6 +22,7 @@ Environment:
   BASEROW_TOKEN, BASEROW_TABLE_ID, BASEROW_BASE_URL
   PINCON_BUDGET_CAP_USD      hard cap; 0 disables all paid work
   PINCON_ALLOW_PAID          1 to permit --execute-paid
+  PINCON_AUTO_REVIEW         1 to approve a clean competitor list after discovery
   PINCON_DEFAULT_MARKET      default market for an empty row (India)
   PINCON_RUNS_DIR, PINCON_STATE_DIR, PINCON_POLL_SECONDS
   PINCON_OPENCODE_MODEL      model for an approved agent stage
@@ -173,7 +174,8 @@ class RequestWorker:
                  dry_run: bool = False, allow_paid: bool | None = None,
                  model: str = "deepseek/deepseek-flash",
                  spend_authority: str | None = None,
-                 provider_budget_usd: float | None = None) -> None:
+                 provider_budget_usd: float | None = None,
+                 auto_review: bool | None = None) -> None:
         self.client = client
         self.runs_dir = runs_dir
         self.state_dir = state_dir
@@ -184,6 +186,8 @@ class RequestWorker:
         self.dry_run = dry_run
         self.allow_paid = (os.environ.get("PINCON_ALLOW_PAID") == "1"
                            if allow_paid is None else allow_paid)
+        self.auto_review = (os.environ.get("PINCON_AUTO_REVIEW", "0") == "1"
+                            if auto_review is None else auto_review)
         self.model = model
         self.spend_authority = (os.environ.get("PINCON_SPEND_AUTHORITY", "")
                                 if spend_authority is None else spend_authority)
@@ -631,25 +635,57 @@ class RequestWorker:
                       else "awaiting-review") if completed else "agent-failed"
         next_status = ("Awaiting competitor approval" if stage == "discovery"
                        else "Awaiting review") if completed else "Failed"
+        auto_result = None
+        auto_digest = ""
+        if completed and stage == "discovery" and self.auto_review:
+            competitor_data = read_json(folder / "competitors.json", {})
+            if competitor_data.get("approved_by_user") is not True:
+                from auto_review import apply_approval, review_competitors
+
+                auto_result = review_competitors(folder)
+                if auto_result["approved"]:
+                    auto_digest = apply_approval(folder)
+                    next_stage, next_status = "ready-for-collection", "Ready for paid work"
+                else:
+                    write_json(folder / "auto_review.json", auto_result)
+                    next_stage, next_status = "awaiting-competitors", "Awaiting competitor approval"
+                with (folder / "log.md").open("a", encoding="utf-8") as log_file:
+                    if auto_result["approved"]:
+                        log_file.write(f"- {now_iso()} | auto-review | clean competitor list | APPROVED\n")
+                    else:
+                        log_file.write(
+                            f"- {now_iso()} | auto-review | needs human | "
+                            + "; ".join(auto_result["issues"])[:300] + "\n")
         completed_stages = list(entry.get("completed_stages") or [])
         if completed:
             completed_stages.append(stage)
         entry = {**entry, "active_stage": None, "active_started_at": None,
                  "completed_stages": completed_stages,
                  "stage": next_stage, "status": next_status, "updated_at": now_iso()}
+        if auto_digest:
+            entry["competitor_hash"] = auto_digest
         self.state.put(str(entry["row_id"]), entry)
+        last_error = "" if completed else f"opencode exited {process.returncode}; see agent.log"
+        if auto_result is not None and not auto_result["approved"]:
+            last_error = "Auto-review: " + "; ".join(auto_result["issues"])
         final_fields = {
             "Status": next_status, "Current stage": next_stage,
-            "Last status update": now_iso(),
-            "Last error": "" if completed else f"opencode exited {process.returncode}; see agent.log"}
-        if completed and stage == "discovery" and (folder / "competitors.json").is_file():
+            "Last status update": now_iso(), "Last error": last_error}
+        if auto_result is not None and auto_result["approved"]:
+            final_fields.update({
+                "Competitors approved": True,
+                "Competitor list hash": auto_digest,
+                "Approved competitors hash": auto_digest,
+                "Last error": "",
+            })
+        if completed and stage == "discovery" and not auto_digest and (folder / "competitors.json").is_file():
             final_fields["Competitor list hash"] = artifact_fingerprint(
                 read_json(folder / "competitors.json"))
         if self.client is not None:
             self.client.update_row(str(entry["row_id"]), final_fields)
         self.beat("idle", run_id=run_id)
         return {"run_id": run_id, "stage": stage, "returncode": process.returncode,
-                "next_status": next_status, "log": str(log_path)}
+                "next_status": next_status, "auto_review": auto_result, "log": str(log_path)}
 
 
 def _client_from_env() -> BaserowClient:
@@ -667,6 +703,7 @@ def worker_from_environment(*, dry_run: bool = False, allow_paid: bool | None = 
         model=os.environ.get("PINCON_OPENCODE_MODEL", "deepseek/deepseek-flash"),
         spend_authority=os.environ.get("PINCON_SPEND_AUTHORITY", ""),
         provider_budget_usd=float(os.environ.get("PINCON_PROVIDER_BUDGET_USD", "0") or 0),
+        auto_review=(os.environ.get("PINCON_AUTO_REVIEW") == "1"),
     )
 
 
@@ -748,6 +785,7 @@ def main(argv: list[str] | None = None) -> int:
                 default_market=args.assume_market or os.environ.get("PINCON_DEFAULT_MARKET", "India"),
                 dry_run=True,
                 allow_paid=False,
+                auto_review=False,
             )
             result = worker.process_fixture(args.fixture, row_id=args.row_id, overrides=overrides)
             print(json.dumps(result, indent=1, ensure_ascii=False))

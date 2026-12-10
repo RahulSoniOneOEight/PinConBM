@@ -28,6 +28,11 @@ An overview of the design for readers is in [`docs/PinCon_Benchmark_Agent1.html`
 | 7 | report-document | `report_content.json`, `report_summary.html`, `report_detailed.html`, `activity_calendar.xlsx` (3-tab) | main agent |
 | 8 | report-review | `review.json` | main agent |
 
+Unattended worker runs can set `PINCON_AUTO_REVIEW=1`. After discovery the worker
+reviews the competitor list with `tools/auto_review.py`; a clean 3–5 competitor
+list is approved automatically, while a weak list stays at
+`Awaiting competitor approval` with the reasons recorded.
+
 Everything a run writes goes to `runs/<brand>-<date>/`, so a stopped run resumes where it left off. Once the review passes, the downloaded videos are deleted to save space (about 1 GB per run); frames, measures, transcripts and the report stay, about 100 MB per run. The reports are two self-contained HTML files in the run folder (fonts, icons and creative thumbnails built in, so each opens offline as one file):
 
 - `report_summary.html` (tracked summary): the seven sections 01–07, with the track badge, confidence, decisions/launch plan, findings, scorecard or market standards, competitor profiles, content ideas and gallery.

@@ -117,6 +117,9 @@ client's explicit track choice. The workbook requires a sourced, reviewed full
 `roster.json`; missing weeks are "not recorded", not proof of inactivity.
 Tracked runs build the three-tab Summary / Past Activity Calendar / 90-Day Plan
 workbook with `tools/workbook_build.py`; legacy runs keep `tools/calendar_build.py`.
+With `PINCON_AUTO_REVIEW=1`, the worker runs `tools/auto_review.py` after
+discovery and approves only a clean 3–5 competitor list; weak lists stay at
+`Awaiting competitor approval` with the reasons in `auto_review.json`.
 
 1. Read `skills/registry.json`. Run the skills in its `order`.
 2. Create the run folder `runs/<brand-slug>-<YYYY-MM-DD>/` (slug = lowercase, hyphens). If it already exists, continue from the first step whose output file is missing or invalid; never redo a finished step. Use `python tools/pipeline.py <run> status` to check completion. Do not continue sending prompts once it reports `resume from: done` and the accepted worker jobs have ended. A missing `mode` is legacy-only for a pre-migration brief; do not remove it from a new scope to resume old steps.

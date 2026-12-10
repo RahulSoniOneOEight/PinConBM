@@ -61,6 +61,47 @@ def competitors(name="Foxtale"):
     }
 
 
+def test_auto_review_flag_is_environment_controlled(monkeypatch, tmp_path):
+    monkeypatch.delenv("PINCON_AUTO_REVIEW", raising=False)
+    worker = RequestWorker(None, runs_dir=tmp_path / "runs", state_dir=tmp_path / "state")
+    assert worker.auto_review is False
+    monkeypatch.setenv("PINCON_AUTO_REVIEW", "1")
+    worker = RequestWorker(None, runs_dir=tmp_path / "runs", state_dir=tmp_path / "state")
+    assert worker.auto_review is True
+
+
+def auto_competitors():
+    return {
+        "approved_by_user": False,
+        "brand": {"name": "Foxtale",
+                  "source_plan": [{"platform": "Website", "url": "https://foxtale.in/",
+                                   "status": "planned"}]},
+        "competitors": [
+            {"name": "Rival One",
+             "why": "Indian D2C brand selling a clay face mask at Rs 499-599 to the same buyer.",
+             "product_name": "Rival One clay face mask",
+             "sources": ["https://example.com/one", "https://instagram.com/one"],
+             "source_plan": [
+                 {"platform": "Website", "url": "https://example.com/one", "status": "planned"},
+                 {"platform": "Instagram", "url": "https://instagram.com/one", "status": "planned"}]},
+            {"name": "Rival Two",
+             "why": "Indian D2C brand selling a clay face mask at Rs 549 to the same buyer.",
+             "product_name": "Rival Two clay face mask",
+             "sources": ["https://example.com/two", "https://instagram.com/two"],
+             "source_plan": [
+                 {"platform": "Website", "url": "https://example.com/two", "status": "planned"},
+                 {"platform": "Instagram", "url": "https://instagram.com/two", "status": "planned"}]},
+            {"name": "Rival Three",
+             "why": "Indian D2C brand selling a clay face mask at Rs 575 to the same buyer.",
+             "product_name": "Rival Three clay face mask",
+             "sources": ["https://example.com/three", "https://instagram.com/three"],
+             "source_plan": [
+                 {"platform": "Website", "url": "https://example.com/three", "status": "planned"},
+                 {"platform": "Instagram", "url": "https://instagram.com/three", "status": "planned"}]},
+        ],
+    }
+
+
 def add_mode(queue, run_id):
     path = queue.runs_dir / run_id / "brief.json"
     brief = json.loads(path.read_text(encoding="utf-8"))
@@ -103,7 +144,7 @@ class FakeClient:
 
 
 def worker(tmp_path, client=None, cap=50, allow_paid=False, authority="provider-budget",
-           provider_budget=100):
+           provider_budget=100, auto_review=False):
     return RequestWorker(
         client,
         runs_dir=tmp_path / "runs",
@@ -114,6 +155,7 @@ def worker(tmp_path, client=None, cap=50, allow_paid=False, authority="provider-
         default_market="India",
         spend_authority=authority,
         provider_budget_usd=provider_budget,
+        auto_review=auto_review,
     )
 
 
@@ -392,6 +434,46 @@ def test_a_fully_approved_stage_is_locked_and_updates_the_row(tmp_path, monkeypa
     assert client.updates[-1][1]["Status"] == "Awaiting review"
     entry = queue.state.get("1")
     assert entry["active_stage"] is None
+
+
+def test_discovery_auto_review_approves_a_clean_competitor_list(tmp_path, monkeypatch, paid_enabled):
+    client = FakeClient([row()])
+    queue = worker(tmp_path, client, cap=2, allow_paid=True, auto_review=True)
+    first = queue.process_row(row())
+    folder = queue.runs_dir / first["run_id"]
+    (folder / "competitors.json").write_text(json.dumps(auto_competitors()), encoding="utf-8")
+    add_mode(queue, first["run_id"])
+    monkeypatch.setattr(vps_worker.subprocess, "run",
+                        lambda *_args, **_kwargs: SimpleNamespace(returncode=0))
+    result = queue.execute_paid("discovery", first["run_id"], row=approved(**{"Approved budget USD": 2}))
+    assert result["next_status"] == "Ready for paid work"
+    assert client.updates[-1][1]["Competitors approved"] is True
+    saved = json.loads((folder / "competitors.json").read_text())
+    assert saved["approved_by_user"] is True
+    entry = queue.state.get("1")
+    assert entry["competitor_hash"] == artifact_fingerprint(saved)
+    assert (folder / "auto_review.json").is_file()
+
+
+def test_discovery_auto_review_leaves_a_weak_list_for_a_human(tmp_path, monkeypatch, paid_enabled):
+    client = FakeClient([row()])
+    queue = worker(tmp_path, client, cap=2, allow_paid=True, auto_review=True)
+    first = queue.process_row(row())
+    folder = queue.runs_dir / first["run_id"]
+    data = auto_competitors()
+    data["competitors"] = data["competitors"][:1]
+    (folder / "competitors.json").write_text(json.dumps(data), encoding="utf-8")
+    add_mode(queue, first["run_id"])
+    monkeypatch.setattr(vps_worker.subprocess, "run",
+                        lambda *_args, **_kwargs: SimpleNamespace(returncode=0))
+    result = queue.execute_paid("discovery", first["run_id"], row=approved(**{"Approved budget USD": 2}))
+    assert result["next_status"] == "Awaiting competitor approval"
+    assert "Auto-review" in client.updates[-1][1]["Last error"]
+    saved = json.loads((folder / "competitors.json").read_text())
+    assert saved["approved_by_user"] is False
+    review = json.loads((folder / "auto_review.json").read_text())
+    assert review["approved"] is False
+    assert review["issues"]
 
 
 def test_a_failed_agent_stage_is_marked_failed_and_not_retried_automatically(tmp_path, monkeypatch, paid_enabled):
