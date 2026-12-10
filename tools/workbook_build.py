@@ -981,7 +981,8 @@ def plan_sheet(wb, brief, comps, content, recommendations, brand):
     ]
     for i, values in enumerate(metrics):
         r = score_start + 2 + i
-        row_height = max(36, fit_height(values[1], 30, base=36),
+        row_height = max(36, fit_height(values[0], 24, base=36),
+                         fit_height(values[1], 30, base=36),
                          fit_height(values[4], 18, base=36),
                          fit_height(values[6], 17, base=36))
         body_row(ws, r, [values[0], "", *values[1:], ""], height=row_height, alt=(i % 2 == 1))
