@@ -194,9 +194,11 @@ Sequence:
 2. Keep `PINCON_BUDGET_CAP_USD=2`, `PINCON_PROVIDER_BUDGET_USD=2` and
    `PINCON_SPEND_AUTHORITY=provider-budget` as the operator acknowledgement.
 3. Keep `PINCON_ALLOW_PAID=1`.
-4. Run one stage explicitly:
+4. With `PINCON_AUTO_PAID=0`, run one stage explicitly:
    `python tools/vps_worker.py --execute-paid --stage discovery --run-id <run>`
    then, after competitor approval, `--stage collection`.
+   With `PINCON_AUTO_PAID=1`, the poll loop starts discovery and then collection
+   automatically when each gate passes; no stage command is needed.
 5. Watch `agent.log`, the row status and the run folder. Stop on the first
    unexpected charge or model substitution.
 
